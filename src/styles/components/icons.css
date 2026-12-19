@@ -59,10 +59,19 @@
     will-change: transform;
   }
 
-  .desktop-icon:hover .desktop-icon__label,
-  .desktop-icon.is-selected .desktop-icon__label {
+  .desktop-icon:hover .desktop-icon__label {
     background: var(--desktop-highlight-bg-strong);
     outline: 1px dotted var(--desktop-highlight-border);
+  }
+
+  .desktop-icon.is-selected .desktop-icon__label {
+    background: var(--color-focus-wash);
+    outline: 1px solid var(--color-focus);
+  }
+
+  .desktop-icon:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .desktop-selection-marquee {

@@ -32,6 +32,9 @@
   --color-link: #3f3f46;
   --color-muted: #71717a;
   --color-titlebar-text: #71717a;
+  /* Active selection and keyboard focus only. Hover stays neutral. */
+  --color-focus: #e07a3a;
+  --color-focus-wash: rgb(224 122 58 / 0.28);
 }
 
 @layer theme {
