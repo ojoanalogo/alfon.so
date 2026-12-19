@@ -3,7 +3,7 @@ import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { NAV_LINKS, SITE_TITLE, SOCIAL_LINKS, type DesktopIcon, type NavLink } from '@/config';
 import CapybaraMark from '../CapybaraMark';
 import { DESKTOP_OVERLAY_SHADOW, DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
-import { TASKBAR_HEIGHT, EDGE_MARGIN } from '@desktop/lib/layoutConstants';
+import { taskbarHeight, EDGE_MARGIN } from '@desktop/lib/layoutConstants';
 
 export interface StartMenuProps {
   anchorRef: RefObject<HTMLElement | null>;
@@ -39,7 +39,7 @@ export default function StartMenu({
   onCloseAllWindows,
 }: StartMenuProps) {
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const [position, setPosition] = useState({ left: 0, bottom: TASKBAR_HEIGHT });
+  const [position, setPosition] = useState(() => ({ left: 0, bottom: taskbarHeight() }));
   const prefersReduced = useReducedMotion();
 
   const reposition = useCallback(() => {

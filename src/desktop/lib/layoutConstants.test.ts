@@ -7,11 +7,22 @@ import {
   MIN_WIDTH,
   MOBILE_BREAKPOINT_PX,
   COMPACT_HEIGHT_PX,
+  taskbarHeight,
+  TASKBAR_HEIGHT,
+  TASKBAR_HEIGHT_MOBILE,
 } from './layoutConstants';
 import { makeWindowDef } from '@test/factories';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('taskbarHeight', () => {
+  it('is shorter on desktop viewports than on portrait phones', () => {
+    expect(taskbarHeight(MOBILE_BREAKPOINT_PX)).toBe(TASKBAR_HEIGHT);
+    expect(taskbarHeight(MOBILE_BREAKPOINT_PX - 1)).toBe(TASKBAR_HEIGHT_MOBILE);
+    expect(TASKBAR_HEIGHT).toBeLessThan(TASKBAR_HEIGHT_MOBILE);
+  });
 });
 
 describe('isMobileViewport', () => {

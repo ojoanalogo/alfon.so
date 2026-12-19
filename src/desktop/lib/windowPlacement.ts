@@ -1,4 +1,4 @@
-import { MIN_HEIGHT, TASKBAR_HEIGHT } from './layoutConstants';
+import { MIN_HEIGHT, taskbarHeight } from './layoutConstants';
 import { clampBoxToWorkArea } from './geometry';
 
 /** Max px a window center may shift from the viewport center. */
@@ -36,7 +36,7 @@ export function positionNearCenter(
   windowId: string | null,
   random = false,
 ): { x: number; y: number } {
-  const workHeight = viewportHeight - TASKBAR_HEIGHT;
+  const workHeight = viewportHeight - taskbarHeight(viewportWidth);
   const height = Math.max(MIN_HEIGHT, windowHeight);
   const { x: jitterX, y: jitterY } = jitterOffsets(windowId, random);
 

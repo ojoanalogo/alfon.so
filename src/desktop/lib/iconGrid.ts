@@ -73,7 +73,8 @@ export function iconGridForViewport(viewportWidth?: number, viewportHeight?: num
   const { height: iconHeight } = iconFootprint(vw);
 
   const safe = readSafeAreaInsets();
-  const workHeight = vh - taskbarReservedHeight(safe.bottom) - BASE_ICON_Y - EDGE_MARGIN - safe.top;
+  const workHeight =
+    vh - taskbarReservedHeight(safe.bottom, vw) - BASE_ICON_Y - EDGE_MARGIN - safe.top;
   const fitRows = Math.max(1, Math.floor(workHeight / rowPitch));
   const cap = narrow ? MAX_ROWS_NARROW : MAX_ROWS_DESKTOP;
 

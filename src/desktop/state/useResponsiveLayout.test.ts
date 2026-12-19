@@ -5,7 +5,7 @@ import { setViewport, flushFrame } from '@test/helpers';
 import { useResponsiveLayout } from './useResponsiveLayout';
 import type { WindowManager } from './useWindowManager';
 import type { WindowDef, WindowState } from '../types';
-import { EDGE_MARGIN, TASKBAR_HEIGHT } from '../lib/layoutConstants';
+import { EDGE_MARGIN, TASKBAR_HEIGHT_MOBILE } from '../lib/layoutConstants';
 
 // jsdom defaults window.innerWidth to 1024 (desktop). We pin both dims so the
 // hook's `window.innerWidth/Height` reads are deterministic.
@@ -69,7 +69,7 @@ describe('useResponsiveLayout - mobile geometry', () => {
       x: EDGE_MARGIN,
       y: EDGE_MARGIN,
       width: MOBILE_VW - EDGE_MARGIN * 2,
-      height: MOBILE_VH - TASKBAR_HEIGHT - EDGE_MARGIN * 2,
+      height: MOBILE_VH - TASKBAR_HEIGHT_MOBILE - EDGE_MARGIN * 2,
     });
   });
 
@@ -97,7 +97,7 @@ describe('useResponsiveLayout - mobile geometry', () => {
       x: EDGE_MARGIN,
       y: EDGE_MARGIN,
       width: MOBILE_VW - EDGE_MARGIN * 2,
-      height: MOBILE_VH - TASKBAR_HEIGHT - EDGE_MARGIN * 2,
+      height: MOBILE_VH - TASKBAR_HEIGHT_MOBILE - EDGE_MARGIN * 2,
     });
   });
 
@@ -195,7 +195,7 @@ describe('useResponsiveLayout - fitWindowToMobile', () => {
       x: EDGE_MARGIN,
       y: EDGE_MARGIN,
       width: MOBILE_VW - EDGE_MARGIN * 2,
-      height: MOBILE_VH - TASKBAR_HEIGHT - EDGE_MARGIN * 2,
+      height: MOBILE_VH - TASKBAR_HEIGHT_MOBILE - EDGE_MARGIN * 2,
     });
   });
 });

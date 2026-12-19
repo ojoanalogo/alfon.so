@@ -35,7 +35,7 @@ export default function TaskbarClock() {
 
   return (
     <time
-      className="taskbar-clock flex h-7 cursor-default flex-col items-end justify-center gap-0 rounded-md px-2 font-[inherit] text-[0.6875rem] leading-none text-secondary select-none max-sm:px-1"
+      className="taskbar-clock flex h-7 cursor-default flex-col items-end justify-center gap-0 rounded-md px-2 font-[inherit] text-[0.6875rem] leading-none text-secondary select-none max-sm:px-1 sm:h-6"
       dateTime={now.toISOString()}
       title={now.toLocaleString('es-MX')}
     >

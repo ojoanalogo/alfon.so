@@ -10,7 +10,7 @@ import type { DesktopIcon } from '@/config';
 import type { WindowMeta, WindowState } from '../../types';
 
 const CHIP =
-  'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border-0 px-2 font-[inherit] text-[0.6875rem] transition-colors duration-150 hover:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
+  'inline-flex h-7 shrink-0 sm:h-6 cursor-pointer items-center gap-1.5 rounded-md border-0 px-2 font-[inherit] text-[0.6875rem] transition-colors duration-150 hover:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]';
 const CHIP_IDLE =
   'bg-transparent text-secondary hover:bg-stone-300/50 hover:text-primary dark:hover:bg-gray-500/15';
 const CHIP_ACTIVE = 'bg-[var(--color-focus-wash)] text-primary';
@@ -78,7 +78,7 @@ export default function Taskbar({
       className="desktop-taskbar fixed right-0 bottom-0 left-0 z-[100] flex flex-col border-t border-gray-300/50 bg-[color-mix(in_srgb,var(--color-surface)_78%,transparent)] font-mono text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] backdrop-blur-lg dark:border-gray-600/40 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
       aria-label="Barra de tareas"
     >
-      <div className="flex h-[2.5rem] items-center justify-between gap-3 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:gap-1.5 max-sm:pr-[max(0.5rem,env(safe-area-inset-right,0px))] max-sm:pl-[max(0.5rem,env(safe-area-inset-left,0px))]">
+      <div className="flex h-[var(--taskbar-height)] items-center justify-between gap-3 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:gap-1.5 max-sm:pr-[max(0.5rem,env(safe-area-inset-right,0px))] max-sm:pl-[max(0.5rem,env(safe-area-inset-left,0px))]">
         <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:gap-1.5">
           <button
             ref={startRef}

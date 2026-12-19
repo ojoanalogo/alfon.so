@@ -12,6 +12,7 @@ import {
   EDGE_MARGIN,
   MIN_WIDTH,
   TASKBAR_HEIGHT,
+  TASKBAR_HEIGHT_MOBILE,
   LANDSCAPE_PHONE_WIDTH_FRACTION,
 } from './layoutConstants';
 import { makeWindowDef } from '@test/factories';
@@ -49,7 +50,7 @@ describe('mobileWindowGeometry', () => {
       x: EDGE_MARGIN,
       y: EDGE_MARGIN,
       width: 390 - EDGE_MARGIN * 2,
-      height: 800 - TASKBAR_HEIGHT - EDGE_MARGIN * 2,
+      height: 800 - TASKBAR_HEIGHT_MOBILE - EDGE_MARGIN * 2,
     });
   });
 });

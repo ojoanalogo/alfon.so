@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ResizeDirection, WindowGeometry, WindowState } from '../types';
-import { MIN_HEIGHT, TASKBAR_HEIGHT } from '../lib/layoutConstants';
+import { MIN_HEIGHT, taskbarHeight } from '../lib/layoutConstants';
 import { STATE_CLASS } from '../lib/stateClasses';
 
 interface DragGesture {
@@ -48,7 +48,7 @@ export function useWindowGestures({
 
       if (active.type === 'move') {
         const maxX = window.innerWidth - 48;
-        const maxY = window.innerHeight - TASKBAR_HEIGHT - 8;
+        const maxY = window.innerHeight - taskbarHeight() - 8;
         const nextX = Math.min(Math.max(origin.x + dx, -origin.width + 96), maxX);
         const nextY = Math.min(Math.max(origin.y + dy, 0), maxY);
         onGeometryChange({ x: nextX, y: nextY });

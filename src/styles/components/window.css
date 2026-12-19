@@ -85,7 +85,7 @@
   /* Content-sized windows: grow with content, cap at work area, scroll inside. */
   .desktop-window.desktop-window--fit-content {
     max-height: calc(
-      100dvh - 2.5rem - 16px - env(safe-area-inset-top, 0px) -
+      100dvh - var(--taskbar-height) - 16px - env(safe-area-inset-top, 0px) -
         max(var(--taskbar-bottom-pad, 0px), var(--safe-area-bottom, 0px))
     );
   }

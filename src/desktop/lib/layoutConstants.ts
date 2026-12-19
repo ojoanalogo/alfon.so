@@ -4,8 +4,10 @@ import type { WindowDef } from '../types';
 export const MIN_WIDTH = 400;
 /** Floor height for content-sized windows (px). */
 export const MIN_HEIGHT = 140;
-/** Taskbar height reserved at the bottom of the work area (px). */
-export const TASKBAR_HEIGHT = 40;
+/** Taskbar height reserved at the bottom of the work area on desktop viewports (px). */
+export const TASKBAR_HEIGHT = 32;
+/** Taller taskbar on portrait phones, for touch targets (px). */
+export const TASKBAR_HEIGHT_MOBILE = 40;
 /** Gap kept between windows/icons and the viewport edge (px). */
 export const EDGE_MARGIN = 8;
 /** Matches the `40rem` breakpoint used in global.css. */
@@ -45,10 +47,15 @@ export function readTaskbarBottomPad(): number {
   return parseFloat(style.getPropertyValue('--taskbar-bottom-pad')) || 0;
 }
 
-export function taskbarReservedHeight(bottomInset?: number): number {
+/** Taskbar row height for the viewport (px). Mirrors `--taskbar-height` in global.css. */
+export function taskbarHeight(viewportWidth?: number): number {
+  return isMobileViewport(viewportWidth) ? TASKBAR_HEIGHT_MOBILE : TASKBAR_HEIGHT;
+}
+
+export function taskbarReservedHeight(bottomInset?: number, viewportWidth?: number): number {
   const safe = bottomInset ?? readSafeAreaInsets().bottom;
   const pad = Math.max(safe, readTaskbarBottomPad());
-  return TASKBAR_HEIGHT + pad;
+  return taskbarHeight(viewportWidth) + pad;
 }
 
 export function minWidthForDef(def: WindowDef): number {

@@ -30,7 +30,7 @@ export function clampBoxToWorkArea(
   const maxX = Math.max(minX, viewportWidth - w - EDGE_MARGIN - safe.right);
   const maxY = Math.max(
     minY,
-    viewportHeight - taskbarReservedHeight(safe.bottom) - h - EDGE_MARGIN,
+    viewportHeight - taskbarReservedHeight(safe.bottom, viewportWidth) - h - EDGE_MARGIN,
   );
   return {
     x: clamp(x, minX, maxX),
@@ -51,7 +51,7 @@ export function centerInWorkArea(
 ): { x: number; y: number } {
   const safe = readSafeAreaInsets();
   const workW = viewportWidth - safe.left - safe.right;
-  const workH = viewportHeight - safe.top - taskbarReservedHeight(safe.bottom);
+  const workH = viewportHeight - safe.top - taskbarReservedHeight(safe.bottom, viewportWidth);
   return {
     x: Math.max(EDGE_MARGIN + safe.left, safe.left + (workW - boxW) / 2),
     y: Math.max(EDGE_MARGIN + safe.top, safe.top + (workH - boxH) / 2),

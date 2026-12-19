@@ -51,7 +51,11 @@ export function mobileWindowGeometry(
     x: EDGE_MARGIN + safe.left,
     y: EDGE_MARGIN + safe.top,
     width: viewportWidth - EDGE_MARGIN * 2 - safe.left - safe.right,
-    height: viewportHeight - taskbarReservedHeight(safe.bottom) - EDGE_MARGIN * 2 - safe.top,
+    height:
+      viewportHeight -
+      taskbarReservedHeight(safe.bottom, viewportWidth) -
+      EDGE_MARGIN * 2 -
+      safe.top,
   };
 }
 
