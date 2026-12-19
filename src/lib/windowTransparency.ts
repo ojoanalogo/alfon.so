@@ -2,11 +2,13 @@ import { readStorageItem, removeStorageItem, STORAGE_KEYS, writeStorageItem } fr
 
 export const WINDOW_TRANSPARENCY_CHANGE = 'window-transparency-change';
 
-/** Frosted-card amount: 0 is solid, 100 would be fully glassy. */
-export const DEFAULT_WINDOW_TRANSPARENCY = 24;
+/**
+ * Slider level, 0–100. CSS scales it so 100 is 30% real transparency
+ * (`--window-glass` in global.css). The default 80 is 24%, the original look.
+ */
+export const DEFAULT_WINDOW_TRANSPARENCY = 80;
 export const MIN_WINDOW_TRANSPARENCY = 0;
-/** Capped so the window surface always stays at least half opaque. */
-export const MAX_WINDOW_TRANSPARENCY = 50;
+export const MAX_WINDOW_TRANSPARENCY = 100;
 
 export function clampWindowTransparency(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_WINDOW_TRANSPARENCY;

@@ -42,7 +42,7 @@ describe('windowTransparency', () => {
   });
 
   it('returning to the default clears storage and the inline variable', () => {
-    setWindowTransparency(80);
+    setWindowTransparency(60);
     setWindowTransparency(DEFAULT_WINDOW_TRANSPARENCY);
 
     expect(getWindowTransparency()).toBe(DEFAULT_WINDOW_TRANSPARENCY);

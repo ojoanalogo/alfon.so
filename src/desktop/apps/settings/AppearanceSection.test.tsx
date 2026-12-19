@@ -166,7 +166,7 @@ describe('AppearanceSection', () => {
 
     expect(
       screen.getByRole('slider', { name: 'Transparencia de ventanas' }).getAttribute('value'),
-    ).toBe('24');
+    ).toBe('80');
   });
 
   it('persists a new window transparency level on the document', () => {

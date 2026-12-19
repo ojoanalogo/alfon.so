@@ -36,8 +36,8 @@ describe('syncDocumentPreferencesFromStorage', () => {
     expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('40');
   });
 
-  it('caps a stored level saved before the transparency limit', () => {
-    localStorage.setItem(STORAGE.windowTransparency, '90');
+  it('caps a stored level above the maximum', () => {
+    localStorage.setItem(STORAGE.windowTransparency, '140');
     syncDocumentPreferencesFromStorage();
     expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe(
       String(MAX_WINDOW_TRANSPARENCY),

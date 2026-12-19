@@ -41,8 +41,10 @@
   :root,
   :host {
     --window-radius: 0.625rem;
-    /* 0 = solid windows, 100 = fully glassy. 24 matches the original frosted card. */
-    --window-transparency: 24;
+    /* Slider level, 0–100. The default 80 gives the original frosted card. */
+    --window-transparency: 80;
+    /* Real glass amount: the slider's 100 maps to 30% transparency. */
+    --window-glass: calc(var(--window-transparency) * 0.3);
     --color-highlight-bg: rgb(113 113 122 / 0.2);
     --color-highlight-bg-strong: rgb(82 82 91 / 0.3);
     --color-highlight-border: rgb(82 82 91 / 0.62);
