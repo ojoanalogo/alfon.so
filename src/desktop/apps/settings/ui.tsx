@@ -11,7 +11,10 @@ import type { ReactNode } from 'react';
 export const SETTINGS_GROUP =
   'overflow-hidden rounded-lg border border-[color:var(--color-hairline)] bg-[rgb(255_255_255/0.42)] dark:bg-[rgb(24_24_27/0.55)]';
 
-/** A label + optional hint on the left, a control on the right. */
+/**
+ * A label + optional hint on the left, a control on the right. In a narrow
+ * window the control wraps under the label instead of squeezing the hint.
+ */
 export function SettingsRow({
   label,
   hint,
@@ -22,8 +25,8 @@ export function SettingsRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-3 py-[0.625rem]">
-      <div className="min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-[0.625rem]">
+      <div className="min-w-[12rem] flex-1">
         <span className="block text-[0.6875rem] text-primary">{label}</span>
         {hint && <span className="mt-[0.125rem] block text-[0.5625rem] text-muted">{hint}</span>}
       </div>

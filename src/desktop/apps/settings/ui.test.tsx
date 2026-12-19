@@ -45,7 +45,7 @@ describe('SettingsRow', () => {
     const spans = container.querySelectorAll('span');
     expect(Array.from(spans).some((s) => s.textContent === 'Tema')).toBe(true);
     // The label is the only block span inside the left column.
-    const labelColumn = container.querySelector('.min-w-0');
+    const labelColumn = container.firstElementChild?.firstElementChild;
     expect(labelColumn?.querySelectorAll('span').length).toBe(1);
   });
 });
