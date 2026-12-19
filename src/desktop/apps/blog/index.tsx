@@ -16,7 +16,6 @@ export default explorerApp({
     })),
   onActivate: (id, ctx) => ctx.onOpenPost(id),
   availableWhen: (ctx) => ctx.posts.length > 0,
-  sidebar: { src: '/covers/blog.jpg', alt: 'Cuaderno abierto con hojas' },
   geometry: { defaultWidth: 576, minHeight: 320, initialZ: 13 },
   desktopIcon: { label: 'blog', tooltip: 'Mis posts' },
   taskbarTooltip: 'Blog',

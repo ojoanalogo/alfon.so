@@ -38,13 +38,8 @@
     }
 
     .card-body.card-body--explorer-list,
-    .card-body.card-body--settings,
-    .card-body:has(> .app-with-sidebar) {
+    .card-body.card-body--settings {
       padding: 0;
-    }
-
-    .card-body--explorer-grid > .app-with-sidebar > .app-with-sidebar__main {
-      padding: 0.75rem;
     }
 
     .folder-list__row {

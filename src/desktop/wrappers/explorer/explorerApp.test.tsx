@@ -150,20 +150,6 @@ describe('explorerApp', () => {
     expect(list?.children.length).toBe(0);
   });
 
-  it('renders a cover image when one is provided', () => {
-    const app = explorerApp({
-      id: 'folder',
-      title: 'folder',
-      geometry: GEOMETRY,
-      items: () => ITEMS,
-      sidebar: { src: '/covers/projects.jpg', alt: 'Planta sobre un escritorio' },
-    });
-
-    render(app.render(makeAppContext(), win()));
-    const cover = screen.getByRole('img', { name: 'Planta sobre un escritorio' });
-    expect(cover.getAttribute('src')).toBe('/covers/projects.jpg');
-  });
-
   it('renders in grid mode by default (grid body class)', () => {
     const app = explorerApp({
       id: 'folder',

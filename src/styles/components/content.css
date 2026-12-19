@@ -56,27 +56,6 @@
     min-height: 0;
   }
 
-  .card-body:has(> .app-with-sidebar) {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-  }
-
-  .app-with-sidebar {
-    flex: 1;
-    min-height: 0;
-  }
-
-  .card-body--explorer-grid > .app-with-sidebar > .app-with-sidebar__main {
-    padding: 1rem;
-  }
-
-  @media (width >= 40rem) {
-    .card-body--explorer-grid > .app-with-sidebar > .app-with-sidebar__main {
-      padding: 1.5rem;
-    }
-  }
-
   .card-body--explorer-list .explorer-actions {
     padding: 0.625rem 0.75rem 0.75rem;
   }

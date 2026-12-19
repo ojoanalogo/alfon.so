@@ -19,7 +19,6 @@ export default explorerApp({
     const project = PROJECTS.find((entry) => entry.title === id);
     if (project?.link) ctx.onOpenLink(project.link);
   },
-  sidebar: { src: '/covers/projects.jpg', alt: 'Planta sobre un escritorio' },
   geometry: { defaultWidth: 576, initialZ: 12 },
   desktopIcon: { label: 'proyectos', tooltip: 'Mis proyectos' },
   taskbarTooltip: 'Proyectos',
