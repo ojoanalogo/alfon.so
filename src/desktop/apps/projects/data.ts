@@ -10,6 +10,7 @@ export const PROJECTS: ProjectEntry[] = [
     title: 'sofia',
     description: 'registra tus gastos con un solo mensaje de WhatsApp.',
     link: 'https://sofinanzas.mx',
+    icon: '💸',
   },
   {
     title: 'terminus',
