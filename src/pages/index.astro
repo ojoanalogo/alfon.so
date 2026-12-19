@@ -13,6 +13,7 @@ import {
 } from '../lib/githubContributions';
 import { sortMDByDate } from '../utils';
 import { WALLPAPER_ARTWORKS } from '@/config/wallpapers';
+import { HOME_TITLE } from '@/config';
 import type { BlogPostSummary, WallpaperOption } from '@/desktop/types';
 
 const MAX_POSTS = 10;
@@ -53,7 +54,7 @@ const wallpapers: WallpaperOption[] = await Promise.all(
 );
 ---
 
-<BaseLayout desktop navbarActiveItemID="home">
+<BaseLayout desktop title={HOME_TITLE} navbarActiveItemID="home">
   <section class="sm:hidden" aria-label="Mi info">
     <Card>
       <AboutContent

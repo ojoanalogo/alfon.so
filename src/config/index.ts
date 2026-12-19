@@ -2,7 +2,10 @@
 // You can import this data from anywhere in your site by using the `import` keyword.
 
 export const SITE_TITLE = 'alfon.so';
-export const SITE_DESCRIPTION = 'Bienvenido a mi terrenito en internet';
+export const SITE_DESCRIPTION =
+  'Bienvenido a mi terrenito en internet. Soy Alfonso Reyes, pásale a ver mis proyectos, mi blog y las fotos que voy tomando.';
+/** Home page <title>; SITE_TITLE stays short because the desktop UI shows it. */
+export const HOME_TITLE = 'Alfonso Reyes · mi terrenito en internet | alfon.so';
 
 export interface NavLink {
   title: string;
