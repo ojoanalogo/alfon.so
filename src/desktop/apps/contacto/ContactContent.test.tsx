@@ -22,6 +22,7 @@ describe('ContactContent', () => {
 
   it('renders a Mail-style compose form addressed to the site inbox', () => {
     render(<ContactContent />);
+    expect(screen.getByRole('img', { name: 'Sobre entre el pasto' })).toBeTruthy();
     expect(screen.getByRole('toolbar', { name: /correo/i })).toBeTruthy();
     expect(screen.getByText('Para')).toBeTruthy();
     expect(screen.getByText(/hola@alfon\.so/i)).toBeTruthy();
