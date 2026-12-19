@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { NAV_LINKS, SITE_TITLE, SOCIAL_LINKS, type DesktopIcon, type NavLink } from '@/config';
+import CapybaraMark from '../CapybaraMark';
 import { DESKTOP_OVERLAY_SHADOW, DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
 import { TASKBAR_HEIGHT, EDGE_MARGIN } from '@desktop/lib/layoutConstants';
 
@@ -149,10 +150,10 @@ export default function StartMenu({
     >
       <header className="flex items-center gap-[0.625rem] border-b border-[rgb(113_113_122/0.3)] bg-[linear-gradient(180deg,rgb(113_113_122/0.16)_0%,rgb(113_113_122/0.06)_100%)] px-3 py-[0.625rem] dark:bg-[linear-gradient(180deg,rgb(161_161_170/0.12)_0%,rgb(24_24_27/0.4)_100%)]">
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center border border-[color:var(--color-hairline)] bg-[var(--color-control-fill-strong)] text-[1.125rem] leading-none"
+          className="flex h-8 w-8 shrink-0 items-center justify-center border border-[color:var(--color-hairline)] bg-[var(--color-control-fill-strong)] text-primary"
           aria-hidden="true"
         >
-          🧐
+          <CapybaraMark className="h-4 w-4" />
         </span>
         <div className="flex min-w-0 flex-col gap-[0.125rem]">
           <span className="text-[0.8125rem] font-semibold text-primary">{SITE_TITLE}</span>

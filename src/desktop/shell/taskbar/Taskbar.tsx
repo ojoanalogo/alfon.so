@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { SITE_TITLE } from '@/config';
+import CapybaraMark from '../CapybaraMark';
 import ContextMenu, { type ContextMenuItem } from '../ContextMenu';
 import StartMenu from '../startmenu/StartMenu';
 import FullscreenToggle from '../FullscreenToggle';
@@ -88,10 +88,11 @@ export default function Taskbar({
               .join(' ')}
             aria-haspopup="menu"
             aria-expanded={startOpen}
+            aria-label="Menú de inicio"
             title="Menú de inicio"
             onClick={toggleStartMenu}
           >
-            <span className="leading-none whitespace-nowrap">{SITE_TITLE}</span>
+            <CapybaraMark className="h-4 w-4 shrink-0" />
           </button>
 
           <div

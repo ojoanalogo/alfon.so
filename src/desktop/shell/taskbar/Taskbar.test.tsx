@@ -4,7 +4,6 @@ import { ThemeProvider } from '../../state/ThemeContext';
 import Taskbar from './Taskbar';
 import { makeWindowState } from '@test/factories';
 import { stubMatchMedia } from '@test/helpers';
-import { SITE_TITLE } from '@/config';
 import type { WindowMeta } from '../../types';
 
 beforeEach(() => {
@@ -138,15 +137,12 @@ describe('Taskbar', () => {
     );
   });
 
-  it('renders the start button with the site title and collapsed state', () => {
-    const { container } = renderTaskbar(makeProps());
-    const startButton = container.querySelector(
-      'button[aria-haspopup="menu"]',
-    ) as HTMLButtonElement;
+  it('renders the start button with the capybara mark and collapsed state', () => {
+    renderTaskbar(makeProps());
+    const startButton = screen.getByRole('button', { name: 'Menú de inicio' });
 
-    expect(startButton).toBeTruthy();
     expect(startButton.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByText(SITE_TITLE)).toBeTruthy();
+    expect(startButton.querySelector('svg')).toBeTruthy();
   });
 
   it('toggles the start menu open and closed on start button click', () => {
