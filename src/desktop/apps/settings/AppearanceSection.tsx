@@ -5,6 +5,7 @@ import { iconPackPreviewUrls } from '@desktop/lib/iconPacks';
 import { useIconPack } from '@desktop/state/IconPackContext';
 import { useWallpaper } from '@desktop/state/WallpaperContext';
 import { useWindowTransparency } from '@desktop/state/WindowTransparencyContext';
+import { MAX_WINDOW_TRANSPARENCY, MIN_WINDOW_TRANSPARENCY } from '@/lib/windowTransparency';
 import { STATE_CLASS } from '@desktop/lib/stateClasses';
 import { SETTINGS_GROUP, SettingsRow } from './ui';
 
@@ -145,13 +146,13 @@ export default function AppearanceSection() {
           <div className="flex shrink-0 items-center gap-2">
             <input
               type="range"
-              min={0}
-              max={100}
+              min={MIN_WINDOW_TRANSPARENCY}
+              max={MAX_WINDOW_TRANSPARENCY}
               step={1}
               value={windowTransparency}
               aria-label="Transparencia de ventanas"
-              aria-valuemin={0}
-              aria-valuemax={100}
+              aria-valuemin={MIN_WINDOW_TRANSPARENCY}
+              aria-valuemax={MAX_WINDOW_TRANSPARENCY}
               aria-valuenow={windowTransparency}
               className="h-1 w-24 cursor-pointer accent-zinc-800 dark:accent-zinc-200"
               onChange={(event) => setWindowTransparency(Number(event.target.value))}

@@ -2,10 +2,11 @@ import { readStorageItem, removeStorageItem, STORAGE_KEYS, writeStorageItem } fr
 
 export const WINDOW_TRANSPARENCY_CHANGE = 'window-transparency-change';
 
-/** Frosted-card amount: 0 is solid, 100 is fully glassy. */
+/** Frosted-card amount: 0 is solid, 100 would be fully glassy. */
 export const DEFAULT_WINDOW_TRANSPARENCY = 24;
 export const MIN_WINDOW_TRANSPARENCY = 0;
-export const MAX_WINDOW_TRANSPARENCY = 100;
+/** Capped so the window surface always stays at least half opaque. */
+export const MAX_WINDOW_TRANSPARENCY = 50;
 
 export function clampWindowTransparency(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_WINDOW_TRANSPARENCY;

@@ -173,14 +173,14 @@ describe('AppearanceSection', () => {
     renderSection();
 
     fireEvent.change(screen.getByRole('slider', { name: 'Transparencia de ventanas' }), {
-      target: { value: '60' },
+      target: { value: '40' },
     });
 
-    expect(localStorage.getItem(STORAGE.windowTransparency)).toBe('60');
-    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('60');
+    expect(localStorage.getItem(STORAGE.windowTransparency)).toBe('40');
+    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('40');
     expect(
       screen.getByRole('slider', { name: 'Transparencia de ventanas' }).getAttribute('value'),
-    ).toBe('60');
+    ).toBe('40');
   });
 
   it('renders an icon pack option for each theme and selects it', () => {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { STORAGE } from './storage';
 import { syncDocumentPreferencesFromStorage } from './syncDocumentPreferences';
+import { MAX_WINDOW_TRANSPARENCY } from './windowTransparency';
 
 beforeEach(() => {
   localStorage.clear();
@@ -30,9 +31,17 @@ describe('syncDocumentPreferencesFromStorage', () => {
   });
 
   it('applies a stored window transparency level', () => {
-    localStorage.setItem(STORAGE.windowTransparency, '60');
+    localStorage.setItem(STORAGE.windowTransparency, '40');
     syncDocumentPreferencesFromStorage();
-    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('60');
+    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('40');
+  });
+
+  it('caps a stored level saved before the transparency limit', () => {
+    localStorage.setItem(STORAGE.windowTransparency, '90');
+    syncDocumentPreferencesFromStorage();
+    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe(
+      String(MAX_WINDOW_TRANSPARENCY),
+    );
   });
 
   it('treats the legacy off switch as a solid window', () => {

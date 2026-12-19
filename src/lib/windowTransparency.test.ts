@@ -3,6 +3,7 @@ import { STORAGE } from '@/lib/storage';
 import {
   applyWindowTransparencyToDocument,
   DEFAULT_WINDOW_TRANSPARENCY,
+  MAX_WINDOW_TRANSPARENCY,
   getWindowTransparency,
   setWindowTransparency,
 } from '@/lib/windowTransparency';
@@ -25,16 +26,16 @@ describe('windowTransparency', () => {
   });
 
   it('persists a custom level and applies it to the document', () => {
-    setWindowTransparency(60);
+    setWindowTransparency(40);
 
-    expect(getWindowTransparency()).toBe(60);
-    expect(localStorage.getItem(STORAGE.windowTransparency)).toBe('60');
-    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('60');
+    expect(getWindowTransparency()).toBe(40);
+    expect(localStorage.getItem(STORAGE.windowTransparency)).toBe('40');
+    expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('40');
   });
 
-  it('clamps the level to 0–100', () => {
+  it('clamps the level to 0–MAX_WINDOW_TRANSPARENCY', () => {
     setWindowTransparency(140);
-    expect(getWindowTransparency()).toBe(100);
+    expect(getWindowTransparency()).toBe(MAX_WINDOW_TRANSPARENCY);
 
     setWindowTransparency(-20);
     expect(getWindowTransparency()).toBe(0);
