@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
-import { baseConfig } from './test/vitest.base';
+import { baseConfig } from './test/vitest.base.ts';
 
 // Separate Vitest project for real-browser tests (Playwright/Chromium). Kept out
 // of the default `pnpm test` (jsdom) so CI stays jsdom-only; run via

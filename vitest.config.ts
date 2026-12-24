@@ -1,5 +1,5 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
-import { baseConfig } from './test/vitest.base';
+import { baseConfig } from './test/vitest.base.ts';
 
 export default mergeConfig(
   baseConfig,
