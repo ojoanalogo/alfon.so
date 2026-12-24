@@ -8,7 +8,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "tsc --noEmit --runExternalCode",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "astro": "astro",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
