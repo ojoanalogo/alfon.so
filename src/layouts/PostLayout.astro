@@ -34,16 +34,14 @@ const socialImage = heroImage
   navbarActiveItemID="blog"
 >
   <Card class="md:p-8">
-    {
-      heroImage && (
-        <Picture
-          widths={[400, 800, 1200]}
-          src={heroImage}
-          alt={title}
-          class="mb-6 w-full rounded-xl shadow-sm transition duration-300 hover:shadow-md dark:shadow-md dark:hover:shadow-lg"
-        />
-      )
-    }
+    {heroImage && (
+      <Picture
+        widths={[400, 800, 1200]}
+        src={heroImage}
+        alt={title}
+        class="mb-6 w-full rounded-xl shadow-sm transition duration-300 hover:shadow-md dark:shadow-md dark:hover:shadow-lg"
+      />
+    )}
 
     <header class="mb-6">
       <h1 class="mb-4 text-3xl leading-tight font-bold text-primary sm:text-4xl">{title}</h1>
@@ -68,39 +66,35 @@ const socialImage = heroImage
           {displayDate}
         </time>
 
-        {
-          readingTime && (
-            <span class="flex items-center gap-1.5">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
-              {readingTime}
-            </span>
-          )
-        }
+        {readingTime && (
+          <span class="flex items-center gap-1.5">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            {readingTime}
+          </span>
+        )}
       </div>
 
       {updatedDate && <p class="mt-2 text-xs text-muted italic">Actualizado: {updatedDate}</p>}
 
-      {
-        tags && tags.length > 0 && (
-          <div class="mt-4 flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <Tag tag={tag} />
-            ))}
-          </div>
-        )
-      }
+      {tags && tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <Tag tag={tag} />
+          ))}
+        </div>
+      )}
     </header>
 
     <Divider subtle class="my-6" />

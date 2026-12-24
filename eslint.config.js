@@ -53,7 +53,9 @@ export default defineConfig(
   {
     files: reactFiles,
     ...react.configs.flat.recommended,
-    settings: { react: { version: 'detect' } },
+    // Explicit version instead of `detect` because eslint-plugin-react 7.x's
+    // detection path still calls the removed ESLint 10 context.getFilename().
+    settings: { react: { version: '19.3.1' } },
   },
   {
     files: reactFiles,
@@ -67,12 +69,11 @@ export default defineConfig(
     },
   },
 
-  // Accessibility for the React island. The Astro a11y config below registers
-  // the `jsx-a11y` plugin globally but only lints .astro templates; reapply the
-  // recommended rules to .tsx so the ~18-app desktop is covered too. Rules only
-  // (no `plugins` key) to avoid redefining the plugin Astro already registered.
+  // Accessibility for the React island. The Astro a11y config only lints .astro
+  // templates, so apply the recommended jsx-a11y rules to .tsx as well.
   {
     files: reactFiles,
+    plugins: { 'jsx-a11y': jsxA11y },
     rules: { ...jsxA11y.flatConfigs.recommended.rules },
   },
 

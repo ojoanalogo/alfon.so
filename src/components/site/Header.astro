@@ -21,9 +21,7 @@ const linkClass = (isActive: boolean, withTooltip = false) =>
 
 <header id="main-header" class:list={['relative z-50 px-2 py-4 md:px-6', className]}>
   <div class="mx-auto">
-    <div
-      class="rounded-lg border border-gray-400/50 bg-surface font-mono text-sm backdrop-blur-lg transition-all duration-300 hover:shadow-sm dark:border-gray-400/30 dark:hover:shadow-md dark:hover:shadow-black/20"
-    >
+    <div class="rounded-lg border border-gray-400/50 bg-surface font-mono text-sm backdrop-blur-lg transition-all duration-300 hover:shadow-sm dark:border-gray-400/30 dark:hover:shadow-md dark:hover:shadow-black/20">
       <nav
         id="navigation-menu"
         aria-label="Main menu"
@@ -64,7 +62,8 @@ const linkClass = (isActive: boolean, withTooltip = false) =>
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M4 6h16M4 12h16M4 18h16"></path>
+                  d="M4 6h16M4 12h16M4 18h16"
+                ></path>
               </svg>
               <svg
                 class="hidden h-4 w-4"
@@ -79,7 +78,8 @@ const linkClass = (isActive: boolean, withTooltip = false) =>
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"></path>
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
               </svg>
             </button>
           </div>
@@ -92,47 +92,43 @@ const linkClass = (isActive: boolean, withTooltip = false) =>
           aria-hidden="true"
           class="flex flex-col gap-1 border-t border-gray-400/30 sm:hidden dark:border-gray-400/20"
         >
-          {
-            NAV_LINKS.map((link) => {
-              const isActive = Boolean(link.id && link.id === navbarActiveItemID);
-              return (
-                <a
-                  href={link.redirect ? link.redirect : link.url}
-                  target={link.redirect ? '_blank' : '_self'}
-                  id={link.id ? `${link.id}-mobile` : undefined}
-                  aria-current={isActive ? 'page' : undefined}
-                  class:list={[
-                    'rounded-sm px-2 py-1.5 text-xs transition-all duration-200',
-                    isActive
-                      ? 'bg-black/[0.08] font-semibold text-primary dark:bg-white/[0.1]'
-                      : 'text-secondary hover:bg-black/[0.04] hover:text-accent dark:hover:bg-white/[0.05]',
-                  ]}
-                >
-                  {link.title}
-                </a>
-              );
-            })
-          }
+          {NAV_LINKS.map((link) => {
+            const isActive = Boolean(link.id && link.id === navbarActiveItemID);
+            return (
+              <a
+                href={link.redirect ? link.redirect : link.url}
+                target={link.redirect ? '_blank' : '_self'}
+                id={link.id ? `${link.id}-mobile` : undefined}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'rounded-sm px-2 py-1.5 text-xs transition-all duration-200',
+                  isActive
+                    ? 'bg-black/[0.08] font-semibold text-primary dark:bg-white/[0.1]'
+                    : 'text-secondary hover:bg-black/[0.04] hover:text-accent dark:hover:bg-white/[0.05]',
+                ]}
+              >
+                {link.title}
+              </a>
+            );
+          })}
         </div>
 
         <div class="hidden items-center gap-4 text-xs sm:flex">
-          {
-            NAV_LINKS.map((link) => {
-              const isActive = Boolean(link.id && link.id === navbarActiveItemID);
-              return (
-                <a
-                  href={link.redirect ? link.redirect : link.url}
-                  target={link.redirect ? '_blank' : '_self'}
-                  id={link.id}
-                  aria-current={isActive ? 'page' : undefined}
-                  class:list={linkClass(isActive, Boolean(link.tooltip))}
-                  data-tooltip={link.tooltip}
-                >
-                  {link.title}
-                </a>
-              );
-            })
-          }
+          {NAV_LINKS.map((link) => {
+            const isActive = Boolean(link.id && link.id === navbarActiveItemID);
+            return (
+              <a
+                href={link.redirect ? link.redirect : link.url}
+                target={link.redirect ? '_blank' : '_self'}
+                id={link.id}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={linkClass(isActive, Boolean(link.tooltip))}
+                data-tooltip={link.tooltip}
+              >
+                {link.title}
+              </a>
+            );
+          })}
           <ThemeToggle />
         </div>
       </nav>

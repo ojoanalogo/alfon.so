@@ -1,5 +1,4 @@
 ---
-
 ---
 
 <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
@@ -13,7 +12,8 @@
         baseFrequency="0.68"
         numOctaves="4"
         stitchTiles="stitch"
-        result="noise"></feTurbulence>
+        result="noise"
+      ></feTurbulence>
       <feColorMatrix type="saturate" values="0" in="noise" result="mono"></feColorMatrix>
       <feComponentTransfer in="mono">
         <feFuncA type="linear" slope="0.45"></feFuncA>
