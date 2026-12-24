@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import { config } from '@/config';
 import '../../styles/global.css';
 
 export interface Props {
@@ -12,6 +13,7 @@ export interface Props {
 const { title, description, image = '/share.jpg', article = false } = Astro.props;
 
 const isProd = import.meta.env.PROD;
+const { analytics } = config;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const siteName = 'Alfonso - Ingeniero Backend';
 ---
@@ -73,15 +75,18 @@ const siteName = 'Alfonso - Ingeniero Backend';
       <script
         is:inline
         defer
-        src="https://analytics.molecula.digital/script.js"
-        data-website-id="1b018a85-d69c-4ff9-a716-9bf7ae546331"
+        src={`${analytics.host}/script.js`}
+        data-website-id={analytics.websiteId}
+        data-domains={new URL(config.siteUrl).hostname}
       />
-      <script
-        is:inline
-        defer
-        src="https://analytics.molecula.digital/recorder.js"
-        data-website-id="1b018a85-d69c-4ff9-a716-9bf7ae546331"
-      />
+      {analytics.recorder && (
+        <script
+          is:inline
+          defer
+          src={`${analytics.host}/recorder.js`}
+          data-website-id={analytics.websiteId}
+        />
+      )}
     </>
   )
 }
