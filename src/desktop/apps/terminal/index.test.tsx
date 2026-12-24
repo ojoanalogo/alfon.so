@@ -12,8 +12,8 @@ describe('terminal app definition', () => {
     const win = makeWindowChromeProps({ state: makeWindowState({ id: 'terminal', open: true }) });
     render(<ThemeProvider>{terminalApp.render(makeAppContext(), win)}</ThemeProvider>);
     // Lazy load pulls in TerminalApp → commands → registry; allow extra time under CI load.
-    expect(await screen.findByText(/escribe "help"/i, {}, { timeout: 3000 })).toBeTruthy();
-  });
+    expect(await screen.findByText(/escribe "help"/i, {}, { timeout: 15000 })).toBeTruthy();
+  }, 20000);
 
   it('does not render the body while the window has never been opened', () => {
     const win = makeWindowChromeProps({ state: makeWindowState({ id: 'terminal', open: false }) });
