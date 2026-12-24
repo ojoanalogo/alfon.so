@@ -32,7 +32,6 @@ describe('defineApp', () => {
     expect(app.taskbarTooltip).toBe('tooltip');
     expect(app.windowClassName).toBe('my-window');
     expect(app.bodyClassName).toBe('my-body');
-    expect(typeof app.render).toBe('function');
   });
 
   it('does not leak body/titleContent onto the definition object', () => {

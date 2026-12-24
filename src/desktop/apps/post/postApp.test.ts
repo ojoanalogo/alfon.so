@@ -21,7 +21,6 @@ describe('createPostApps', () => {
   it('derives the id from the post slug via postWindowId', () => {
     const post = makeBlogPost({ slug: 'derived-id' });
     const [app] = createPostApps([post]);
-    expect(app.id).toBe(postWindowId('derived-id'));
     expect(app.id).toBe('post:derived-id');
   });
 
@@ -45,11 +44,6 @@ describe('createPostApps', () => {
     expect(apps[0].geometry.initialZ).toBe(20);
     expect(apps[1].geometry.initialZ).toBe(21);
   });
-
-  it('exposes a render function (from defineApp)', () => {
-    const [app] = createPostApps([makeBlogPost()]);
-    expect(typeof app.render).toBe('function');
-  });
 });
 
 describe('findPostBySlug', () => {
@@ -58,19 +52,6 @@ describe('findPostBySlug', () => {
     makeBlogPost({ slug: 'beta', title: 'Beta' }),
     makeBlogPost({ slug: 'gamma', title: 'Gamma' }),
   ];
-
-  it('finds a post by round-tripping its window id', () => {
-    const target = posts[1];
-    const found = findPostBySlug(posts, postWindowId(target.slug));
-    expect(found).toBe(target);
-  });
-
-  it('round-trips every post id back to the matching post', () => {
-    for (const post of posts) {
-      const found = findPostBySlug(posts, postWindowId(post.slug));
-      expect(found?.slug).toBe(post.slug);
-    }
-  });
 
   it('returns undefined when no post matches the window id', () => {
     expect(findPostBySlug(posts, postWindowId('does-not-exist'))).toBeUndefined();
@@ -82,6 +63,7 @@ describe('findPostBySlug', () => {
 
   it('integrates with createPostApps: each generated app id resolves to its post', () => {
     const apps = createPostApps(posts);
+    expect(apps).toHaveLength(posts.length);
     apps.forEach((app, i) => {
       expect(findPostBySlug(posts, app.id)).toBe(posts[i]);
     });

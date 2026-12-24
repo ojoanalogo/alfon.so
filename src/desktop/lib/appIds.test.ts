@@ -1,19 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import {
-  POST_WINDOW_PREFIX,
-  BROWSER_APP_ID,
-  postWindowId,
-  isPostWindowId,
-  postSlugFromWindowId,
-} from './appIds';
+import { BROWSER_APP_ID, postWindowId, isPostWindowId, postSlugFromWindowId } from './appIds';
 
 describe('postWindowId', () => {
   it('prefixes the slug with the post window prefix', () => {
     expect(postWindowId('my-slug')).toBe('post:my-slug');
-  });
-
-  it('uses the exported prefix constant', () => {
-    expect(postWindowId('x')).toBe(`${POST_WINDOW_PREFIX}x`);
   });
 });
 

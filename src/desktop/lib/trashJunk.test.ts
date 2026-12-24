@@ -2,20 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { TRASH_JUNK, TRASH_JUNK_TASKBAR_NAMES } from './trashJunk';
 
 describe('TRASH_JUNK', () => {
-  it('is a non-empty array', () => {
-    expect(Array.isArray(TRASH_JUNK)).toBe(true);
+  it('has at least one item', () => {
     expect(TRASH_JUNK.length).toBeGreaterThan(0);
   });
 
-  it('every item has required string fields id, name, kind, iconSrc', () => {
+  it('has non-empty ids, names, kinds, and icon sources', () => {
     for (const item of TRASH_JUNK) {
-      expect(typeof item.id).toBe('string');
       expect(item.id.trim().length).toBeGreaterThan(0);
-      expect(typeof item.name).toBe('string');
       expect(item.name.trim().length).toBeGreaterThan(0);
-      expect(typeof item.kind).toBe('string');
       expect(item.kind.trim().length).toBeGreaterThan(0);
-      expect(typeof item.iconSrc).toBe('string');
       expect(item.iconSrc.length).toBeGreaterThan(0);
     }
   });
@@ -30,25 +25,16 @@ describe('TRASH_JUNK', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('optional appId, when present, is a non-empty string', () => {
+  it('optional appId, when present, is non-empty', () => {
     for (const item of TRASH_JUNK) {
       if (item.appId === undefined) continue;
-      expect(typeof item.appId).toBe('string');
       expect(item.appId.trim().length).toBeGreaterThan(0);
     }
   });
 
-  it('optional isFolder, when present, is a boolean', () => {
-    for (const item of TRASH_JUNK) {
-      if (item.isFolder === undefined) continue;
-      expect(typeof item.isFolder).toBe('boolean');
-    }
-  });
-
-  it('optional size, when present, is a non-empty string', () => {
+  it('optional size, when present, is non-empty', () => {
     for (const item of TRASH_JUNK) {
       if (item.size === undefined) continue;
-      expect(typeof item.size).toBe('string');
       expect(item.size.trim().length).toBeGreaterThan(0);
     }
   });

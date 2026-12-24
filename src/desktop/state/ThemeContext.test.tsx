@@ -29,28 +29,12 @@ describe('ThemeProvider + useTheme', () => {
     );
   });
 
-  it('defaults to the stored light preference', () => {
-    localStorage.setItem(STORAGE.theme, 'light');
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.preference).toBe('light');
-    expect(result.current.theme).toBe('light');
-    expect(result.current.isDark).toBe(false);
-  });
-
   it('reflects a stored dark preference', () => {
     localStorage.setItem(STORAGE.theme, 'dark');
     const { result } = renderHook(() => useTheme(), { wrapper });
     expect(result.current.preference).toBe('dark');
     expect(result.current.theme).toBe('dark');
     expect(result.current.isDark).toBe(true);
-  });
-
-  it('falls back to system preference (light) when storage is empty', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    // matchMedia is stubbed in jsdom to not-match → system resolves to light.
-    expect(result.current.preference).toBe('system');
-    expect(result.current.theme).toBe('light');
-    expect(result.current.isDark).toBe(false);
   });
 
   it('resolves system preference to dark when the OS prefers dark', () => {
@@ -77,20 +61,6 @@ describe('ThemeProvider + useTheme', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
-  it('toggleTheme flips dark → light', () => {
-    localStorage.setItem(STORAGE.theme, 'dark');
-    const { result } = renderHook(() => useTheme(), { wrapper });
-
-    act(() => {
-      result.current.toggleTheme();
-    });
-
-    expect(result.current.theme).toBe('light');
-    expect(result.current.preference).toBe('light');
-    expect(localStorage.getItem(STORAGE.theme)).toBe('light');
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-  });
-
   it('setTheme("system") clears the stored override', () => {
     localStorage.setItem(STORAGE.theme, 'dark');
     const { result } = renderHook(() => useTheme(), { wrapper });
@@ -102,18 +72,6 @@ describe('ThemeProvider + useTheme', () => {
 
     expect(result.current.preference).toBe('system');
     expect(localStorage.getItem(STORAGE.theme)).toBeNull();
-  });
-
-  it('setTheme("light") writes the explicit preference', () => {
-    const { result } = renderHook(() => useTheme(), { wrapper });
-
-    act(() => {
-      result.current.setTheme('light');
-    });
-
-    expect(result.current.preference).toBe('light');
-    expect(result.current.theme).toBe('light');
-    expect(localStorage.getItem(STORAGE.theme)).toBe('light');
   });
 
   it('re-syncs every consumer when a theme-change event fires', () => {

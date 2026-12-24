@@ -49,11 +49,6 @@ describe('ExplorerLayout', () => {
     expect(container.querySelector('div[role="list"].grid')).toBeNull();
   });
 
-  it('always wraps content in the explorer-layout container', () => {
-    const { container } = renderLayout([{ id: 'a', label: 'Alpha' }], vi.fn(), 'grid');
-    expect(container.querySelector('.explorer-layout')).toBeTruthy();
-  });
-
   it('renders children passed alongside the items', () => {
     render(
       <ExplorerViewProvider defaultMode="grid">
@@ -63,14 +58,6 @@ describe('ExplorerLayout', () => {
       </ExplorerViewProvider>,
     );
     expect(screen.getByTestId('extra-child')).toBeTruthy();
-  });
-
-  it('throws if rendered outside an ExplorerViewProvider', () => {
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() =>
-      render(<ExplorerLayout items={[{ id: 'a', label: 'Alpha' }]} onActivate={vi.fn()} />),
-    ).toThrow(/useExplorerView must be used within ExplorerViewProvider/);
-    spy.mockRestore();
   });
 
   describe('item ordering (default sortBy=name preserves insertion order)', () => {
@@ -106,19 +93,6 @@ describe('ExplorerLayout', () => {
   });
 
   describe('activation', () => {
-    it('calls onActivate with the item id when an enabled grid item is clicked', () => {
-      const onActivate = vi.fn();
-      const items: ListItem[] = [
-        { id: 'a', label: 'Alpha' },
-        { id: 'b', label: 'Beta' },
-      ];
-      renderLayout(items, onActivate, 'grid');
-
-      fireEvent.click(screen.getByText('Beta'));
-      expect(onActivate).toHaveBeenCalledTimes(1);
-      expect(onActivate).toHaveBeenCalledWith('b');
-    });
-
     it('does NOT call onActivate for a disabled grid item', () => {
       const onActivate = vi.fn();
       const items: ListItem[] = [

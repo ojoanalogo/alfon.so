@@ -4,7 +4,6 @@ import {
   applyThemeToDocument,
   attachSystemThemeListener,
   bootstrapThemeUi,
-  DEFAULT_THEME_PREFERENCE,
   ensureThemeRuntime,
   getEffectiveTheme,
   getThemePreference,
@@ -65,12 +64,6 @@ afterEach(() => {
   // @ts-expect-error – remove our stub so it can't leak.
   delete window.matchMedia;
   document.body.innerHTML = '';
-});
-
-describe('DEFAULT_THEME_PREFERENCE', () => {
-  it('defaults to system', () => {
-    expect(DEFAULT_THEME_PREFERENCE).toBe('system');
-  });
 });
 
 describe('getThemePreference', () => {

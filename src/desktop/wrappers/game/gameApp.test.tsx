@@ -44,7 +44,6 @@ describe('gameApp', () => {
     expect(app.title).toBe('snake');
     expect(app.geometry).toBe(GEOMETRY);
     expect(app.gameMeta).toEqual(GAME_META);
-    expect(typeof app.render).toBe('function');
   });
 
   it('does not leak the body callback onto the definition object', () => {

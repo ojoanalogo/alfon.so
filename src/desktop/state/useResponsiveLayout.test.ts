@@ -44,17 +44,6 @@ beforeEach(() => {
   document.body.className = '';
 });
 
-describe('useResponsiveLayout - return shape', () => {
-  it('returns openWindow and fitWindowToMobile callbacks', () => {
-    const wm = makeWm();
-    const { result } = renderHook(() =>
-      useResponsiveLayout(wm, [], { width: DESKTOP_VW, height: DESKTOP_VH }),
-    );
-    expect(typeof result.current.openWindow).toBe('function');
-    expect(typeof result.current.fitWindowToMobile).toBe('function');
-  });
-});
-
 describe('useResponsiveLayout - mobile geometry', () => {
   it('applies mobile geometry to open windows on a mobile viewport', () => {
     setViewport(MOBILE_VW, MOBILE_VH);
