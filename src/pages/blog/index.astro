@@ -16,19 +16,17 @@ const allPostsByDate = sortMDByDate(allPosts);
     <Card>
       <SectionHeading as="h1">📝 Publicaciones</SectionHeading>
 
-      {
-        allPostsByDate.length === 0 ? (
-          <div class="mb-6 flex items-center gap-4">
-            <p class="text-4xl">🔍</p>
-            <div class="flex flex-col">
-              <h1 class="text-2xl font-bold text-yellow-400">404</h1>
-              <p class="text-xs text-muted">No hay publicaciones disponibles</p>
-            </div>
+      {allPostsByDate.length === 0 ? (
+        <div class="mb-6 flex items-center gap-4">
+          <p class="text-4xl">🔍</p>
+          <div class="flex flex-col">
+            <h1 class="text-2xl font-bold text-yellow-400">404</h1>
+            <p class="text-xs text-muted">No hay publicaciones disponibles</p>
           </div>
-        ) : (
-          <PostList posts={allPostsByDate} />
-        )
-      }
+        </div>
+      ) : (
+        <PostList posts={allPostsByDate} />
+      )}
 
       <TerminalPrompt command={`ls -la blog/ | total ${allPostsByDate.length}`} />
     </Card>

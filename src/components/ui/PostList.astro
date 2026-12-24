@@ -11,11 +11,9 @@ const { posts, class: className } = Astro.props;
 ---
 
 <ul class:list={['space-y-4 sm:space-y-2', className]}>
-  {
-    posts.map((post) => (
-      <li class="flex flex-col gap-x-2 sm:flex-row">
-        <PostPreview post={post} />
-      </li>
-    ))
-  }
+  {posts.map((post) => (
+    <li class="flex flex-col gap-x-2 sm:flex-row">
+      <PostPreview post={post} />
+    </li>
+  ))}
 </ul>

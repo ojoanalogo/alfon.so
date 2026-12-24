@@ -30,23 +30,23 @@ pnpm dev        # local dev server at http://localhost:4321
 
 ## Commands
 
-| Command              | What it does                                    |
-| :------------------- | :---------------------------------------------- |
-| `pnpm dev`           | Start the dev server (`localhost:4321`)         |
-| `pnpm build`         | Production build to `./dist/`                   |
-| `pnpm preview`       | Preview the production build locally            |
-| `pnpm test`          | Run the Vitest suite                            |
-| `pnpm test:watch`    | Vitest in watch mode                            |
-| `pnpm test:coverage` | Run Vitest with coverage                        |
-| `pnpm test:browser`  | Run Vitest component tests in Chromium          |
-| `pnpm test:e2e`      | Run Playwright against Astro dev on port 43918  |
-| `pnpm test:e2e:prod` | Build and run Playwright on port 43919          |
-| `pnpm run ci`        | Run local type, lint, format, and unit checks   |
-| `pnpm lint`          | ESLint over source, tests, scripts, and configs |
-| `pnpm check`         | `astro check` (TypeScript diagnostics)          |
-| `pnpm format`        | Prettier-format the repo                        |
-| `pnpm format:check`  | Verify Prettier formatting (CI)                 |
-| `pnpm commit`        | Interactive Conventional Commit via Commitizen  |
+| Command              | What it does                                      |
+| :------------------- | :------------------------------------------------ |
+| `pnpm dev`           | Start the dev server (`localhost:4321`)           |
+| `pnpm build`         | Production build to `./dist/`                     |
+| `pnpm preview`       | Preview the production build locally              |
+| `pnpm test`          | Run the Vitest suite                              |
+| `pnpm test:watch`    | Vitest in watch mode                              |
+| `pnpm test:coverage` | Run Vitest with coverage                          |
+| `pnpm test:browser`  | Run Vitest component tests in Chromium            |
+| `pnpm test:e2e`      | Run Playwright against Astro dev on port 43918    |
+| `pnpm test:e2e:prod` | Build and run Playwright on port 43919            |
+| `pnpm run ci`        | Run local type, lint, format, and unit checks     |
+| `pnpm lint`          | ESLint over source, tests, scripts, and configs   |
+| `pnpm check`         | `tsc` TypeScript diagnostics (including `.astro`) |
+| `pnpm format`        | Prettier-format the repo                          |
+| `pnpm format:check`  | Verify Prettier formatting (CI)                   |
+| `pnpm commit`        | Interactive Conventional Commit via Commitizen    |
 
 GitHub Actions runs the quality checks, Chromium component tests, and both
 Playwright suites before deploying Pages.

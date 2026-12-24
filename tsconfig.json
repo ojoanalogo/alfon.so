@@ -1,12 +1,17 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@desktop/*": ["src/desktop/*"],
-      "@test/*": ["test/*"]
+      "@/*": ["./src/*"],
+      "@desktop/*": ["./src/desktop/*"],
+      "@test/*": ["./test/*"]
     }
   },
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ],
   "exclude": ["dist", "coverage", "test-results", "playwright-report"]
 }
