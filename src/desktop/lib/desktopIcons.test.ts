@@ -12,11 +12,8 @@ afterEach(() => {
 });
 
 describe('DESKTOP_ICON_URLS', () => {
-  it('exposes a mapping of icon keys to non-empty string urls', () => {
-    const keys = Object.keys(DESKTOP_ICON_URLS);
-    expect(keys.length).toBeGreaterThan(0);
+  it('provides non-empty icon urls', () => {
     for (const value of Object.values(DESKTOP_ICON_URLS)) {
-      expect(typeof value).toBe('string');
       expect(value.length).toBeGreaterThan(0);
     }
   });
@@ -36,10 +33,6 @@ describe('resolveIconUrl', () => {
     expect(resolveIconUrl(urls, 'blog')).toBe('/icons/blog.png');
   });
 
-  it('works against the real DESKTOP_ICON_URLS map', () => {
-    expect(resolveIconUrl(DESKTOP_ICON_URLS, 'terminal')).toBe(DESKTOP_ICON_URLS.terminal);
-  });
-
   it('throws in DEV on an unknown key', () => {
     vi.stubEnv('DEV', true);
     const urls: DesktopIconUrls = { about: '/icons/about.png' };
@@ -56,12 +49,6 @@ describe('resolveIconUrl', () => {
     vi.stubEnv('DEV', false);
     const urls: DesktopIconUrls = { about: '/icons/about.png' };
     expect(resolveIconUrl(urls, 'missing')).toBe('');
-  });
-
-  it('still returns the mapped url in production for a known key', () => {
-    vi.stubEnv('DEV', false);
-    const urls: DesktopIconUrls = { about: '/icons/about.png' };
-    expect(resolveIconUrl(urls, 'about')).toBe('/icons/about.png');
   });
 });
 

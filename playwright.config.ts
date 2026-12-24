@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+const port = 43918;
+const baseURL = `http://localhost:${port}`;
+
 // End-to-end tests run against the real SSR'd app (Astro renders the desktop
 // island server-side, then React hydrates) — the only setup that reproduces the
 // framer-motion hydration freeze that parked newly-opened windows in the corner.
@@ -10,13 +13,14 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL,
     viewport: { width: 1440, height: 900 },
   },
   webServer: {
-    command: 'pnpm dev',
-    url: 'http://localhost:4321',
-    reuseExistingServer: true,
+    // Keep Astro in the foreground so Playwright owns the server lifecycle.
+    command: `pnpm dev --port ${port} --ignore-lock`,
+    url: baseURL,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

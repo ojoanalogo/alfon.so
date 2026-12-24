@@ -91,10 +91,8 @@ afterEach(() => {
 });
 
 describe('useDesktopIconDrag', () => {
-  it('returns visual, startDrag, and consumeSuppressedClick', () => {
+  it('starts with no visual drag state', () => {
     const { result } = renderHook(() => useDesktopIconDrag(makeDeps()));
-    expect(typeof result.current.startDrag).toBe('function');
-    expect(typeof result.current.consumeSuppressedClick).toBe('function');
     expect(result.current.visual).toEqual({
       tiltX: 0,
       tiltY: 0,

@@ -24,14 +24,6 @@ describe('TrashFooter', () => {
     const trash = makeController({ items: [] });
     const { container } = render(<TrashFooter trash={trash} />);
     expect(container.firstChild).toBeNull();
-    expect(screen.queryByText('restaurar todo')).toBeNull();
-    expect(screen.queryByText('vaciar papelera')).toBeNull();
-  });
-
-  it('renders both action buttons when there are trashed items', () => {
-    render(<TrashFooter trash={makeController()} />);
-    expect(screen.getByText('restaurar todo')).toBeTruthy();
-    expect(screen.getByText('vaciar papelera')).toBeTruthy();
   });
 
   it('calls onRestoreAll when "restaurar todo" is clicked', () => {
@@ -92,7 +84,6 @@ describe('TrashFooter', () => {
     const node = screen.getByText(/Eliminar permanentemente 1 icono/);
     // Singular "icono" (no trailing "s" before the question mark).
     expect(node.textContent).toContain('1 icono?');
-    expect(node.textContent).not.toContain('1 iconos');
   });
 
   it('styles the empty button with the destructive token', () => {

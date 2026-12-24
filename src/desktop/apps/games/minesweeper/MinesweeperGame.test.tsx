@@ -10,10 +10,15 @@ function cellButton(row: number, col: number): HTMLElement {
 describe('MinesweeperGame', () => {
   it('renders the full board of hidden cells', () => {
     render(<MinesweeperGame active={true} />);
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        expect(cellButton(row, col)).toBeTruthy();
-      }
+    const cells = screen.getAllByRole('button', { name: /^celda / });
+    const labels = Array.from(
+      { length: ROWS * COLS },
+      (_, i) => `celda ${Math.floor(i / COLS) + 1},${(i % COLS) + 1}`,
+    );
+    expect(cells.map((cell) => cell.getAttribute('aria-label'))).toEqual(labels);
+    for (const cell of cells) {
+      expect(cell.classList.contains('mines-cell--hidden')).toBe(true);
+      expect(cell.textContent).toBe('');
     }
     expect(screen.queryByRole('button', { name: /jugar de nuevo/i })).toBeNull();
   });

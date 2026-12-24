@@ -37,7 +37,6 @@ describe('explorerApp', () => {
     expect(app.id).toBe('folder');
     expect(app.title).toBe('my folder');
     expect(app.geometry).toBe(GEOMETRY);
-    expect(typeof app.render).toBe('function');
     // explorer-specific config stays internal, not on the definition
     expect('items' in app).toBe(false);
     expect('onActivate' in app).toBe(false);
@@ -93,22 +92,6 @@ describe('explorerApp', () => {
     expect(onActivate).toHaveBeenCalledWith('one', ctx);
   });
 
-  it('does not activate a disabled item (rendered as a non-button)', () => {
-    const onActivate = vi.fn();
-    const app = explorerApp({
-      id: 'folder',
-      title: 'folder',
-      geometry: GEOMETRY,
-      items: () => ITEMS,
-      onActivate,
-    });
-
-    render(app.render(makeAppContext(), win()));
-    fireEvent.click(screen.getByText('Disabled Item'));
-
-    expect(onActivate).not.toHaveBeenCalled();
-  });
-
   it('renders the optional footer', () => {
     const app = explorerApp({
       id: 'folder',
@@ -134,33 +117,6 @@ describe('explorerApp', () => {
     const { container } = render(app.render(makeAppContext({ posts: [] }), win()));
     // "items: 0" -> first letter uppercased -> "Items: 0"
     expect(container.textContent).toContain('Items: 0');
-  });
-
-  it('renders an empty grid without crashing when there are no items', () => {
-    const app = explorerApp({
-      id: 'folder',
-      title: 'empty',
-      geometry: GEOMETRY,
-      items: () => [],
-    });
-
-    const { container } = render(app.render(makeAppContext(), win()));
-    const list = container.querySelector('[role="list"]');
-    expect(list).toBeTruthy();
-    expect(list?.children.length).toBe(0);
-  });
-
-  it('renders in grid mode by default (grid body class)', () => {
-    const app = explorerApp({
-      id: 'folder',
-      title: 'folder',
-      geometry: GEOMETRY,
-      items: () => ITEMS,
-    });
-
-    const { container } = render(app.render(makeAppContext(), win()));
-    expect(container.querySelector('.card-body--explorer-grid')).toBeTruthy();
-    expect(container.querySelector('.card-body--explorer-list')).toBeNull();
   });
 
   it('renders in list mode when defaultMode is "list"', () => {

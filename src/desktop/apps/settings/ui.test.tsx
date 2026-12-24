@@ -1,16 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { SETTINGS_GROUP, SettingsRow, SegmentedControl } from './ui';
-
-describe('SETTINGS_GROUP', () => {
-  it('is a non-empty class string usable as a className', () => {
-    expect(typeof SETTINGS_GROUP).toBe('string');
-    expect(SETTINGS_GROUP.length).toBeGreaterThan(0);
-
-    const { container } = render(<div className={SETTINGS_GROUP} />);
-    expect(container.firstElementChild?.className).toBe(SETTINGS_GROUP);
-  });
-});
+import { SettingsRow, SegmentedControl } from './ui';
 
 describe('SettingsRow', () => {
   it('renders the label and children', () => {

@@ -17,11 +17,16 @@ test.describe('theme persistence', () => {
     await page.getByRole('option', { name: before ? 'Claro' : 'Oscuro' }).click();
     const toggled = await isDark(page);
     expect(toggled).not.toBe(before);
-    expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE.theme)).toBeTruthy();
+    const preference = toggled ? 'dark' : 'light';
+    expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE.theme)).toBe(preference);
 
-    // Reload: the inline <head> bootstrap must apply the stored theme during HTML
-    // parse — before the React island hydrates — so there is no flash.
+    // Block script requests on reload so the inline bootstrap runs without hydration.
+    await page.route('**/*', (route) =>
+      route.request().resourceType() === 'script' ? route.abort() : route.continue(),
+    );
     await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-window-id="about"]')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-theme-preference', preference);
     expect(await isDark(page)).toBe(toggled);
   });
 });
@@ -43,6 +48,7 @@ test.describe('desktop interactions', () => {
 
     // Close — the body stays mounted (wasOpened latch), so its state survives.
     await page.locator('[data-window-id="terminal"] [aria-label="Cerrar ventana"]').click();
+    await expect(term).toHaveAttribute('inert', '');
     await openApp(page, 'terminal');
 
     await expect(page.locator('[data-window-id="terminal"]')).toContainText('zzqqxx');

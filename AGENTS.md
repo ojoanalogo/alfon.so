@@ -14,7 +14,7 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-## 3. Surgical Changes
+## 2. Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**
 
@@ -32,26 +32,9 @@ When your changes create orphans:
 
 The test: Every changed line should trace directly to the user's request.
 
-## 4. Goal-Driven Execution
+## 3. Testing and Verification
 
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+- Define success criteria for multi-step changes and verify each deliverable. Run `pnpm run ci` for local quality checks or `pnpm exec vitest run <path>` for focused iteration.
+- Use Vitest and jsdom for logic, hooks, and component behavior. Use `pnpm test:browser` for real layout and pointer behavior, `pnpm test:e2e` for full user flows, and `pnpm test:e2e:prod` for generated HTML and hydration.
+- Add a regression test when existing coverage would miss the bug. Assert observable behavior at the lowest layer that can reproduce it. Prefer semantic queries, controlled clocks or randomness when needed, and observable browser readiness.
+- When removing a feature, remove tests that only track its former label, command, or markup. Keep absence assertions that protect supported states, compatibility, or documented regressions.
