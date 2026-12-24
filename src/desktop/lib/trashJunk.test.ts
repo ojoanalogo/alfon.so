@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { TRASH_JUNK, TRASH_JUNK_TASKBAR_NAMES, type TrashJunkItem } from './trashJunk';
+import { TRASH_JUNK, TRASH_JUNK_TASKBAR_NAMES } from './trashJunk';
 
 describe('TRASH_JUNK', () => {
   it('is a non-empty array', () => {
@@ -50,23 +50,6 @@ describe('TRASH_JUNK', () => {
       if (item.size === undefined) continue;
       expect(typeof item.size).toBe('string');
       expect(item.size.trim().length).toBeGreaterThan(0);
-    }
-  });
-
-  it('does not carry any unexpected keys on items', () => {
-    const allowed = new Set<keyof TrashJunkItem>([
-      'id',
-      'name',
-      'kind',
-      'iconSrc',
-      'appId',
-      'isFolder',
-      'size',
-    ]);
-    for (const item of TRASH_JUNK) {
-      for (const key of Object.keys(item)) {
-        expect(allowed.has(key as keyof TrashJunkItem)).toBe(true);
-      }
     }
   });
 

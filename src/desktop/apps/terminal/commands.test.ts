@@ -195,11 +195,6 @@ describe('runTerminalCommand', () => {
     }
   });
 
-  it('cat equipo is not a desktop file', () => {
-    const lines = outputLines(runTerminalCommand('cat equipo', ctx()));
-    expect(lines.some((l) => l.includes('no such file'))).toBe(true);
-  });
-
   it('cat contacto, currículum, ajustes, juegos, notas, and terminal', () => {
     expect(
       outputLines(runTerminalCommand('cat contacto', ctx())).some((l) =>

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import Window from '@desktop/window/Window';
 import { useWindowManager } from '@desktop/state/useWindowManager';
 import { useResponsiveLayout } from '@desktop/state/useResponsiveLayout';
+import { centerInWorkArea } from '@desktop/lib/geometry';
 import type { WindowDef, WindowGeometry } from '@desktop/types';
 
 // Real-browser regression for the centered-window drag jump. jsdom cannot model
@@ -111,12 +112,23 @@ describe('about window drag (real browser)', () => {
     const about = screen.container.querySelector('[data-window-id="about"]') as HTMLElement;
     expect(about).toBeTruthy();
 
-    // First-paint correctness: the centered frame must be committed before paint
-    // (the corrector reports in a layout effect), so there is no settle flicker.
-    const firstPaintTop = topOf(about);
-    await new Promise((r) => setTimeout(r, 150));
+    const renderedTop = topOf(about);
+    await document.fonts.ready;
+    await expect
+      .poll(async () => {
+        await tick();
+        const rect = about.getBoundingClientRect();
+        const center = centerInWorkArea(
+          window.innerWidth,
+          window.innerHeight,
+          rect.width,
+          rect.height,
+        );
+        return Math.abs(rect.top - center.y);
+      })
+      .toBeLessThanOrEqual(1);
     const settledTop = topOf(about);
-    expect(Math.abs(firstPaintTop - settledTop)).toBeLessThanOrEqual(1);
+    expect(Math.abs(renderedTop - settledTop)).toBeLessThanOrEqual(1);
 
     const titlebar = about.querySelector('.window-titlebar__drag') as HTMLElement;
     const s = titlebar.getBoundingClientRect();

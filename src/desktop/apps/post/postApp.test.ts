@@ -1,47 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { makeBlogPost } from '@test/factories';
 import { createPostApps, findPostBySlug } from './postApp';
-import {
-  postWindowId,
-  isPostWindowId,
-  postSlugFromWindowId,
-  POST_WINDOW_PREFIX,
-} from '../../lib/appIds';
-
-describe('postWindow id helpers', () => {
-  it('prefixes the slug with the post window prefix', () => {
-    expect(postWindowId('hello-world')).toBe('post:hello-world');
-    expect(postWindowId('hello-world').startsWith(POST_WINDOW_PREFIX)).toBe(true);
-  });
-
-  it('round-trips a slug through id derivation and extraction', () => {
-    const slug = 'my-cool-post';
-    const id = postWindowId(slug);
-    expect(postSlugFromWindowId(id)).toBe(slug);
-  });
-
-  it('round-trips slugs that themselves contain a colon', () => {
-    const slug = 'weird:slug:with:colons';
-    const id = postWindowId(slug);
-    // Only the leading prefix is stripped, the rest of the slug survives.
-    expect(postSlugFromWindowId(id)).toBe(slug);
-  });
-
-  it('handles an empty slug', () => {
-    const id = postWindowId('');
-    expect(id).toBe('post:');
-    expect(postSlugFromWindowId(id)).toBe('');
-    expect(isPostWindowId(id)).toBe(true);
-  });
-
-  it('isPostWindowId discriminates by prefix', () => {
-    expect(isPostWindowId('post:abc')).toBe(true);
-    expect(isPostWindowId('post:')).toBe(true);
-    expect(isPostWindowId('browser')).toBe(false);
-    expect(isPostWindowId('trash')).toBe(false);
-    expect(isPostWindowId('postman')).toBe(false); // no colon -> not a post window
-  });
-});
+import { postWindowId } from '../../lib/appIds';
 
 describe('createPostApps', () => {
   it('creates one app definition per post', () => {

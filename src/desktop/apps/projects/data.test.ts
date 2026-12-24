@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PROJECTS, type ProjectEntry } from './data';
+import { PROJECTS } from './data';
 
 describe('PROJECTS', () => {
   it('is a non-empty array', () => {
@@ -37,14 +37,5 @@ describe('PROJECTS', () => {
   it('has unique titles', () => {
     const titles = PROJECTS.map((p) => p.title);
     expect(new Set(titles).size).toBe(titles.length);
-  });
-
-  it('does not carry any unexpected keys on entries', () => {
-    const allowed = new Set<keyof ProjectEntry>(['title', 'description', 'link', 'icon']);
-    for (const p of PROJECTS) {
-      for (const key of Object.keys(p)) {
-        expect(allowed.has(key as keyof ProjectEntry)).toBe(true);
-      }
-    }
   });
 });

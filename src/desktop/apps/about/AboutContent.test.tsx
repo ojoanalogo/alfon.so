@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { makeBlogPost } from '@test/factories';
 import type { GithubContributions } from '@/lib/githubContributions';
 import AboutContent from './AboutContent';
@@ -78,10 +78,12 @@ describe('AboutContent - latest posts', () => {
 
   it('shows up to the latest three posts (in given order)', () => {
     render(<AboutContent posts={posts} />);
-    expect(screen.getByText('First Post')).toBeTruthy();
-    expect(screen.getByText('Second Post')).toBeTruthy();
-    expect(screen.getByText('Third Post')).toBeTruthy();
-    expect(screen.queryByText('Fourth Post')).toBeNull(); // capped at 3
+    const list = screen.getByRole('list', { name: 'Últimos posts' });
+    expect(
+      within(list)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['First Post', 'Second Post', 'Third Post']);
   });
 
   it('opens a post via onOpenPost when provided (desktop)', () => {

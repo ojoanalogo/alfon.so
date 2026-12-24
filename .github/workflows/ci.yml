@@ -49,8 +49,6 @@ jobs:
       - name: Audit dependencies
         continue-on-error: true
         run: pnpm audit --audit-level=high
-      - if: github.event_name == 'pull_request'
-        run: pnpm build
 
   browser-tests:
     name: Browser & e2e tests
@@ -67,6 +65,7 @@ jobs:
       # Real-browser regression (drag jump) + e2e SSR placement/interaction guards.
       - run: pnpm test:browser
       - run: pnpm test:e2e
+      - run: pnpm test:e2e:prod
 
   pages-build:
     name: Build for Pages

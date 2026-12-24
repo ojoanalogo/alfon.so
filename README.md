@@ -30,20 +30,26 @@ pnpm dev        # local dev server at http://localhost:4321
 
 ## Commands
 
-| Command             | What it does                                    |
-| :------------------ | :---------------------------------------------- |
-| `pnpm dev`          | Start the dev server (`localhost:4321`)         |
-| `pnpm build`        | Production build to `./dist/`                   |
-| `pnpm preview`      | Preview the production build locally            |
-| `pnpm test`         | Run the Vitest suite                            |
-| `pnpm test:watch`   | Vitest in watch mode                            |
-| `pnpm lint`         | ESLint over source, tests, scripts, and configs |
-| `pnpm check`        | `astro check` (TypeScript diagnostics)          |
-| `pnpm format`       | Prettier-format the repo                        |
-| `pnpm format:check` | Verify Prettier formatting (CI)                 |
-| `pnpm commit`       | Interactive Conventional Commit via Commitizen  |
+| Command              | What it does                                    |
+| :------------------- | :---------------------------------------------- |
+| `pnpm dev`           | Start the dev server (`localhost:4321`)         |
+| `pnpm build`         | Production build to `./dist/`                   |
+| `pnpm preview`       | Preview the production build locally            |
+| `pnpm test`          | Run the Vitest suite                            |
+| `pnpm test:watch`    | Vitest in watch mode                            |
+| `pnpm test:coverage` | Run Vitest with coverage                        |
+| `pnpm test:browser`  | Run Vitest component tests in Chromium          |
+| `pnpm test:e2e`      | Run Playwright against Astro dev on port 43918  |
+| `pnpm test:e2e:prod` | Build and run Playwright on port 43919          |
+| `pnpm run ci`        | Run local type, lint, format, and unit checks   |
+| `pnpm lint`          | ESLint over source, tests, scripts, and configs |
+| `pnpm check`         | `astro check` (TypeScript diagnostics)          |
+| `pnpm format`        | Prettier-format the repo                        |
+| `pnpm format:check`  | Verify Prettier formatting (CI)                 |
+| `pnpm commit`        | Interactive Conventional Commit via Commitizen  |
 
-CI runs `lint`, `format:check`, `check`, `test`, and `build` on every push.
+GitHub Actions runs the quality checks, Chromium component tests, and both
+Playwright suites before deploying Pages.
 
 Git hooks (via Husky) run `lint-staged` on commit and validate commit messages with Commitlint. Use `pnpm commit` for guided Conventional Commits (`feat:`, `fix:`, `refactor:`, etc.).
 
@@ -77,3 +83,7 @@ and the terminal's `ls` from that one list — there's no second place to regist
 Unit tests run under **Vitest** + jsdom and cover pure logic, hooks, and component
 behavior (see `vitest.config.ts`). Astro virtual modules (`astro:content`,
 `astro:assets`) are stubbed in `test/stubs`. Tests live next to the code they cover.
+
+Install Chromium locally with `pnpm exec playwright install chromium` before
+running the browser or E2E suites. Browser component tests live in `test/browser`
+and Playwright flows live in `e2e`.
