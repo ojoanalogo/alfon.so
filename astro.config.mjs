@@ -3,10 +3,11 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { config } from './src/config/index.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://alfon.so',
+  site: config.siteUrl,
   compressHTML: true,
   integrations: [mdx(), react(), sitemap()],
   vite: {

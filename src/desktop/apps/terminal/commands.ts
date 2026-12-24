@@ -1,4 +1,4 @@
-import { SOCIAL_LINKS } from '@/config';
+import { config, SOCIAL_LINKS } from '@/config';
 import type { BlogPostSummary } from '../../types';
 import {
   terminalAboutCommandLines,
@@ -27,7 +27,7 @@ const CAT_BY_APP_ID: Partial<Record<AppId, string[]>> = {
   projects: PROJECTS.map(
     (project) => `drwxr-xr-x  ${`${project.title}/`.padEnd(12)}${project.description}`,
   ),
-  contacto: ['correo: hola@alfon.so', '(abre el icono contacto en el escritorio)'],
+  contacto: [`correo: ${config.email}`, '(abre el icono contacto en el escritorio)'],
   cv: ['mi_cv_final_FINAL_v7.doc — currículum', '(abre el icono currículum en el escritorio)'],
   settings: ['ajustes del escritorio — tema, fondo, etc.', '(abre ajustes desde el escritorio)'],
   games: [

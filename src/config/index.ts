@@ -1,6 +1,28 @@
 // Place any global data in this file.
 // You can import this data from anywhere in your site by using the `import` keyword.
 
+/**
+ * Site-wide settings: URLs, contact details and analytics.
+ * Change values here; components and pages import them, never hard-code them.
+ */
+export const config = {
+  siteUrl: 'https://alfon.so',
+  email: 'hola@alfon.so',
+  social: {
+    x: 'https://twitter.com/ojoanalogo/',
+    github: 'https://github.com/ojoanalogo/',
+    instagram: 'https://instagram.com/ojo.analogo/',
+    linkedin: 'https://linkedin.com/in/ojoanalogo',
+  },
+  /** Umami. Loaded in production builds only. */
+  analytics: {
+    host: 'https://analytics.molecula.digital',
+    websiteId: '1b018a85-d69c-4ff9-a716-9bf7ae546331',
+    /** Session replays and heatmaps. They must also be on in the site's settings in Umami. */
+    recorder: true,
+  },
+} as const;
+
 export const SITE_TITLE = 'alfon.so';
 export const SITE_DESCRIPTION =
   'Bienvenido a mi terrenito en internet. Soy Alfonso Reyes, pásale a ver mis proyectos, mi blog y las fotos que voy tomando.';
@@ -71,22 +93,22 @@ export interface SocialLink {
 export const SOCIAL_LINKS: SocialLink[] = [
   {
     platform: 'twitter',
-    url: 'https://twitter.com/ojoanalogo/',
+    url: config.social.x,
     label: 'X',
   },
   {
     platform: 'github',
-    url: 'https://github.com/ojoanalogo/',
+    url: config.social.github,
     label: 'Github',
   },
   {
     platform: 'instagram',
-    url: 'https://instagram.com/ojo.analogo/',
+    url: config.social.instagram,
     label: 'Instagram',
   },
   {
     platform: 'linkedin',
-    url: 'https://linkedin.com/in/ojoanalogo',
+    url: config.social.linkedin,
     label: 'Linkedin',
   },
 ];

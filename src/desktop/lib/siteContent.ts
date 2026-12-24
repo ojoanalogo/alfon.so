@@ -3,6 +3,8 @@
  * About UI, contact, and terminal commands should pull from here — not duplicate strings.
  */
 
+import { config } from '@/config';
+
 export const SITE = {
   name: 'alfon.so',
   tagline: 'portafolio personal',
@@ -13,7 +15,7 @@ export const SITE = {
     roleLine: 'ingeniero backend / fotógrafo',
     country: 'méxico',
     countryEmoji: '🌮',
-    email: 'hola@alfon.so',
+    email: config.email,
   },
   work: {
     host: 'monopolio.com.mx',
