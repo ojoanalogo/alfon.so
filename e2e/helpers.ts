@@ -32,14 +32,19 @@ export async function openApp(page: Page, id: string) {
 }
 
 /**
- * Wait until a window is placed near-center (not the corner seed) AND its frame
- * is stable across two consecutive polls — the open/width-sync passes settle over
- * a few frames, so measuring too early captures a transient position.
+ * Wait until a window is open, its spring-in transform has settled, it is placed
+ * near-center (not the corner seed), AND its frame is stable across two
+ * consecutive polls. Closed windows are already in the DOM with opacity 0 and
+ * scale 0.9 at the near-center coordinates, so a position-only check can pass
+ * before the open animation even starts; measuring then races the animation and
+ * reports a bogus jump on grab.
  */
 export async function waitWindowStable(page: Page, id: string) {
   await page.waitForFunction((wid) => {
-    const el = document.querySelector(`[data-window-id="${wid}"]`);
-    if (!el) return false;
+    const el = document.querySelector<HTMLElement>(`[data-window-id="${wid}"]`);
+    if (!el || el.hasAttribute('inert')) return false;
+    const style = getComputedStyle(el);
+    if (style.opacity !== '1' || style.transform !== 'none') return false;
     const r = el.getBoundingClientRect();
     if (r.left <= 50) return false;
     const key = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
