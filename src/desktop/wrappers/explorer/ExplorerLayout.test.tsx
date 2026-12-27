@@ -40,7 +40,7 @@ describe('ExplorerLayout', () => {
     ];
     const { container } = renderLayout(items, vi.fn(), 'list');
 
-    // FolderList renders an <ul class="folder-list"> with the showHeader columns.
+    // FolderList renders an <ul class="folder-list"> with the header columns.
     expect(container.querySelector('ul.folder-list')).toBeTruthy();
     expect(screen.getByText('Nombre')).toBeTruthy();
     expect(screen.getByText('Tipo')).toBeTruthy();
@@ -49,67 +49,34 @@ describe('ExplorerLayout', () => {
     expect(container.querySelector('div[role="list"].grid')).toBeNull();
   });
 
-  it('renders children passed alongside the items', () => {
-    render(
-      <ExplorerViewProvider defaultMode="grid">
-        <ExplorerLayout items={[{ id: 'a', label: 'Alpha' }]} onActivate={vi.fn()}>
-          <div data-testid="extra-child">footer</div>
-        </ExplorerLayout>
-      </ExplorerViewProvider>,
-    );
-    expect(screen.getByTestId('extra-child')).toBeTruthy();
+  it('renders items in the given order', () => {
+    const items: ListItem[] = [
+      { id: 'z', label: 'Zebra' },
+      { id: 'a', label: 'Apple' },
+      { id: 'm', label: 'Mango' },
+    ];
+    const { container } = renderLayout(items, vi.fn(), 'list');
+
+    // The header <li> has no .text-primary label span; data rows do.
+    const rowLabels = Array.from(
+      container.querySelectorAll('ul.folder-list > li span.text-primary'),
+    ).map((span) => (span.textContent ?? '').trim());
+    expect(rowLabels).toEqual(['Zebra', 'Apple', 'Mango']);
   });
 
-  describe('item ordering (default sortBy=name preserves insertion order)', () => {
-    it('preserves the given order in grid mode regardless of label/kind', () => {
-      // Deliberately not alphabetical to prove no re-sorting happens.
-      const items: ListItem[] = [
-        { id: 'z', label: 'Zebra', kind: 'B' },
-        { id: 'a', label: 'Apple', kind: 'A' },
-        { id: 'm', label: 'Mango', kind: 'C' },
-      ];
-      const { container } = renderLayout(items, vi.fn(), 'grid');
+  it('renders grid tiles in the given order', () => {
+    const items: ListItem[] = [
+      { id: 'z', label: 'Zebra' },
+      { id: 'a', label: 'Apple' },
+      { id: 'm', label: 'Mango' },
+    ];
+    renderLayout(items, vi.fn(), 'grid');
 
-      const labels = Array.from(container.querySelectorAll('.grid > *')).map((el) =>
-        (el.textContent ?? '').trim(),
-      );
-      expect(labels).toEqual(['Zebra', 'Apple', 'Mango']);
-    });
-
-    it('preserves the given order in list mode', () => {
-      const items: ListItem[] = [
-        { id: 'z', label: 'Zebra' },
-        { id: 'a', label: 'Apple' },
-        { id: 'm', label: 'Mango' },
-      ];
-      const { container } = renderLayout(items, vi.fn(), 'list');
-
-      // The header <li> has no .text-primary label span; data rows do.
-      const rowLabels = Array.from(
-        container.querySelectorAll('ul.folder-list > li span.text-primary'),
-      ).map((span) => (span.textContent ?? '').trim());
-      expect(rowLabels).toEqual(['Zebra', 'Apple', 'Mango']);
-    });
+    const tileLabels = screen.getAllByRole('button').map((tile) => tile.textContent?.trim());
+    expect(tileLabels).toEqual(['Zebra', 'Apple', 'Mango']);
   });
 
   describe('activation', () => {
-    it('does NOT call onActivate for a disabled grid item', () => {
-      const onActivate = vi.fn();
-      const items: ListItem[] = [
-        { id: 'a', label: 'Alpha', disabled: true },
-        { id: 'b', label: 'Beta' },
-      ];
-      renderLayout(items, onActivate, 'grid');
-
-      // Disabled grid cells render as a non-button <div>, so there is no
-      // clickable element. Click the rendered element regardless and assert
-      // no activation fires.
-      const alphaEl = screen.getByText('Alpha').closest('div');
-      expect(alphaEl).toBeTruthy();
-      fireEvent.click(alphaEl as Element);
-      expect(onActivate).not.toHaveBeenCalled();
-    });
-
     it('calls onActivate with the item id when an enabled list row is clicked', () => {
       const onActivate = vi.fn();
       const items: ListItem[] = [
@@ -123,25 +90,7 @@ describe('ExplorerLayout', () => {
       expect(onActivate).toHaveBeenCalledWith('a');
     });
 
-    it('does NOT call onActivate for a disabled list row', () => {
-      const onActivate = vi.fn();
-      const items: ListItem[] = [
-        { id: 'a', label: 'Alpha', kind: 'PDF', disabled: true },
-        { id: 'b', label: 'Beta', kind: 'PDF' },
-      ];
-      const { container } = renderLayout(items, onActivate, 'list');
-
-      // Disabled list rows render as a div with the disabled modifier class.
-      const disabledRow = container.querySelector('.folder-list__row--disabled');
-      expect(disabledRow).toBeTruthy();
-      fireEvent.click(disabledRow as Element);
-      expect(onActivate).not.toHaveBeenCalled();
-    });
-
-    it('activates only the matched enabled item when a disabled item is also present', () => {
-      // The find()-based guard must pick the clicked enabled item, not the
-      // disabled sibling. (The unmatched-id branch of handleActivate is
-      // unreachable via clicks — every rendered item has a real id.)
+    it('calls onActivate with the item id when an enabled grid tile is clicked', () => {
       const onActivate = vi.fn();
       const items: ListItem[] = [
         { id: 'a', label: 'Alpha', disabled: true },

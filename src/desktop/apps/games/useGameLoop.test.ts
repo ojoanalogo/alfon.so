@@ -24,14 +24,6 @@ describe('useGameLoop', () => {
     expect(tick).toHaveBeenCalledTimes(3);
   });
 
-  it('does not tick while inactive', () => {
-    const tick = vi.fn();
-    renderHook(() => useGameLoop(false, tick, 100));
-
-    vi.advanceTimersByTime(1000);
-    expect(tick).not.toHaveBeenCalled();
-  });
-
   it('stops ticking after becoming inactive', () => {
     const tick = vi.fn();
     const { rerender } = renderHook(

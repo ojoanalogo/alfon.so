@@ -1,20 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { AppDefinition } from '@desktop/wrappers';
+import { makeApp } from '@test/factories';
 import { appIconSrc, appsToIconDefinitions } from './appIcons';
-
-/**
- * Build a minimal AppDefinition-shaped object. Only the fields read by
- * appsToIconDefinitions / appIconSrc are meaningful; the rest are stubs to
- * satisfy the structural type.
- */
-function makeApp(overrides: Partial<AppDefinition> & { id: string }): AppDefinition {
-  return {
-    title: overrides.id,
-    geometry: { defaultOpen: false } as AppDefinition['geometry'],
-    render: () => null,
-    ...overrides,
-  } as AppDefinition;
-}
 
 const urls = { about: '/about.png', blog: '/blog.png' };
 
@@ -25,19 +11,13 @@ describe('appIconSrc', () => {
   });
 
   it('resolves iconKey through the urls map when no iconUrl', () => {
-    const app = makeApp({ id: 'about', iconKey: 'about' });
-    expect(appIconSrc(app, urls)).toBe('/about.png');
+    const app = makeApp({ id: 'about', iconKey: 'blog' });
+    expect(appIconSrc(app, urls)).toBe('/blog.png');
   });
 
   it('returns empty string when neither iconUrl nor iconKey is set', () => {
     const app = makeApp({ id: 'about' });
     expect(appIconSrc(app, urls)).toBe('');
-  });
-
-  it('uses iconUrl even when it is an empty string only if defined (nullish coalescing)', () => {
-    // iconUrl is undefined -> falls back to iconKey path
-    const app = makeApp({ id: 'about', iconUrl: undefined, iconKey: 'blog' });
-    expect(appIconSrc(app, urls)).toBe('/blog.png');
   });
 });
 
@@ -62,7 +42,6 @@ describe('appsToIconDefinitions', () => {
   });
 
   it('sorts by DESKTOP_ICON_ORDER regardless of input order', () => {
-    // DESKTOP_ICON_ORDER: about, blog, photos, startup, projects, cv, contacto, settings, games, notes, terminal
     const apps = [
       makeApp({ id: 'terminal' }),
       makeApp({ id: 'about' }),
@@ -80,7 +59,6 @@ describe('appsToIconDefinitions', () => {
         title: 'about me',
         iconKey: 'about',
         iconUrl: '/about.png',
-        geometry: { defaultOpen: true } as AppDefinition['geometry'],
       }),
     ];
     const [def] = appsToIconDefinitions(apps);
@@ -89,7 +67,6 @@ describe('appsToIconDefinitions', () => {
       iconKey: 'about',
       iconUrl: '/about.png',
       windowId: 'about',
-      defaultOpen: true,
     });
   });
 

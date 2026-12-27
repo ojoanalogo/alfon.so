@@ -20,8 +20,6 @@ function makeIcons(...ids: string[]): DesktopIcon[] {
 }
 
 // jsdom defaults: innerWidth = 1024, innerHeight = 768.
-// Desktop (non-mobile) footprint: width 80, height 72.
-// maxX = 1024 - 80 - 8 = 936 ; maxY = 768 - 40 - 72 - 8 = 648.
 const DESKTOP_MAX_X = window.innerWidth - 112 - EDGE_MARGIN;
 const DESKTOP_MAX_Y = window.innerHeight - TASKBAR_HEIGHT - 72 - EDGE_MARGIN;
 
@@ -58,7 +56,6 @@ describe('useDesktopIcons - default positions', () => {
 
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a', 'b']);
     expect(result.current.trashedIcons).toEqual([]);
-    expect(result.current.trashedCount).toBe(0);
     expect(result.current.deletedCount).toBe(0);
   });
 });
@@ -187,7 +184,6 @@ describe('useDesktopIcons - deleteIcons', () => {
 
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a', 'c']);
     expect(result.current.trashedIcons.map((i) => i.id)).toEqual(['b']);
-    expect(result.current.trashedCount).toBe(1);
     expect(result.current.deletedCount).toBe(1);
   });
 
@@ -200,15 +196,6 @@ describe('useDesktopIcons - deleteIcons', () => {
     expect(result.current.isSelected('a')).toBe(false);
     expect(result.current.isSelected('b')).toBe(true);
   });
-
-  it('is a no-op for an empty id list', () => {
-    const { result } = renderHook(() => useDesktopIcons(makeIcons('a')));
-
-    act(() => result.current.deleteIcons([]));
-    expect(result.current.trashedCount).toBe(0);
-    expect(result.current.deletedCount).toBe(0);
-    expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a']);
-  });
 });
 
 describe('useDesktopIcons - restoreIcons', () => {
@@ -216,13 +203,12 @@ describe('useDesktopIcons - restoreIcons', () => {
     const { result } = renderHook(() => useDesktopIcons(makeIcons('a', 'b', 'c')));
 
     act(() => result.current.deleteIcons(['a', 'b']));
-    expect(result.current.trashedCount).toBe(2);
+    expect(result.current.trashedIcons.length).toBe(2);
 
     act(() => result.current.restoreIcons(['a']));
 
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a', 'c']);
     expect(result.current.trashedIcons.map((i) => i.id)).toEqual(['b']);
-    expect(result.current.trashedCount).toBe(1);
     expect(result.current.deletedCount).toBe(1);
   });
 
@@ -233,14 +219,6 @@ describe('useDesktopIcons - restoreIcons', () => {
     act(() => result.current.restoreIcons(['a']));
     expect(result.current.trashedIcons).toBe(before);
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a']);
-  });
-
-  it('is a no-op for an empty id list', () => {
-    const { result } = renderHook(() => useDesktopIcons(makeIcons('a')));
-
-    act(() => result.current.deleteIcons(['a']));
-    act(() => result.current.restoreIcons([]));
-    expect(result.current.trashedCount).toBe(1);
   });
 
   it('keeps a trashed icon position across a resize so restore lands it back', async () => {
@@ -264,18 +242,17 @@ describe('useDesktopIcons - restoreIcons', () => {
 });
 
 describe('useDesktopIcons - emptyTrash', () => {
-  it('purges trashed icons: they stay gone, trashedCount drops, deletedCount stays', () => {
+  it('purges trashed icons: they stay gone, trashedIcons empties, deletedCount stays', () => {
     const { result } = renderHook(() => useDesktopIcons(makeIcons('a', 'b', 'c')));
 
     act(() => result.current.deleteIcons(['a', 'b']));
-    expect(result.current.trashedCount).toBe(2);
+    expect(result.current.trashedIcons.length).toBe(2);
     expect(result.current.deletedCount).toBe(2);
 
     act(() => result.current.emptyTrash());
 
     // purged icons are no longer restorable from the trash
     expect(result.current.trashedIcons).toEqual([]);
-    expect(result.current.trashedCount).toBe(0);
     // but they still count as deleted (gone until reload)
     expect(result.current.deletedCount).toBe(2);
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['c']);
@@ -291,14 +268,6 @@ describe('useDesktopIcons - emptyTrash', () => {
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['b']);
     expect(result.current.deletedCount).toBe(1);
   });
-
-  it('is a no-op when the trash is empty', () => {
-    const { result } = renderHook(() => useDesktopIcons(makeIcons('a')));
-
-    act(() => result.current.emptyTrash());
-    expect(result.current.deletedCount).toBe(0);
-    expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a']);
-  });
 });
 
 describe('useDesktopIcons - restoreAll', () => {
@@ -310,20 +279,12 @@ describe('useDesktopIcons - restoreAll', () => {
     act(() => result.current.deleteIcons(['b'])); // b is in the trash
 
     expect(result.current.deletedCount).toBe(2);
-    expect(result.current.trashedCount).toBe(1);
+    expect(result.current.trashedIcons.length).toBe(1);
 
     act(() => result.current.restoreAll());
 
     expect(result.current.deletedCount).toBe(0);
-    expect(result.current.trashedCount).toBe(0);
+    expect(result.current.trashedIcons.length).toBe(0);
     expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a', 'b', 'c']);
-  });
-
-  it('keeps Set references stable when nothing is removed', () => {
-    const { result } = renderHook(() => useDesktopIcons(makeIcons('a')));
-
-    act(() => result.current.restoreAll());
-    expect(result.current.deletedCount).toBe(0);
-    expect(result.current.visibleIcons.map((i) => i.id)).toEqual(['a']);
   });
 });

@@ -1,11 +1,9 @@
 import { renderHook, act } from '@testing-library/react';
 import { STORAGE } from '@/lib/storage';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { WallpaperProvider, useWallpaper } from './WallpaperContext';
 import { ThemeProvider } from './ThemeContext';
-import { DESKTOP_COLORS } from '../lib/desktopColors';
 import type { WallpaperOption } from '../types';
-import { stubMatchMedia } from '@test/helpers';
 
 const WALLPAPERS: WallpaperOption[] = [
   { id: '01', label: 'Imagen 01', src: '/wp/01.jpg', thumbSrc: '/wp/01-thumb.jpg' },
@@ -23,14 +21,8 @@ function makeWrapper(wallpapers: WallpaperOption[] = WALLPAPERS) {
   };
 }
 
-beforeEach(() => {
-  localStorage.clear();
-  stubMatchMedia();
-});
-
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 describe('WallpaperProvider + useWallpaper', () => {
@@ -40,10 +32,9 @@ describe('WallpaperProvider + useWallpaper', () => {
     );
   });
 
-  it('exposes the provided wallpapers and DESKTOP_COLORS', () => {
+  it('exposes the provided wallpapers', () => {
     const { result } = renderHook(() => useWallpaper(), { wrapper: makeWrapper() });
     expect(result.current.wallpapers).toEqual(WALLPAPERS);
-    expect(result.current.desktopColors).toBe(DESKTOP_COLORS);
   });
 
   it('defaults to plain background color and cuadrícula pattern when no preference is stored', () => {
@@ -177,7 +168,6 @@ describe('WallpaperProvider + useWallpaper', () => {
     });
 
     expect(result.current.backgroundColorId).toBe(beforeColor);
-    expect(result.current.wallpaperId).toBeNull();
   });
 
   it('desktopBackgroundColor resolves "default" to the theme token and a color id to its hex', () => {
@@ -242,15 +232,9 @@ describe('WallpaperProvider + useWallpaper', () => {
     class FakeImage {
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
-      private _src = '';
+      src = '';
       constructor() {
         instances.push(this);
-      }
-      set src(value: string) {
-        this._src = value;
-      }
-      get src() {
-        return this._src;
       }
     }
     vi.stubGlobal('Image', FakeImage);

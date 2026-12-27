@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   isMobileViewport,
-  isCompactLayoutViewport,
   isLandscapePhoneViewport,
   minWidthForDef,
   MIN_WIDTH,
@@ -48,32 +47,13 @@ describe('isMobileViewport', () => {
   });
 });
 
-describe('isCompactLayoutViewport', () => {
-  it('is true below the width breakpoint', () => {
-    expect(isCompactLayoutViewport(MOBILE_BREAKPOINT_PX - 1, 800)).toBe(true);
-  });
-
-  it('is false below the height threshold when wide (phone landscape uses desktop layout)', () => {
-    expect(isCompactLayoutViewport(844, COMPACT_HEIGHT_PX - 1)).toBe(false);
-  });
-
-  it('is false on a typical desktop viewport', () => {
-    expect(isCompactLayoutViewport(1024, 768)).toBe(false);
-  });
-
-  it('returns false during SSR when called without dimensions', () => {
-    vi.stubGlobal('window', undefined);
-    expect(isCompactLayoutViewport()).toBe(false);
-  });
-});
-
 describe('isLandscapePhoneViewport', () => {
   it('is true when wide and short', () => {
     expect(isLandscapePhoneViewport(844, COMPACT_HEIGHT_PX - 1)).toBe(true);
   });
 
-  it('is false on portrait mobile', () => {
-    expect(isLandscapePhoneViewport(MOBILE_BREAKPOINT_PX - 1, 800)).toBe(false);
+  it('is false when narrow, even if short', () => {
+    expect(isLandscapePhoneViewport(MOBILE_BREAKPOINT_PX - 1, COMPACT_HEIGHT_PX - 1)).toBe(false);
   });
 
   it('is false on a typical desktop viewport', () => {

@@ -1,11 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { makeAppContext, makeWindowChromeProps, makeWindowState } from '@test/factories';
+import { makeAppContext, makeWindowChromeProps } from '@test/factories';
 import trashApp from './index';
-
-function win() {
-  return makeWindowChromeProps({ state: makeWindowState({ open: true }) });
-}
 
 describe('trash app', () => {
   it('resolves junk item icons from ctx.findApp when appId is set', () => {
@@ -21,15 +17,16 @@ describe('trash app', () => {
       iconUrls: { video: '/icons/video.png' },
     });
 
-    render(trashApp.render(ctx, win()));
+    render(trashApp.render(ctx, makeWindowChromeProps()));
 
-    expect(ctx.findApp).toHaveBeenCalled();
-    expect(screen.getByText('no_abrir.mp4')).toBeTruthy();
+    expect(
+      screen.getByText('no_abrir.mp4').closest('button')?.querySelector('img')?.getAttribute('src'),
+    ).toBe('/icons/video.png');
   });
 
   it('marks junk without appId as non-activatable in grid view', () => {
     const ctx = makeAppContext();
-    render(trashApp.render(ctx, win()));
+    render(trashApp.render(ctx, makeWindowChromeProps()));
 
     const area51 = screen.getByText('area51.pdf');
     expect(area51.closest('button')).toBeNull();

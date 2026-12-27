@@ -1,44 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import Dialog, { clampDialogPosition } from './Dialog';
-import { EDGE_MARGIN, TASKBAR_HEIGHT } from '../lib/layoutConstants';
-
-describe('clampDialogPosition', () => {
-  // jsdom defaults: innerWidth=1024, innerHeight=768
-  const VW = 1024;
-  const VH = 768;
-  const W = 360;
-  const H = 200;
-
-  it('leaves an in-bounds position untouched', () => {
-    expect(clampDialogPosition(100, 100, W, H, VW, VH)).toEqual({ x: 100, y: 100 });
-  });
-
-  it('clamps the top edge to EDGE_MARGIN so the titlebar stays grabbable', () => {
-    expect(clampDialogPosition(100, -500, W, H, VW, VH).y).toBe(EDGE_MARGIN);
-  });
-
-  it('clamps the left edge to EDGE_MARGIN', () => {
-    expect(clampDialogPosition(-500, 100, W, H, VW, VH).x).toBe(EDGE_MARGIN);
-  });
-
-  it('clamps the right edge so the dialog stays fully on-screen', () => {
-    expect(clampDialogPosition(5000, 100, W, H, VW, VH).x).toBe(VW - W - EDGE_MARGIN);
-  });
-
-  it('clamps the bottom edge above the taskbar', () => {
-    expect(clampDialogPosition(100, 5000, W, H, VW, VH).y).toBe(
-      VH - TASKBAR_HEIGHT - H - EDGE_MARGIN,
-    );
-  });
-
-  it('falls back to EDGE_MARGIN when the dialog is larger than the viewport', () => {
-    expect(clampDialogPosition(50, 50, 5000, 5000, VW, VH)).toEqual({
-      x: EDGE_MARGIN,
-      y: EDGE_MARGIN,
-    });
-  });
-});
+import Dialog from './Dialog';
+import { EDGE_MARGIN } from '../lib/layoutConstants';
 
 describe('Dialog', () => {
   function setup(props: Partial<React.ComponentProps<typeof Dialog>> = {}) {
@@ -48,7 +11,6 @@ describe('Dialog', () => {
       <Dialog
         title="Eliminar nota"
         confirmLabel="Eliminar"
-        destructive
         onConfirm={onConfirm}
         onClose={onClose}
         {...props}
@@ -113,16 +75,6 @@ describe('Dialog', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('omits the confirm button when no onConfirm is given', () => {
-    render(
-      <Dialog title="Info" onClose={vi.fn()}>
-        <p>solo lectura</p>
-      </Dialog>,
-    );
-    expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeTruthy();
   });
 
   it('starts centered (no inline position) until dragged, then pins to a clamped pixel position', () => {

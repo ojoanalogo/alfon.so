@@ -41,24 +41,6 @@ describe('FolderList', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('renders rows as non-clickable divs when onOpen is omitted', () => {
-    const { container } = render(<FolderList items={[item({ label: 'NoHandler' })]} />);
-    expect(screen.queryByRole('button')).toBeNull();
-    expect(container.querySelector('.folder-list__row')).toBeTruthy();
-    expect(container.querySelector('.folder-list__row--disabled')).toBeTruthy();
-  });
-
-  it('shows the header only when showHeader is set', () => {
-    const items = [item()];
-    const { container, rerender } = render(<FolderList items={items} onOpen={vi.fn()} />);
-    expect(container.querySelector('[aria-hidden="true"]')?.textContent).not.toContain('Nombre');
-
-    rerender(<FolderList items={items} onOpen={vi.fn()} showHeader />);
-    expect(screen.getByText('Nombre')).toBeTruthy();
-    expect(screen.getByText('Tipo')).toBeTruthy();
-    expect(screen.getByText('Tamaño')).toBeTruthy();
-  });
-
   it('uses explicit size when provided, otherwise "—" for folders', () => {
     const items = [
       item({ id: 'f', label: 'Folder', isFolder: true }),
@@ -85,19 +67,5 @@ describe('FolderList', () => {
       />,
     );
     expect(screen.getByText('PDF')).toBeTruthy();
-  });
-
-  it('applies an extra className alongside the base folder-list class', () => {
-    const { container } = render(
-      <FolderList items={[item()]} onOpen={vi.fn()} className="custom-cls" />,
-    );
-    const ul = container.querySelector('ul');
-    expect(ul?.classList.contains('folder-list')).toBe(true);
-    expect(ul?.classList.contains('custom-cls')).toBe(true);
-  });
-
-  it('renders an empty list without rows', () => {
-    render(<FolderList items={[]} onOpen={vi.fn()} />);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });

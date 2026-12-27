@@ -1,23 +1,10 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { makeNote } from '@test/factories';
 import { STORAGE } from '@/lib/storage';
 import { loadNotes, saveNotes } from './storage';
 import type { Note } from './types';
 
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 'n1',
-    title: 'Title',
-    content: 'Content',
-    updatedAt: '2026-06-02T00:00:00.000Z',
-    ...overrides,
-  };
-}
-
 describe('notes/storage', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
   describe('loadNotes - first load / defaults', () => {
     it('returns an empty array when nothing is stored', () => {
       expect(loadNotes()).toEqual([]);
@@ -54,12 +41,6 @@ describe('notes/storage', () => {
       expect(loaded).toHaveLength(1);
       expect(loaded[0].id).toBe('new');
     });
-
-    it('writes the value under the expected storage key', () => {
-      const notes = [makeNote({ id: 'x' })];
-      saveNotes(notes);
-      expect(JSON.parse(localStorage.getItem(STORAGE.notes) as string)).toEqual(notes);
-    });
   });
 
   describe('malformed / invalid stored data resilience', () => {
@@ -73,11 +54,6 @@ describe('notes/storage', () => {
       expect(loadNotes()).toEqual([]);
     });
 
-    it('returns [] when stored JSON is a primitive', () => {
-      localStorage.setItem(STORAGE.notes, JSON.stringify('just a string'));
-      expect(loadNotes()).toEqual([]);
-    });
-
     it('filters out entries that are not valid notes', () => {
       const valid = makeNote({ id: 'good' });
       const mixed = [
@@ -88,16 +64,11 @@ describe('notes/storage', () => {
         { id: 'x' }, // missing other fields
         { id: 1, title: 't', content: 'c', updatedAt: 'u' }, // wrong id type
         { id: 'y', title: 't', content: 'c' }, // missing updatedAt
+        { id: 'z', title: 't', content: 'c', updatedAt: 123 }, // wrong updatedAt type
       ];
       localStorage.setItem(STORAGE.notes, JSON.stringify(mixed));
       const loaded = loadNotes();
       expect(loaded).toEqual([valid]);
-    });
-
-    it('drops a note missing a required string field', () => {
-      const arr = [{ id: 'a', title: 'a', content: 'c', updatedAt: 123 }];
-      localStorage.setItem(STORAGE.notes, JSON.stringify(arr));
-      expect(loadNotes()).toEqual([]);
     });
 
     it('keeps notes with empty-string fields (still valid strings)', () => {

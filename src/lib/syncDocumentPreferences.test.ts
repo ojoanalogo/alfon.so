@@ -1,44 +1,47 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE } from './storage';
-import { syncDocumentPreferencesFromStorage } from './syncDocumentPreferences';
+import { BOOT_INLINE_SCRIPT } from './syncDocumentPreferences';
 import { MAX_WINDOW_TRANSPARENCY } from './windowTransparency';
 
-beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.classList.remove('dark');
-  delete document.documentElement.dataset.themePreference;
+afterEach(() => {
+  vi.unstubAllGlobals();
   document.documentElement.style.removeProperty('--window-transparency');
 });
 
-describe('syncDocumentPreferencesFromStorage', () => {
+function boot(prefersDark = false) {
+  vi.stubGlobal('matchMedia', () => ({ matches: prefersDark }));
+  new Function(BOOT_INLINE_SCRIPT)();
+}
+
+describe('BOOT_INLINE_SCRIPT', () => {
   it('defaults to system preference without a stored theme', () => {
-    syncDocumentPreferencesFromStorage(document.documentElement, localStorage, false);
+    boot();
     expect(document.documentElement.dataset.themePreference).toBe('system');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('applies dark mode from storage', () => {
     localStorage.setItem(STORAGE.theme, 'dark');
-    syncDocumentPreferencesFromStorage(document.documentElement, localStorage, false);
+    boot();
     expect(document.documentElement.dataset.themePreference).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
   it('follows system dark when no explicit theme is stored', () => {
-    syncDocumentPreferencesFromStorage(document.documentElement, localStorage, true);
+    boot(true);
     expect(document.documentElement.dataset.themePreference).toBe('system');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
   it('applies a stored window transparency level', () => {
     localStorage.setItem(STORAGE.windowTransparency, '40');
-    syncDocumentPreferencesFromStorage();
+    boot();
     expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('40');
   });
 
   it('caps a stored level above the maximum', () => {
     localStorage.setItem(STORAGE.windowTransparency, '140');
-    syncDocumentPreferencesFromStorage();
+    boot();
     expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe(
       String(MAX_WINDOW_TRANSPARENCY),
     );
@@ -46,7 +49,7 @@ describe('syncDocumentPreferencesFromStorage', () => {
 
   it('treats the legacy off switch as a solid window', () => {
     localStorage.setItem(STORAGE.windowTransparency, 'false');
-    syncDocumentPreferencesFromStorage();
+    boot();
     expect(document.documentElement.style.getPropertyValue('--window-transparency')).toBe('0');
   });
 });

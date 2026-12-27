@@ -1,22 +1,12 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from '../../state/ThemeContext';
 import Taskbar from './Taskbar';
 import { makeWindowState } from '@test/factories';
-import { stubMatchMedia } from '@test/helpers';
 import type { WindowMeta } from '../../types';
 
-beforeEach(() => {
-  localStorage.clear();
-  stubMatchMedia();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 function meta(overrides: Partial<WindowMeta> = {}): WindowMeta {
-  return { iconSrc: '/icon.png', label: 'Window', ...overrides };
+  return { iconSrc: '/icon.png', label: 'Window', tooltip: 'Window', ...overrides };
 }
 
 function makeProps(overrides: Partial<React.ComponentProps<typeof Taskbar>> = {}) {
@@ -50,11 +40,6 @@ describe('Taskbar', () => {
     const tray = container.querySelector('[aria-label="Bandeja del sistema"]')!;
     expect(tray.querySelector('[data-tooltip="Pantalla completa"]')).toBeTruthy();
     expect(tray.querySelector('[data-tooltip="Cambiar tema"]')).toBeTruthy();
-  });
-
-  it('renders no window buttons when there are no open windows', () => {
-    const { container } = renderTaskbar(makeProps());
-    expect(container.querySelector('[data-taskbar-window]')).toBeNull();
   });
 
   it('renders a button per open window in order', () => {
@@ -115,25 +100,16 @@ describe('Taskbar', () => {
     expect(onSelect).toHaveBeenCalledWith('a');
   });
 
-  it('uses tooltip when provided, otherwise falls back to label', () => {
+  it('uses the tooltip as the window button title', () => {
     const props = makeProps({
-      windows: {
-        a: makeWindowState({ id: 'a', open: true }),
-        b: makeWindowState({ id: 'b', open: true }),
-      },
-      order: ['a', 'b'],
-      meta: {
-        a: meta({ label: 'Alpha', tooltip: 'Alpha tooltip' }),
-        b: meta({ label: 'Beta' }),
-      },
+      windows: { a: makeWindowState({ id: 'a', open: true }) },
+      order: ['a'],
+      meta: { a: meta({ label: 'Alpha', tooltip: 'Alpha tooltip' }) },
     });
     const { container } = renderTaskbar(props);
 
     expect(container.querySelector('[data-taskbar-window="a"]')!.getAttribute('title')).toBe(
       'Alpha tooltip',
-    );
-    expect(container.querySelector('[data-taskbar-window="b"]')!.getAttribute('title')).toBe(
-      'Beta',
     );
   });
 
@@ -151,16 +127,14 @@ describe('Taskbar', () => {
       'button[aria-haspopup="menu"]',
     ) as HTMLButtonElement;
 
-    // open
     fireEvent.click(startButton);
     expect(startButton.getAttribute('aria-expanded')).toBe('true');
 
-    // close again
     fireEvent.click(startButton);
     expect(startButton.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('marks the focused, non-minimized window button with the highlight class', () => {
+  it('marks the focused, non-minimized window button as focused', () => {
     const props = makeProps({
       windows: {
         a: makeWindowState({ id: 'a', open: true, minimized: false }),
@@ -189,7 +163,6 @@ describe('Taskbar', () => {
 
     const btn = container.querySelector('[data-taskbar-window="a"]')!;
     expect(btn.getAttribute('data-focused')).not.toBe('true');
-    expect(btn.getAttribute('data-minimized')).toBe('true');
   });
 
   it('opens a context menu on right-click with Minimize/Close for an open window', () => {

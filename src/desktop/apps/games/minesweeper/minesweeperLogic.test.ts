@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { COLS, MINES, ROWS, createBoard, isWon, revealCell, toggleFlag } from './minesweeperLogic';
+import { MINES, createBoard, isWon, revealCell, toggleFlag } from './minesweeperLogic';
 
 describe('minesweeperLogic', () => {
   it('creates a board with the expected mine count away from the first click', () => {
@@ -17,8 +17,7 @@ describe('minesweeperLogic', () => {
   it('reveals a safe first click and never loses immediately', () => {
     const result = revealCell(null, 0, 0, () => 0.5);
     expect(result.lost).toBe(false);
-    expect(result.board).toBeTruthy();
-    expect(result.board![0][0].state).toBe('revealed');
+    expect(result.board[0][0].state).toBe('revealed');
   });
 
   it('toggles flags on hidden cells', () => {
@@ -38,7 +37,5 @@ describe('minesweeperLogic', () => {
       })),
     );
     expect(isWon(cleared)).toBe(true);
-    expect(ROWS).toBeGreaterThan(0);
-    expect(COLS).toBeGreaterThan(0);
   });
 });

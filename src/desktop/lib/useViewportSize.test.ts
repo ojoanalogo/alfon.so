@@ -19,13 +19,6 @@ describe('useViewportSize', () => {
     setViewport(originalWidth, originalHeight);
   });
 
-  it('returns the current window dimensions after mount (useLayoutEffect applies real size)', () => {
-    const { result } = renderHook(() => useViewportSize());
-    // The hook's layout effect calls apply() synchronously on mount, so the
-    // returned value reflects the real window — not the SSR fallback (390x844).
-    expect(result.current).toEqual({ width: 1024, height: 768 });
-  });
-
   it('updates on a window resize event (coalesced through requestAnimationFrame)', () => {
     const { result } = renderHook(() => useViewportSize());
     expect(result.current).toEqual({ width: 1024, height: 768 });
@@ -103,42 +96,26 @@ describe('useViewportSize', () => {
   });
 
   it('subscribes to visualViewport resize events when available', () => {
-    // jsdom may or may not provide visualViewport; install a stub if missing.
-    const hadVisualViewport = 'visualViewport' in window && window.visualViewport != null;
-    const listeners = new Map<string, EventListenerOrEventListenerObject>();
+    const listeners = new Map<string, EventListener>();
     const stub = {
-      addEventListener: vi.fn((type: string, cb: EventListenerOrEventListenerObject) => {
+      addEventListener: vi.fn((type: string, cb: EventListener) => {
         listeners.set(type, cb);
       }),
       removeEventListener: vi.fn((type: string) => {
         listeners.delete(type);
       }),
     };
-
-    if (!hadVisualViewport) {
-      Object.defineProperty(window, 'visualViewport', {
-        configurable: true,
-        value: stub,
-      });
-    }
+    // jsdom has no visualViewport.
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: stub });
 
     try {
       const { result, unmount } = renderHook(() => useViewportSize());
 
-      // Whatever object is on window.visualViewport must have been subscribed.
-      const vv = window.visualViewport as unknown as {
-        addEventListener: ReturnType<typeof vi.fn>;
-        removeEventListener?: ReturnType<typeof vi.fn>;
-      };
-      expect(vv.addEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
+      expect(stub.addEventListener).toHaveBeenCalledWith('resize', expect.any(Function));
 
       act(() => {
         setViewport(500, 900);
-        // Drive the visualViewport resize path specifically.
-        window.visualViewport?.dispatchEvent?.(new Event('resize'));
-        // Fall back to the captured listener for the stub case.
-        const cb = listeners.get('resize');
-        if (cb) (cb as EventListener)(new Event('resize'));
+        listeners.get('resize')?.(new Event('resize'));
         vi.advanceTimersByTime(32);
       });
 
@@ -146,12 +123,7 @@ describe('useViewportSize', () => {
 
       unmount();
     } finally {
-      if (!hadVisualViewport) {
-        Object.defineProperty(window, 'visualViewport', {
-          configurable: true,
-          value: undefined,
-        });
-      }
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
     }
   });
 

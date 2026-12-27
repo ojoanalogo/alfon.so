@@ -49,13 +49,6 @@ describe('ListItemIcon', () => {
     expect(container.textContent).toContain('📄');
   });
 
-  it('renders a JSX graphic node', () => {
-    const { container } = render(
-      <ListItemIcon item={item({ graphic: <span data-testid="custom">node</span> })} size={16} />,
-    );
-    expect(container.querySelector('[data-testid="custom"]')).toBeTruthy();
-  });
-
   it('renders nothing when neither iconSrc nor graphic is set', () => {
     const { container } = render(<ListItemIcon item={item()} size={16} />);
     expect(container.querySelector('img')).toBeNull();

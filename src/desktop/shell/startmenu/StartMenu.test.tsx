@@ -1,30 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { createRef } from 'react';
 import StartMenu, { type StartMenuProps } from './StartMenu';
-import { NAV_LINKS, SOCIAL_LINKS, SITE_TITLE, type DesktopIcon } from '@/config';
-
-function makeIcon(overrides: Partial<DesktopIcon> = {}): DesktopIcon {
-  return {
-    id: 'notepad',
-    label: 'Notepad',
-    windowId: 'notepad-window',
-    iconSrc: '/icons/notepad.png',
-    ...overrides,
-  };
-}
+import { NAV_LINKS, SOCIAL_LINKS, SITE_TITLE } from '@/config';
+import { makeIcon } from '@test/factories';
 
 function setup(overrides: Partial<StartMenuProps> = {}) {
   const anchor = document.createElement('button');
   anchor.textContent = 'start';
   document.body.appendChild(anchor);
-  const anchorRef = createRef<HTMLElement | null>();
-  // assign current to the live DOM node
-  (anchorRef as { current: HTMLElement | null }).current = anchor;
 
   const props: StartMenuProps = {
-    anchorRef,
-    apps: overrides.apps ?? [makeIcon()],
+    anchorRef: { current: anchor },
+    apps: [makeIcon()],
     onClose: vi.fn(),
     onOpenExternal: vi.fn(),
     onOpenWindow: vi.fn(),
@@ -190,17 +177,7 @@ describe('StartMenu', () => {
     expect(props.onClose).not.toHaveBeenCalled();
   });
 
-  it('focuses the first enabled button on mount', () => {
-    setup({ apps: [makeIcon({ label: 'First App' })] });
-
-    const firstButton = document.querySelector<HTMLButtonElement>(
-      'section[aria-label="Programas"] button',
-    );
-    expect(firstButton).toBeTruthy();
-    expect(document.activeElement).toBe(firstButton);
-  });
-
-  it('moves focus between menuitems with ArrowDown / ArrowUp', () => {
+  it('focuses the first menuitem on mount and moves focus with ArrowDown / ArrowUp', () => {
     setup({ apps: [makeIcon({ label: 'First App' })] });
 
     const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
@@ -215,15 +192,6 @@ describe('StartMenu', () => {
 
     fireEvent.keyDown(items[0], { key: 'End' });
     expect(document.activeElement).toBe(items[items.length - 1]);
-  });
-
-  it('renders no app buttons when apps is empty but still renders links section', () => {
-    const { container } = setup({ apps: [] });
-
-    const appButtons = container.querySelectorAll('section[aria-label="Programas"] button');
-    expect(appButtons.length).toBe(0);
-    // links/social sections still present
-    expect(screen.getByText(SOCIAL_LINKS[0].label)).toBeTruthy();
   });
 
   it('removes global listeners on unmount so later events do not call onClose', () => {

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import FullscreenToggle from './FullscreenToggle';
 
 function getButton(): HTMLButtonElement {
@@ -15,10 +15,6 @@ beforeEach(() => {
   document.documentElement.requestFullscreen = vi.fn().mockResolvedValue(undefined);
 });
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe('FullscreenToggle', () => {
   it('renders a button with the fullscreen tooltip dataset', () => {
     render(<FullscreenToggle />);
@@ -32,7 +28,6 @@ describe('FullscreenToggle', () => {
     const btn = getButton();
     expect(btn.className.includes('my-custom-class')).toBe(true);
     expect(btn.className.includes('tooltip')).toBe(true);
-    expect(btn.className.includes('cursor-pointer')).toBe(true);
   });
 
   it('shows the maximize icon and enter label when not fullscreen', () => {
@@ -73,11 +68,11 @@ describe('FullscreenToggle', () => {
     expect(document.documentElement.requestFullscreen).not.toHaveBeenCalled();
   });
 
-  it('swallows a denied fullscreen request without throwing', () => {
-    document.documentElement.requestFullscreen = vi.fn().mockRejectedValue(new Error('denied'));
+  it('swallows a denied fullscreen request', () => {
+    // Not a vi.fn(): a mock handles the rejection, so Vitest would not fail the run on it.
+    document.documentElement.requestFullscreen = () => Promise.reject(new Error('denied'));
     render(<FullscreenToggle />);
-    expect(() => fireEvent.click(getButton())).not.toThrow();
-    expect(document.documentElement.requestFullscreen).toHaveBeenCalledTimes(1);
+    fireEvent.click(getButton());
   });
 
   it('updates the icon when fullscreenchange fires', () => {

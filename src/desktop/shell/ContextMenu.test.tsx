@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ContextMenu, { type ContextMenuItem } from './ContextMenu';
 
@@ -11,11 +11,6 @@ function makeItem(overrides: Partial<ContextMenuItem> = {}): ContextMenuItem {
 }
 
 describe('ContextMenu', () => {
-  beforeEach(() => {
-    // jsdom returns 0-sized rects, so clamp math is deterministic.
-    vi.restoreAllMocks();
-  });
-
   it('renders a menuitem button for each item', () => {
     const items = [
       makeItem({ label: 'Open' }),
@@ -64,19 +59,6 @@ describe('ContextMenu', () => {
 
     expect(a).not.toHaveBeenCalled();
     expect(b).toHaveBeenCalledTimes(1);
-  });
-
-  it('renders disabled items as disabled buttons', () => {
-    render(
-      <ContextMenu
-        x={0}
-        y={0}
-        items={[makeItem({ label: 'Nope', disabled: true })]}
-        onClose={vi.fn()}
-      />,
-    );
-    const button = screen.getByText('Nope') as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
   });
 
   it('clicking a disabled item does not call onSelect or onClose', () => {

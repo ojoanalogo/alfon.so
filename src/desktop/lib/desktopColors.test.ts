@@ -11,8 +11,7 @@ describe('resolveDesktopColorValue', () => {
     expect(resolveDesktopColorValue('red')).toBe('#f87171');
   });
 
-  it('falls back to the first option for an unknown id', () => {
-    // colors[0] is the "default" automatic option → background token
+  it('falls back to the background token for an unknown id', () => {
     expect(resolveDesktopColorValue('does-not-exist')).toBe('var(--color-background)');
   });
 });

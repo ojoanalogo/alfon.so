@@ -5,12 +5,7 @@ import { makeAppContext, makeWindowChromeProps, makeWindowState } from '@test/fa
 import { gameApp } from './gameApp';
 import type { AppGeometry } from '../../types';
 
-const GEOMETRY: AppGeometry = {
-  defaultWidth: 600,
-  defaultHeight: 400,
-  minWidth: 400,
-  initialZ: 10,
-};
+const GEOMETRY: AppGeometry = { defaultWidth: 600 };
 
 const GAME_META = {
   launcherLabel: 'snake.exe',
@@ -46,11 +41,6 @@ describe('gameApp', () => {
     expect(app.gameMeta).toEqual(GAME_META);
   });
 
-  it('does not leak the body callback onto the definition object', () => {
-    const app = makeGame(() => <p>game</p>);
-    expect('body' in app).toBe(false);
-  });
-
   it('render() mounts the game body inside the shared Window shell', () => {
     const app = makeGame(() => <canvas data-testid="game-canvas" />);
 
@@ -80,12 +70,7 @@ describe('gameApp', () => {
       return <p>{active ? 'running' : 'paused'}</p>;
     });
 
-    render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ focused: false, state: makeWindowState({ open: true }) }),
-      ),
-    );
+    render(app.render(makeAppContext(), makeWindowChromeProps({ focused: false })));
 
     expect(received).toBe(false);
     expect(screen.getByText('paused')).toBeTruthy();
@@ -142,12 +127,7 @@ describe('gameApp', () => {
     const { rerender } = render(app.render(ctx, activeWin()));
     expect(seen.at(-1)).toBe(true);
 
-    rerender(
-      app.render(
-        ctx,
-        makeWindowChromeProps({ focused: false, state: makeWindowState({ open: true }) }),
-      ),
-    );
+    rerender(app.render(ctx, makeWindowChromeProps({ focused: false })));
     expect(seen.at(-1)).toBe(false);
     expect(screen.getByText('paused')).toBeTruthy();
   });

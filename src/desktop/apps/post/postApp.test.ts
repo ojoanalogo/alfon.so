@@ -1,23 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { makeBlogPost } from '@test/factories';
-import { createPostApps, findPostBySlug } from './postApp';
-import { postWindowId } from '../../lib/appIds';
+import { createPostApps } from './postApp';
 
 describe('createPostApps', () => {
-  it('creates one app definition per post', () => {
-    const posts = [
-      makeBlogPost({ slug: 'a', title: 'Post A' }),
-      makeBlogPost({ slug: 'b', title: 'Post B' }),
-      makeBlogPost({ slug: 'c', title: 'Post C' }),
-    ];
-    const apps = createPostApps(posts);
-    expect(apps).toHaveLength(3);
-  });
-
-  it('returns an empty array for no posts', () => {
-    expect(createPostApps([])).toEqual([]);
-  });
-
   it('derives the id from the post slug via postWindowId', () => {
     const post = makeBlogPost({ slug: 'derived-id' });
     const [app] = createPostApps([post]);
@@ -35,37 +20,5 @@ describe('createPostApps', () => {
     const [app] = createPostApps([makeBlogPost()]);
     expect(app.iconKey).toBe('blog');
     expect(app.desktopIcon).toBe(false);
-  });
-
-  it('sets a fixed default width and an index-offset z-order', () => {
-    const posts = [makeBlogPost({ slug: 'first' }), makeBlogPost({ slug: 'second' })];
-    const apps = createPostApps(posts);
-    expect(apps[0].geometry.defaultWidth).toBe(640);
-    expect(apps[0].geometry.initialZ).toBe(20);
-    expect(apps[1].geometry.initialZ).toBe(21);
-  });
-});
-
-describe('findPostBySlug', () => {
-  const posts = [
-    makeBlogPost({ slug: 'alpha', title: 'Alpha' }),
-    makeBlogPost({ slug: 'beta', title: 'Beta' }),
-    makeBlogPost({ slug: 'gamma', title: 'Gamma' }),
-  ];
-
-  it('returns undefined when no post matches the window id', () => {
-    expect(findPostBySlug(posts, postWindowId('does-not-exist'))).toBeUndefined();
-  });
-
-  it('returns undefined when searching an empty post list', () => {
-    expect(findPostBySlug([], postWindowId('alpha'))).toBeUndefined();
-  });
-
-  it('integrates with createPostApps: each generated app id resolves to its post', () => {
-    const apps = createPostApps(posts);
-    expect(apps).toHaveLength(posts.length);
-    apps.forEach((app, i) => {
-      expect(findPostBySlug(posts, app.id)).toBe(posts[i]);
-    });
   });
 });

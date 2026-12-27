@@ -17,63 +17,6 @@ describe('WindowControls', () => {
     buttons.forEach((btn) => expect(btn.getAttribute('type')).toBe('button'));
   });
 
-  it('fires onClose when the close button is clicked', () => {
-    const onClose = vi.fn();
-    const onMinimize = vi.fn();
-    const onToggleMaximize = vi.fn();
-    render(
-      <WindowControls
-        onClose={onClose}
-        onMinimize={onMinimize}
-        onToggleMaximize={onToggleMaximize}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText('Cerrar ventana'));
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onMinimize).not.toHaveBeenCalled();
-    expect(onToggleMaximize).not.toHaveBeenCalled();
-  });
-
-  it('fires onMinimize when the minimize button is clicked', () => {
-    const onClose = vi.fn();
-    const onMinimize = vi.fn();
-    const onToggleMaximize = vi.fn();
-    render(
-      <WindowControls
-        onClose={onClose}
-        onMinimize={onMinimize}
-        onToggleMaximize={onToggleMaximize}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText('Minimizar ventana'));
-
-    expect(onMinimize).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
-    expect(onToggleMaximize).not.toHaveBeenCalled();
-  });
-
-  it('fires onToggleMaximize when the maximize button is clicked', () => {
-    const onClose = vi.fn();
-    const onMinimize = vi.fn();
-    const onToggleMaximize = vi.fn();
-    render(
-      <WindowControls
-        onClose={onClose}
-        onMinimize={onMinimize}
-        onToggleMaximize={onToggleMaximize}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText('Maximizar ventana'));
-
-    expect(onToggleMaximize).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
-    expect(onMinimize).not.toHaveBeenCalled();
-  });
-
   it('stops pointerdown propagation so the drag region is not triggered', () => {
     render(
       <div

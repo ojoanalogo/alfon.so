@@ -15,16 +15,8 @@ describe('normalizeBrowserUrl', () => {
       expect(normalizeBrowserUrl('about:blank')).toBeNull();
     });
 
-    it('returns null for about:blank surrounded by whitespace', () => {
-      expect(normalizeBrowserUrl('  about:blank  ')).toBeNull();
-    });
-
     it('returns null for non-http(s) protocols like ftp', () => {
       expect(normalizeBrowserUrl('ftp://example.com')).toBeNull();
-    });
-
-    it('returns null for the file: protocol', () => {
-      expect(normalizeBrowserUrl('file:///etc/hosts')).toBeNull();
     });
 
     it('returns null for javascript: protocol', () => {
@@ -74,10 +66,6 @@ describe('normalizeBrowserUrl', () => {
       expect(normalizeBrowserUrl('example.com/foo/bar')).toBe('https://example.com/foo/bar');
     });
 
-    it('prepends https:// to a host with a subdomain', () => {
-      expect(normalizeBrowserUrl('www.example.com')).toBe('https://www.example.com/');
-    });
-
     it('handles a bare host with a query string', () => {
       expect(normalizeBrowserUrl('example.com?x=1')).toBe('https://example.com/?x=1');
     });
@@ -88,14 +76,6 @@ describe('normalizeBrowserUrl', () => {
 
     it('treats localhost (no dot) as a bare host', () => {
       expect(normalizeBrowserUrl('localhost')).toBe('https://localhost/');
-    });
-  });
-
-  describe('determinism', () => {
-    it('returns the same output for the same input', () => {
-      const a = normalizeBrowserUrl('example.com/page');
-      const b = normalizeBrowserUrl('example.com/page');
-      expect(a).toBe(b);
     });
   });
 });

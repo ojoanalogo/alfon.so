@@ -54,7 +54,6 @@ test('minimize hides the window to the taskbar; restoring keeps its position', a
     .poll(() => page.locator('[data-window-id="terminal"]').getAttribute('inert'))
     .not.toBeNull();
 
-  // Restore via the taskbar tab.
   await page.locator('[data-taskbar-window="terminal"]').click();
   await expect
     .poll(() => page.locator('[data-window-id="terminal"]').getAttribute('inert'))

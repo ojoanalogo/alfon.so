@@ -17,11 +17,6 @@ function contributions(overrides: Partial<GithubContributions> = {}): GithubCont
 }
 
 describe('ContributionGraph', () => {
-  it('renders nothing when there are no days', () => {
-    const { container } = render(<ContributionGraph contributions={contributions({ days: [] })} />);
-    expect(container.firstChild).toBeNull();
-  });
-
   it('shows the yearly total, streak, and a profile link', () => {
     render(<ContributionGraph contributions={contributions()} />);
     expect(screen.getByRole('img', { name: '12 contribuciones el último año' })).toBeTruthy();

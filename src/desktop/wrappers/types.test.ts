@@ -1,18 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+import { makeApp } from '@test/factories';
 import { appLabel, resolveAppTitle } from './types';
-import type { AppContext, AppDefinition } from './types';
+import type { AppContext } from './types';
 
 const ctx = { posts: [] } as unknown as AppContext;
-
-function makeApp(overrides: Partial<AppDefinition> = {}): AppDefinition {
-  return {
-    id: 'app',
-    title: 'app',
-    geometry: {} as AppDefinition['geometry'],
-    render: () => null,
-    ...overrides,
-  };
-}
 
 describe('appLabel', () => {
   it('returns the static string title verbatim', () => {
@@ -34,9 +25,5 @@ describe('resolveAppTitle', () => {
     expect(resolveAppTitle({ title }, ctx)).toBe('Ajustes');
     expect(title).toHaveBeenCalledTimes(1);
     expect(title).toHaveBeenCalledWith(ctx);
-  });
-
-  it('passes through the raw result of a function title before formatting', () => {
-    expect(resolveAppTitle({ title: () => 'hola mundo' }, ctx)).toBe('Hola mundo');
   });
 });

@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { STORAGE } from '@/lib/storage';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ThemeProvider } from '@desktop/state/ThemeContext';
 import { WallpaperProvider } from '@desktop/state/WallpaperContext';
 import { IconPackProvider } from '@desktop/state/IconPackContext';
@@ -8,7 +8,6 @@ import { WindowTransparencyProvider } from '@desktop/state/WindowTransparencyCon
 import { DESKTOP_ICON_URLS } from '@desktop/lib/desktopIcons';
 import { DESKTOP_COLORS } from '@desktop/lib/desktopColors';
 import type { WallpaperOption } from '@desktop/types';
-import { stubMatchMedia } from '@test/helpers';
 import AppearanceSection from './AppearanceSection';
 
 const WALLPAPERS: WallpaperOption[] = [
@@ -32,15 +31,7 @@ function renderSection(wallpapers: WallpaperOption[] = WALLPAPERS) {
 }
 
 beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
   document.documentElement.style.removeProperty('--window-transparency');
-  stubMatchMedia();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 describe('AppearanceSection', () => {
@@ -101,19 +92,6 @@ describe('AppearanceSection', () => {
     );
   });
 
-  it('clicking a fill color clears the wallpaper and marks the swatch selected', () => {
-    renderSection();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Azul' }));
-
-    expect(localStorage.getItem(STORAGE.desktopColor)).toBe('blue');
-    expect(localStorage.getItem(STORAGE.wallpaper)).toBe('');
-    expect(screen.getByRole('button', { name: 'Azul' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Imagen 03' }).getAttribute('aria-pressed')).toBe(
-      'false',
-    );
-  });
-
   it('selecting a color then a wallpaper moves selection back to the wallpaper', () => {
     renderSection();
 
@@ -143,21 +121,10 @@ describe('AppearanceSection', () => {
     );
   });
 
-  it('the theme control toggles the document theme via setTheme', () => {
-    renderSection();
-
-    fireEvent.click(screen.getByText('Oscuro'));
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem(STORAGE.theme)).toBe('dark');
-  });
-
   it('pattern previews use the active theme background when color is automatic', () => {
     renderSection();
 
     const cuadricula = screen.getByRole('button', { name: 'Cuadrícula' });
-    expect(cuadricula.style.backgroundColor).toBe('var(--color-background)');
-
-    fireEvent.click(screen.getByText('Oscuro'));
     expect(cuadricula.style.backgroundColor).toBe('var(--color-background)');
   });
 

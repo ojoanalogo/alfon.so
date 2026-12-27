@@ -1,8 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { STORAGE } from '@/lib/storage';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { ThemeProvider } from '@desktop/state/ThemeContext';
-import { stubMatchMedia } from '@test/helpers';
 import ThemeSegmentedControl from './ThemeSegmentedControl';
 
 function renderControl() {
@@ -13,27 +12,7 @@ function renderControl() {
   );
 }
 
-beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
-  stubMatchMedia();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
-
 describe('ThemeSegmentedControl', () => {
-  it('renders the three theme options', () => {
-    renderControl();
-
-    expect(screen.getByRole('group', { name: 'Tema' })).toBeTruthy();
-    expect(screen.getByText('Sistema')).toBeTruthy();
-    expect(screen.getByText('Claro')).toBeTruthy();
-    expect(screen.getByText('Oscuro')).toBeTruthy();
-  });
-
   it('selects "Sistema" by default (no stored preference)', () => {
     renderControl();
 

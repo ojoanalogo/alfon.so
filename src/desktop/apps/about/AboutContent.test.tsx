@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { makeBlogPost } from '@test/factories';
+import { SOCIAL_LINKS } from '@/config';
 import type { GithubContributions } from '@/lib/githubContributions';
 import AboutContent from './AboutContent';
 
@@ -57,8 +58,7 @@ describe('AboutContent', () => {
 
   it('renders the social media icons', () => {
     const { container } = render(<AboutContent />);
-    // SocialMediaIcons renders <svg> icons inside anchor links.
-    expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
+    expect(container.querySelector(`a[href="${SOCIAL_LINKS[0].url}"]`)).toBeTruthy();
   });
 });
 
@@ -101,8 +101,11 @@ describe('AboutContent - latest posts', () => {
 });
 
 describe('AboutContent - github contributions', () => {
-  it('hides the matrix when no contribution data is provided', () => {
-    render(<AboutContent />);
+  it('hides the matrix when there is no contribution data or no days', () => {
+    const { rerender } = render(<AboutContent />);
+    expect(screen.queryByText('github')).toBeNull();
+    const empty = { ...SAMPLE_CONTRIBUTIONS, days: [] };
+    rerender(<AboutContent contributions={empty} posts={[makeBlogPost()]} />);
     expect(screen.queryByText('github')).toBeNull();
   });
 

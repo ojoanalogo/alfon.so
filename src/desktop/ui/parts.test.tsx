@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { SOCIAL_LINKS } from '@/config';
 import { postDateFormatter } from '@/config/postFormatting';
 import { InfoRow, ExternalLink, Divider, SocialMediaIcons, PostListItem } from './parts';
@@ -10,24 +10,26 @@ describe('InfoRow', () => {
     expect(screen.getByText('Name')).toBeTruthy();
     expect(screen.getByText('Alfonso')).toBeTruthy();
   });
-
-  it('styles label as muted and value as secondary', () => {
-    render(<InfoRow label="Role">Dev</InfoRow>);
-    expect(screen.getByText('Role').parentElement?.className).toContain('text-muted');
-    expect(screen.getByText('Dev').className).toContain('text-secondary');
-  });
 });
 
 describe('ExternalLink', () => {
   it('renders children inside an anchor pointing at href', () => {
-    render(<ExternalLink href="https://example.com">Visit</ExternalLink>);
+    render(
+      <ExternalLink href="https://example.com" className="x">
+        Visit
+      </ExternalLink>,
+    );
     const link = screen.getByText('Visit') as HTMLAnchorElement;
     expect(link.tagName).toBe('A');
     expect(link.getAttribute('href')).toBe('https://example.com');
   });
 
   it('opens in a new tab with safe rel attributes', () => {
-    render(<ExternalLink href="https://example.com">x</ExternalLink>);
+    render(
+      <ExternalLink href="https://example.com" className="x">
+        x
+      </ExternalLink>,
+    );
     const link = screen.getByText('x');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
@@ -35,21 +37,14 @@ describe('ExternalLink', () => {
 
   it('applies the aria-label from the label prop', () => {
     render(
-      <ExternalLink href="https://example.com" label="My site">
+      <ExternalLink href="https://example.com" label="My site" className="x">
         x
       </ExternalLink>,
     );
     expect(screen.getByText('x').getAttribute('aria-label')).toBe('My site');
   });
 
-  it('uses default classes when no className override is given', () => {
-    render(<ExternalLink href="#">def</ExternalLink>);
-    const link = screen.getByText('def');
-    expect(link.className).toContain('text-primary');
-    expect(link.className).toContain('hover:underline');
-  });
-
-  it('merges a custom className with hover/focus utilities (dropping defaults)', () => {
+  it('merges a custom className with hover/focus utilities', () => {
     render(
       <ExternalLink href="#" className="my-link">
         custom
@@ -59,7 +54,6 @@ describe('ExternalLink', () => {
     expect(link.className).toContain('my-link');
     expect(link.className).toContain('hover:underline');
     expect(link.className).toContain('focus:outline-none');
-    expect(link.className).not.toContain('text-primary');
   });
 });
 
@@ -162,7 +156,7 @@ describe('PostListItem', () => {
     expect(event.defaultPrevented).toBe(false);
   });
 
-  it('lets modifier-clicks (meta/ctrl/shift) fall through to the browser', () => {
+  it.each(['metaKey', 'ctrlKey', 'shiftKey'] as const)('lets %s clicks fall through', (key) => {
     const onOpen = vi.fn();
     render(<PostListItem {...baseProps} onOpen={onOpen} />);
     const link = screen.getByText('Hello World');
@@ -171,7 +165,7 @@ describe('PostListItem', () => {
       bubbles: true,
       cancelable: true,
       button: 0,
-      metaKey: true,
+      [key]: true,
     });
     link.dispatchEvent(metaEvent);
     expect(onOpen).not.toHaveBeenCalled();
@@ -190,12 +184,5 @@ describe('PostListItem', () => {
     link.dispatchEvent(middleClick);
     expect(onOpen).not.toHaveBeenCalled();
     expect(middleClick.defaultPrevented).toBe(false);
-  });
-
-  it('works through fireEvent.click for a plain primary click', () => {
-    const onOpen = vi.fn();
-    render(<PostListItem {...baseProps} onOpen={onOpen} />);
-    fireEvent.click(screen.getByText('Hello World'), { button: 0 });
-    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });

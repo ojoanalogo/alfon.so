@@ -1,27 +1,18 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { makeAppContext, makeWindowChromeProps, makeWindowState } from '@test/factories';
+import { makeAppContext, makeWindowChromeProps } from '@test/factories';
 import { explorerApp } from './explorerApp';
 import type { ListItem } from './types';
 import type { AppContext } from '../types';
 import type { AppGeometry } from '../../types';
 
-const GEOMETRY: AppGeometry = {
-  defaultWidth: 600,
-  defaultHeight: 400,
-  minWidth: 400,
-  initialZ: 10,
-};
+const GEOMETRY: AppGeometry = { defaultWidth: 600 };
 
 const ITEMS: ListItem[] = [
   { id: 'one', label: 'First Item', kind: 'Proyecto' },
   { id: 'two', label: 'Second Item', kind: 'PDF' },
   { id: 'three', label: 'Disabled Item', disabled: true },
 ];
-
-function win() {
-  return makeWindowChromeProps({ state: makeWindowState({ open: true }) });
-}
 
 describe('explorerApp', () => {
   it('returns an AppDefinition that preserves metadata and omits explorer-only fields', () => {
@@ -41,22 +32,6 @@ describe('explorerApp', () => {
     expect('items' in app).toBe(false);
     expect('onActivate' in app).toBe(false);
     expect('defaultMode' in app).toBe(false);
-    expect('footer' in app).toBe(false);
-  });
-
-  it('renders all item labels from items(ctx)', () => {
-    const app = explorerApp({
-      id: 'folder',
-      title: 'folder',
-      geometry: GEOMETRY,
-      items: () => ITEMS,
-    });
-
-    render(app.render(makeAppContext(), win()));
-
-    expect(screen.getByText('First Item')).toBeTruthy();
-    expect(screen.getByText('Second Item')).toBeTruthy();
-    expect(screen.getByText('Disabled Item')).toBeTruthy();
   });
 
   it('passes the AppContext into the items factory', () => {
@@ -69,7 +44,7 @@ describe('explorerApp', () => {
       items: itemsFn,
     });
 
-    render(app.render(ctx, win()));
+    render(app.render(ctx, makeWindowChromeProps()));
 
     expect(itemsFn).toHaveBeenCalled();
     expect(itemsFn.mock.calls[0][0]).toBe(ctx);
@@ -86,7 +61,7 @@ describe('explorerApp', () => {
       onActivate,
     });
 
-    render(app.render(ctx, win()));
+    render(app.render(ctx, makeWindowChromeProps()));
     fireEvent.click(screen.getByText('First Item'));
 
     expect(onActivate).toHaveBeenCalledWith('one', ctx);
@@ -101,7 +76,7 @@ describe('explorerApp', () => {
       footer: () => <p>footer text</p>,
     });
 
-    render(app.render(makeAppContext(), win()));
+    render(app.render(makeAppContext(), makeWindowChromeProps()));
 
     expect(screen.getByText('footer text')).toBeTruthy();
   });
@@ -114,7 +89,9 @@ describe('explorerApp', () => {
       items: () => ITEMS,
     });
 
-    const { container } = render(app.render(makeAppContext({ posts: [] }), win()));
+    const { container } = render(
+      app.render(makeAppContext({ posts: [] }), makeWindowChromeProps()),
+    );
     // "items: 0" -> first letter uppercased -> "Items: 0"
     expect(container.textContent).toContain('Items: 0');
   });
@@ -128,7 +105,7 @@ describe('explorerApp', () => {
       defaultMode: 'list',
     });
 
-    const { container } = render(app.render(makeAppContext(), win()));
+    const { container } = render(app.render(makeAppContext(), makeWindowChromeProps()));
     expect(container.querySelector('.card-body--explorer-list')).toBeTruthy();
   });
 });

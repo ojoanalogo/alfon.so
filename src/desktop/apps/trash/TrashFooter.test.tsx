@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { TrashController, TrashItem } from '@desktop/wrappers';
-import { WINDOW_ACTION_BTN_DESTRUCTIVE } from '@/styles/tokens';
+import { makeAppContext } from '@test/factories';
 import TrashFooter from './TrashFooter';
 
 function makeItem(id: string): TrashItem {
@@ -10,11 +10,8 @@ function makeItem(id: string): TrashItem {
 
 function makeController(overrides: Partial<TrashController> = {}): TrashController {
   return {
+    ...makeAppContext().trash,
     items: [makeItem('a')],
-    onOpenFile: vi.fn(),
-    onRestore: vi.fn(),
-    onRestoreAll: vi.fn(),
-    onEmpty: vi.fn(),
     ...overrides,
   };
 }
@@ -37,7 +34,6 @@ describe('TrashFooter', () => {
     const onEmpty = vi.fn();
     render(<TrashFooter trash={makeController({ onEmpty })} />);
 
-    // No modal before clicking.
     expect(screen.queryByText('Vaciar papelera')).toBeNull();
 
     fireEvent.click(screen.getByText('vaciar papelera'));
@@ -66,7 +62,6 @@ describe('TrashFooter', () => {
 
     fireEvent.click(screen.getByText('Cancelar'));
     expect(onEmpty).not.toHaveBeenCalled();
-    // Modal title is gone after cancelling.
     expect(screen.queryByText('Vaciar papelera')).toBeNull();
   });
 
@@ -84,11 +79,5 @@ describe('TrashFooter', () => {
     const node = screen.getByText(/Eliminar permanentemente 1 icono/);
     // Singular "icono" (no trailing "s" before the question mark).
     expect(node.textContent).toContain('1 icono?');
-  });
-
-  it('styles the empty button with the destructive token', () => {
-    render(<TrashFooter trash={makeController()} />);
-    const emptyBtn = screen.getByText('vaciar papelera');
-    expect(emptyBtn.className).toBe(WINDOW_ACTION_BTN_DESTRUCTIVE);
   });
 });

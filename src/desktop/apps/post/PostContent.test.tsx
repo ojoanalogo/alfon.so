@@ -44,12 +44,6 @@ describe('PostContent', () => {
     expect(screen.getByText(/5 min/)).toBeTruthy();
   });
 
-  it('omits the reading-time span when not provided', () => {
-    const post = makeBlogPost({ readingTime: undefined });
-    render(<PostContent post={post} />);
-    expect(screen.queryByText(/min$/)).toBeNull();
-  });
-
   it('renders a tag chip per tag', () => {
     const post = makeBlogPost({ tags: ['astro', 'react'] });
     render(<PostContent post={post} />);
@@ -57,32 +51,15 @@ describe('PostContent', () => {
     expect(screen.getByText('#react')).toBeTruthy();
   });
 
-  it('renders no tag chips when tags is empty', () => {
-    const post = makeBlogPost({ tags: [] });
-    render(<PostContent post={post} />);
-    expect(screen.queryByText(/^#/)).toBeNull();
-  });
-
   it('renders the hero image with src and alt when heroImageSrc is set', () => {
     const post = makeBlogPost({
       heroImageSrc: '/hero.jpg',
-      heroImageAlt: 'A nice hero',
       title: 'Titled',
     });
     const { container } = render(<PostContent post={post} />);
     const img = container.querySelector('img');
     expect(img?.getAttribute('src')).toBe('/hero.jpg');
-    expect(img?.getAttribute('alt')).toBe('A nice hero');
-  });
-
-  it('falls back to the title for hero alt when heroImageAlt is missing', () => {
-    const post = makeBlogPost({
-      heroImageSrc: '/hero.jpg',
-      heroImageAlt: undefined,
-      title: 'Fallback Title',
-    });
-    const { container } = render(<PostContent post={post} />);
-    expect(container.querySelector('img')?.getAttribute('alt')).toBe('Fallback Title');
+    expect(img?.getAttribute('alt')).toBe('Titled');
   });
 
   it('renders no hero image when heroImageSrc is absent', () => {

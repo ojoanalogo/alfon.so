@@ -1,19 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { makeBlogPost } from '@test/factories';
-import { stubMatchMedia } from '@test/helpers';
 import TerminalApp from './TerminalApp';
-import { ThemeProvider } from '../../state/ThemeContext';
 import { TERMINAL_PROMPT } from './commands';
 import type { BlogPostSummary } from '../../types';
 
 function renderTerminal(props?: { posts?: BlogPostSummary[]; focused?: boolean }) {
-  const result = render(
-    <ThemeProvider>
-      <TerminalApp posts={props?.posts ?? []} focused={props?.focused} />
-    </ThemeProvider>,
-  );
-  return result;
+  return render(<TerminalApp posts={props?.posts ?? []} focused={props?.focused} />);
 }
 
 function getInput(): HTMLInputElement {
@@ -32,30 +25,14 @@ function submit() {
   fireEvent.submit(form);
 }
 
-beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
-  delete document.documentElement.dataset.themePreference;
-  // jsdom has no matchMedia; ThemeProvider/useTheme reads it via the theme runtime.
-  stubMatchMedia();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
-
 describe('TerminalApp', () => {
   it('renders the MOTD and a prompt on mount with no output blocks', () => {
     const { container } = renderTerminal();
 
-    // MOTD line is present.
     expect(screen.getByText('escribe "help" para ver los comandos disponibles.')).toBeTruthy();
     // Prompt label rendered (label + any command lines share the prompt text).
-    expect(screen.getAllByText(TERMINAL_PROMPT).length).toBeGreaterThanOrEqual(1);
-    // Input starts empty.
+    expect(screen.getByText(TERMINAL_PROMPT)).toBeTruthy();
     expect(getInput().value).toBe('');
-    // The terminal region wrapper exists.
     expect(container.querySelector('[aria-label="Terminal"]')).toBeTruthy();
   });
 
@@ -69,30 +46,8 @@ describe('TerminalApp', () => {
     // A representative help line.
     expect(screen.getByText(/about\s+info del sitio/)).toBeTruthy();
     // The echoed command line appears too.
-    const helpEchoes = screen.getAllByText('help');
-    expect(helpEchoes.length).toBeGreaterThanOrEqual(1);
-    // Input is cleared after submit.
+    expect(screen.getByText('help')).toBeTruthy();
     expect(getInput().value).toBe('');
-  });
-
-  it('runs "about" on submit and shows the about output', () => {
-    renderTerminal();
-
-    typeCommand('about');
-    submit();
-
-    expect(screen.getByText('alfon.so — portafolio personal')).toBeTruthy();
-    expect(screen.getByText('email: hola@alfon.so')).toBeTruthy();
-  });
-
-  it('echoes the typed command as a command line in the scrollback', () => {
-    renderTerminal();
-
-    typeCommand('about');
-    submit();
-
-    // The echoed command text "about" should now appear in the output.
-    expect(screen.getByText('about')).toBeTruthy();
   });
 
   it('shows a "command not found" message for unknown commands', () => {
@@ -127,7 +82,6 @@ describe('TerminalApp', () => {
     typeCommand('clear');
     submit();
 
-    // Prior output is gone.
     expect(screen.queryByText('alfon.so — portafolio personal')).toBeNull();
     // MOTD remains (it is static, outside the blocks list).
     expect(screen.getByText('escribe "help" para ver los comandos disponibles.')).toBeTruthy();

@@ -8,16 +8,10 @@ describe('DESKTOP_PATTERNS', () => {
     expect(DESKTOP_PATTERNS[0]?.label).toBe('Cuadrícula');
   });
 
-  it('uses a 16px grid tile for medium-sized squares', () => {
-    const grid = DESKTOP_PATTERNS.find((entry) => entry.id === 'grid');
-    expect(grid?.backgroundSize).toBe('16px 16px');
-    expect(grid?.backgroundImage).toContain('width%3D%2216%22');
-    expect(grid?.backgroundImage).toContain('M16%200H0V16');
-  });
-
   it('encodes SVG data URIs once (no double-encoded hash)', () => {
     for (const pattern of DESKTOP_PATTERNS) {
       expect(pattern.backgroundImage).not.toContain('%2523');
+      expect(pattern.backgroundImage).toContain('width%3D%22');
     }
   });
 
@@ -25,12 +19,6 @@ describe('DESKTOP_PATTERNS', () => {
     for (const pattern of DESKTOP_PATTERNS.filter((entry) => entry.id !== 'noise')) {
       expect(pattern.backgroundImage).toContain('%2371717a');
     }
-  });
-
-  it('uses diagonal crosshatch lines for trama (not an orthogonal mini-grid)', () => {
-    const crosshatch = DESKTOP_PATTERNS.find((entry) => entry.id === 'crosshatch');
-    expect(crosshatch?.backgroundImage).toContain('l4-4');
-    expect(crosshatch?.backgroundImage).toContain('l4%204');
   });
 
   it('keeps noise filter references single-encoded', () => {

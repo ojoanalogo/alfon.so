@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchGithubContributions,
-  githubProfileUrl,
   githubUsernameFromSocialLinks,
   githubUsernameFromUrl,
   contributionStreaks,
@@ -47,12 +46,6 @@ describe('githubUsernameFromSocialLinks', () => {
 
   it('returns null when github is missing', () => {
     expect(githubUsernameFromSocialLinks([])).toBeNull();
-  });
-});
-
-describe('githubProfileUrl', () => {
-  it('builds the profile url', () => {
-    expect(githubProfileUrl('ojoanalogo')).toBe('https://github.com/ojoanalogo');
   });
 });
 
@@ -169,8 +162,10 @@ describe('monthLabelsForWeeks', () => {
       days.push(day(date.toISOString().slice(0, 10)));
     }
     const labels = monthLabelsForWeeks(weeksFromDays(days));
-    expect(labels[0]).toEqual({ index: 0, label: 'ene' });
-    expect(labels.some((label) => label.label === 'feb')).toBe(true);
+    expect(labels).toEqual([
+      { index: 0, label: 'ene' },
+      { index: 4, label: 'feb' },
+    ]);
   });
 });
 

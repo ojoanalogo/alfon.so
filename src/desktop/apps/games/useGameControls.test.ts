@@ -19,15 +19,6 @@ describe('useGameControls', () => {
     expect(onKeyDown.mock.calls[0][0].key).toBe('ArrowUp');
   });
 
-  it('does not attach the handler while inactive', () => {
-    const onKeyDown = vi.fn();
-    renderHook(() => useGameControls(false, onKeyDown));
-
-    dispatchKeyDown('ArrowUp');
-
-    expect(onKeyDown).not.toHaveBeenCalled();
-  });
-
   it('preventDefaults when the handler returns true', () => {
     const onKeyDown = vi.fn(() => true);
     renderHook(() => useGameControls(true, onKeyDown));

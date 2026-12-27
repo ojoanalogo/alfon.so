@@ -26,6 +26,6 @@ describe('tetrisLogic', () => {
     for (let i = 0; i < 25; i++) {
       state = tickDown(state);
     }
-    expect(state.gameOver || state.y > 0 || state.score > 0).toBe(true);
+    expect(state.board.flat().some(Boolean)).toBe(true);
   });
 });
