@@ -13,8 +13,6 @@ const blogSchema = ({ image }: SchemaContext) =>
     tags: z.array(z.string()).optional(),
   });
 
-export type BlogSchema = z.infer<ReturnType<typeof blogSchema>>;
-
 const blogCollection = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
   schema: blogSchema,

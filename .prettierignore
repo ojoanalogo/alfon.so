@@ -1,5 +1,2 @@
-# Ignore generated/build output and lockfiles
-dist/
-.astro/
-node_modules/
+# Tracked lockfile; build output is already skipped via .gitignore
 pnpm-lock.yaml

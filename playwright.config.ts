@@ -9,8 +9,6 @@ const baseURL = `http://localhost:${port}`;
 // jsdom and the no-SSR @vitest/browser suite cannot reproduce it. Run: `pnpm test:e2e`.
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: false,
-  retries: 0,
   reporter: 'list',
   use: {
     baseURL,
@@ -21,7 +19,6 @@ export default defineConfig({
     command: `pnpm dev --port ${port} --ignore-lock`,
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 60_000,
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
 });

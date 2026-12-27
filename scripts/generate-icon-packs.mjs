@@ -67,8 +67,7 @@ const PACKS = {
 const PALETTE_MIX = 0.82;
 
 function sample(stops, t) {
-  const clamped = Math.min(1, Math.max(0, t));
-  const scaled = clamped * (stops.length - 1);
+  const scaled = t * (stops.length - 1);
   const index = Math.min(stops.length - 2, Math.floor(scaled));
   const blend = scaled - index;
   return stops[index].map((channel, channelIndex) =>
@@ -115,7 +114,4 @@ async function main() {
   console.log(`Wrote ${count} icons across ${Object.keys(PACKS).length} packs.`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+await main();
