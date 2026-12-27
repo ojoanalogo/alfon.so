@@ -11,7 +11,7 @@ export default function PostContent({ post }: { post: BlogPostSummary }) {
       {post.heroImageSrc && (
         <img
           src={post.heroImageSrc}
-          alt={post.heroImageAlt ?? post.title}
+          alt={post.title}
           className="mb-6 w-full rounded-xl shadow-sm"
           loading="lazy"
           decoding="async"

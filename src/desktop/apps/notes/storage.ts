@@ -15,11 +15,7 @@ export function loadNotes(): Note[] {
 }
 
 export function saveNotes(notes: Note[]): void {
-  try {
-    writeStorageItem(STORAGE_KEYS.notes, JSON.stringify(notes));
-  } catch {
-    /* private mode / quota */
-  }
+  writeStorageItem(STORAGE_KEYS.notes, JSON.stringify(notes));
 }
 
 function isNote(value: unknown): value is Note {

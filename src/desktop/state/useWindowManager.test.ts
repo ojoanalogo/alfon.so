@@ -142,14 +142,17 @@ describe('useWindowManager - open', () => {
     expect(result.current.focusedId).toBe('missing');
   });
 
-  it('skips desktop geometry seeding on mobile viewport', () => {
-    // At 390px (mobile) the wasClosed branch that calls applyDefaultGeometry is
-    // skipped; the window opens but userSized is not set (nothing seeded it).
-    setViewport(390, 800);
+  it('brings a window dragged off-screen back into view when reopened in a narrow browser', () => {
+    // A small browser font keeps the desktop visible below 640px.
+    setViewport(600, 800);
     const { result } = renderManager();
     act(() => result.current.open('a'));
-    expect(result.current.windows.a.open).toBe(true);
-    expect(result.current.windows.a.userSized).toBeUndefined();
+    act(() => result.current.setUserGeometry('a', { x: 552, y: 752 }));
+    act(() => result.current.close('a'));
+    act(() => result.current.open('a'));
+    const { x, y, width } = result.current.windows.a;
+    expect(x + width).toBeLessThanOrEqual(600);
+    expect(y).toBeLessThan(400);
   });
 });
 
@@ -335,36 +338,6 @@ describe('useWindowManager - setUserGeometry (user move/resize)', () => {
     const { result } = renderManager();
     act(() => result.current.setUserGeometry('missing', { x: 1 }));
     expect(result.current.windows.missing).toBeUndefined();
-  });
-});
-
-describe('useWindowManager - correctLayouts (batch auto)', () => {
-  it('applies multiple patches in one update', () => {
-    const { result } = renderManager();
-    act(() => result.current.correctLayouts({ a: { x: 10, y: 20 }, b: { x: 30, y: 40 } }));
-    expect(result.current.windows.a.x).toBe(10);
-    expect(result.current.windows.a.y).toBe(20);
-    expect(result.current.windows.b.x).toBe(30);
-    expect(result.current.windows.b.y).toBe(40);
-  });
-
-  it('clamps each patch independently', () => {
-    const { result } = renderManager();
-    act(() => result.current.correctLayouts({ a: { width: 10 }, b: { height: 5 } }));
-    expect(result.current.windows.a.width).toBe(MIN_WIDTH);
-    expect(result.current.windows.b.height).toBe(MIN_HEIGHT);
-  });
-
-  it('skips unknown ids and no-op patches without changing state identity', () => {
-    const { result } = renderManager();
-    const before = result.current.windows;
-    act(() =>
-      result.current.correctLayouts({
-        missing: { x: 1 },
-        a: { x: before.a.x, y: before.a.y },
-      }),
-    );
-    expect(result.current.windows).toBe(before);
   });
 });
 

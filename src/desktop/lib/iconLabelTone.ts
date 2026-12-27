@@ -60,9 +60,6 @@ export function readThemeBackgroundLuminance(): number {
 }
 
 export function resolveSurfaceLuminance(backgroundColor: string): number {
-  if (backgroundColor.startsWith('var(')) {
-    return readThemeBackgroundLuminance();
-  }
   return luminanceFromCssColor(backgroundColor) ?? readThemeBackgroundLuminance();
 }
 

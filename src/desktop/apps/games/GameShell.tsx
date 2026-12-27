@@ -14,7 +14,7 @@ export function GameOverOverlay({ show, onRestart }: { show: boolean; onRestart:
 }
 
 interface GameShellProps {
-  hint?: string;
+  hint: string;
   score?: ReactNode;
   bestScore?: number;
   children: ReactNode;
@@ -33,13 +33,11 @@ export default function GameShell({ hint, score, bestScore, children, overlay }:
     ) : null;
 
   return (
-    <div className="game-shell flex min-h-0 min-w-0 flex-1 flex-col">
-      {(hint || scoreLine) && (
-        <div className="game-shell__hud flex shrink-0 items-center justify-between gap-2 border-b border-gray-300/50 px-2 py-1 text-[0.6875rem] dark:border-gray-700/50">
-          <span className="truncate text-muted">{hint}</span>
-          {scoreLine}
-        </div>
-      )}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="game-shell__hud flex shrink-0 items-center justify-between gap-2 border-b border-gray-300/50 px-2 py-1 text-[0.6875rem] dark:border-gray-700/50">
+        <span className="truncate text-muted">{hint}</span>
+        {scoreLine}
+      </div>
       <div className="game-shell__stage relative min-h-0 flex-1">
         {children}
         {overlay}

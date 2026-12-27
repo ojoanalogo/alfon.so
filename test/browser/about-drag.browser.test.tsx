@@ -33,7 +33,7 @@ const DEFS: WindowDef[] = [
 function Harness() {
   const wm = useWindowManager(DEFS, window.innerWidth, window.innerHeight);
   const viewport = useMemo(() => ({ width: window.innerWidth, height: window.innerHeight }), []);
-  useResponsiveLayout(wm, DEFS, viewport);
+  useResponsiveLayout(wm, viewport);
   return (
     <>
       {/* The project CSS (which makes .desktop-window position:absolute) is not

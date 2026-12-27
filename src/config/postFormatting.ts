@@ -1,10 +1,3 @@
-/**
- * Date formatters and layout constants shared by every place that lists posts:
- * the static blog index, PostPreview.astro, and the React PostListItem.
- */
-
-export const POST_DATE_MIN_WIDTH = 120;
-
 export const postDateFormatter = new Intl.DateTimeFormat('es-MX', {
   day: 'numeric',
   month: 'short',

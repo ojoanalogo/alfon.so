@@ -31,28 +31,24 @@ export function useWindowCenterLayout({
 }: WindowCenterLayoutOptions) {
   const onGeometryChangeRef = useRef(onGeometryChange);
   onGeometryChangeRef.current = onGeometryChange;
-  // The settle triggers (rAF passes, fonts.ready, ResizeObserver) often resolve
-  // to the same box; only report real changes.
-  const lastSentRef = useRef<{ x: number; y: number; width: number } | null>(null);
 
   useLayoutEffect(() => {
-    if (!enabled || userSized || typeof window === 'undefined') return;
+    if (!enabled || userSized) return;
     const el = rootRef.current;
     if (!el) return;
 
     let active = true;
-    let raf2 = 0;
+    // The settle triggers (rAF passes, fonts.ready, ResizeObserver) often resolve
+    // to the same box; only report real changes.
+    let last: { x: number; y: number; width: number } | null = null;
 
-    function syncPosition() {
+    const syncPosition = () => {
       if (!active) return;
       // Never fight an in-progress drag in the window between grab and the first
       // move committing userSized.
       if (document.body.classList.contains(STATE_CLASS.windowGesturing)) return;
 
-      const node = rootRef.current;
-      if (!node) return;
-
-      const rect = node.getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
       const center = centerInWorkArea(
@@ -65,16 +61,15 @@ export function useWindowCenterLayout({
       const nextY = Math.round(center.y);
       const roundedWidth = Math.round(rect.width);
 
-      const last = lastSentRef.current;
       if (!last || last.x !== nextX || last.y !== nextY || last.width !== roundedWidth) {
-        lastSentRef.current = { x: nextX, y: nextY, width: roundedWidth };
+        last = { x: nextX, y: nextY, width: roundedWidth };
         onGeometryChangeRef.current({ x: nextX, y: nextY, width: roundedWidth });
       }
-    }
+    };
 
     syncPosition();
     const raf1 = requestAnimationFrame(syncPosition);
-    raf2 = requestAnimationFrame(() => requestAnimationFrame(syncPosition));
+    const raf2 = requestAnimationFrame(() => requestAnimationFrame(syncPosition));
     void document.fonts?.ready.then(syncPosition);
 
     const observer = new ResizeObserver(syncPosition);
@@ -87,9 +82,6 @@ export function useWindowCenterLayout({
       cancelAnimationFrame(raf2);
       observer.disconnect();
       window.removeEventListener('resize', syncPosition);
-      // Drop the cached box so a resume (e.g. reopen clearing userSized) can
-      // re-report even if it resolves to a prior value.
-      lastSentRef.current = null;
     };
     // `width` is a dep: a painted-width change re-runs the effect to re-measure before the ResizeObserver may have fired.
   }, [enabled, rootRef, width, userSized]);

@@ -1,12 +1,22 @@
 ---
-interface Props {
-  class?: string;
-}
-
-const { class: className = '' } = Astro.props;
+const OPTIONS = [
+  { value: 'system', label: 'Sistema', iconClass: 'auto-icon' },
+  {
+    value: 'light',
+    label: 'Claro',
+    iconClass: 'sun-icon',
+    path: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+  },
+  {
+    value: 'dark',
+    label: 'Oscuro',
+    iconClass: 'moon-icon',
+    path: 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z',
+  },
+];
 ---
 
-<div class:list={['theme-dropdown relative', className]} data-theme-dropdown>
+<div class="theme-dropdown relative" data-theme-dropdown>
   <button
     type="button"
     class="theme-dropdown-trigger flex items-center gap-1 rounded-sm p-1 text-secondary transition-colors duration-200 hover:text-primary"
@@ -14,47 +24,25 @@ const { class: className = '' } = Astro.props;
     aria-expanded="false"
     aria-label="Cambiar tema"
   >
-    <svg
-      class="auto-icon hidden h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
-      <path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"></path>
-    </svg>
-    <svg
-      class="sun-icon hidden h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-      ></path>
-    </svg>
-    <svg
-      class="moon-icon hidden h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-      ></path>
-    </svg>
+    {OPTIONS.map(({ iconClass, path }) => (
+      <svg
+        class:list={[iconClass, 'hidden h-4 w-4']}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {path ? (
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={path}></path>
+        ) : (
+          <>
+            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+            <path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"></path>
+          </>
+        )}
+      </svg>
+    ))}
     <svg
       class="h-3 w-3 opacity-60"
       fill="none"
@@ -76,77 +64,35 @@ const { class: className = '' } = Astro.props;
     role="listbox"
     aria-label="Opciones de tema"
   >
-    <li>
-      <button
-        type="button"
-        class="theme-dropdown-option flex w-full items-center gap-2 px-3 py-1.5 text-left text-secondary transition-colors hover:bg-black/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
-        role="option"
-        aria-selected="false"
-        data-theme-value="system"
-      >
-        <svg
-          class="h-3.5 w-3.5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
+    {OPTIONS.map(({ value, label, path }) => (
+      <li>
+        <button
+          type="button"
+          class="theme-dropdown-option flex w-full items-center gap-2 px-3 py-1.5 text-left text-secondary transition-colors hover:bg-black/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
+          role="option"
+          aria-selected="false"
+          data-theme-value={value}
         >
-          <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
-          <path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"></path>
-        </svg>
-        Sistema
-      </button>
-    </li>
-    <li>
-      <button
-        type="button"
-        class="theme-dropdown-option flex w-full items-center gap-2 px-3 py-1.5 text-left text-secondary transition-colors hover:bg-black/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
-        role="option"
-        aria-selected="false"
-        data-theme-value="light"
-      >
-        <svg
-          class="h-3.5 w-3.5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-          ></path>
-        </svg>
-        Claro
-      </button>
-    </li>
-    <li>
-      <button
-        type="button"
-        class="theme-dropdown-option flex w-full items-center gap-2 px-3 py-1.5 text-left text-secondary transition-colors hover:bg-black/[0.06] hover:text-primary dark:hover:bg-white/[0.08]"
-        role="option"
-        aria-selected="false"
-        data-theme-value="dark"
-      >
-        <svg
-          class="h-3.5 w-3.5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-          ></path>
-        </svg>
-        Oscuro
-      </button>
-    </li>
+          <svg
+            class="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            {path ? (
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={path}></path>
+            ) : (
+              <>
+                <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                <path fill="currentColor" d="M12 3a9 9 0 0 1 0 18z"></path>
+              </>
+            )}
+          </svg>
+          {label}
+        </button>
+      </li>
+    ))}
   </ul>
 </div>
 

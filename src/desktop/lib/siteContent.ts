@@ -46,9 +46,6 @@ export const SITE = {
     aboutCard:
       'construyo productos digitales, impulso la comunidad tech de sinaloa y tomo fotos cuando el trabajo me deja. aquí encontrarás mis proyectos, mi blog y uno que otro pensamiento.',
   },
-  photos: {
-    url: 'https://ojoanalogo.com',
-  },
   startup: {
     name: 'molecula.digital',
     tagline: 'productos digitales',
@@ -84,7 +81,7 @@ export function terminalCatAboutLines(): string[] {
 
 export function terminalCatPhotosLines(): string[] {
   return [
-    `photos.jpg → ${SITE.photos.url}`,
+    `photos.jpg → ${SITE.hobby.url}`,
     '(abre desde el icono del escritorio o el menú inicio)',
   ];
 }
@@ -95,8 +92,4 @@ export function terminalCatStartupLines(): string[] {
     `echo "${SITE.startup.name} — ${SITE.startup.tagline}"`,
     `# abre ${SITE.startup.url}`,
   ];
-}
-
-export function siteMailFromLine(): string {
-  return `${SITE.person.displayName} <${SITE.person.email}>`;
 }

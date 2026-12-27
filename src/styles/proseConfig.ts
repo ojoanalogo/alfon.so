@@ -6,7 +6,8 @@
  * blog posts look subtly different in the desktop window vs the /blog/[slug] page.
  */
 
-const PROSE_CORE = [
+/** Base prose class — used by the in-window post renderer (no `md:` variants). */
+export const PROSE_CLASS_BASE = [
   'prose prose-base max-w-none prose-zinc dark:prose-invert',
   'prose-headings:scroll-mt-20 prose-headings:font-bold prose-headings:text-primary',
   'prose-h1:text-2xl',
@@ -26,12 +27,9 @@ const PROSE_CORE = [
   'prose-img:rounded-lg prose-img:shadow-md',
 ].join(' ');
 
-/** Base prose class — used by the in-window post renderer (no `md:` variants). */
-export const PROSE_CLASS_BASE = PROSE_CORE;
-
 /** Prose with responsive sizing — used by the static /blog/[slug] page. */
 export const PROSE_CLASS_RESPONSIVE = [
-  PROSE_CORE,
+  PROSE_CLASS_BASE,
   'md:prose-lg',
   'md:prose-h2:mt-10 md:prose-h2:mb-4 md:prose-h2:text-2xl',
   'md:prose-h3:mt-8 md:prose-h3:mb-3 md:prose-h3:text-xl',

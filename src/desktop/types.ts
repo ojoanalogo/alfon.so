@@ -51,7 +51,7 @@ export type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 export interface WindowMeta {
   iconSrc: string;
   label: string;
-  tooltip?: string;
+  tooltip: string;
 }
 
 export interface BlogPostSummary {
@@ -62,7 +62,6 @@ export interface BlogPostSummary {
   readingTime?: string;
   tags?: string[];
   heroImageSrc?: string;
-  heroImageAlt?: string;
   /** Pre-rendered HTML for the post body. */
   html: string;
 }

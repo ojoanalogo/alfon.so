@@ -1,7 +1,6 @@
 @layer components {
   /* --- Window card surface (frosted glass; focus + sized variants) --------- */
   .desktop-window__card {
-    overflow: hidden;
     border-radius: var(--window-radius);
     background-color: color-mix(
       in srgb,
@@ -49,13 +48,8 @@
   /* --- Window geometry, state & resize handles ---------------------------- */
   .desktop-window {
     position: absolute;
-    min-width: 25rem;
     max-width: calc(100vw - 2rem);
     pointer-events: auto;
-  }
-
-  .desktop-window[hidden] {
-    display: none;
   }
 
   /* Closed/minimized windows are inert; keep them out of hit-testing. */
@@ -76,17 +70,11 @@
     overflow-y: auto;
   }
 
-  .desktop-window.is-sized > .desktop-window__card > .card-body--settings {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
   /* Content-sized windows: grow with content, cap at work area, scroll inside. */
   .desktop-window.desktop-window--fit-content {
     max-height: calc(
       100dvh - var(--taskbar-height) - 16px - env(safe-area-inset-top, 0px) -
-        max(var(--taskbar-bottom-pad, 0px), var(--safe-area-bottom, 0px))
+        var(--safe-area-bottom, 0px)
     );
   }
 
@@ -94,7 +82,6 @@
     display: flex;
     max-height: inherit;
     flex-direction: column;
-    overflow: hidden;
   }
 
   .desktop-window.desktop-window--fit-content > .desktop-window__card > .card-body {
@@ -199,37 +186,20 @@
     pointer-events: none;
   }
 
-  /* --- Browser & terminal window bodies (contextual) ---------------------- */
+  /* --- Full-bleed window bodies (contextual) ------------------------------ */
   .desktop-window--browser .browser-window__body {
+    display: flex;
+    flex-direction: column;
     padding: 0;
     overflow: hidden;
   }
 
-  .desktop-window--browser.is-sized > .desktop-window__card > .browser-window__body {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    flex-direction: column;
-  }
-
-  .terminal-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .desktop-window.is-sized > .desktop-window__card > .card-body.terminal-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .notes-window__body {
+  .card-body--settings,
+  .terminal-window__body,
+  .notes-window__body,
+  .mail-window__body,
+  .game-window__body,
+  .minesweeper-window__body {
     display: flex;
     min-height: 0;
     flex: 1;
@@ -238,31 +208,17 @@
     padding: 0;
   }
 
-  .desktop-window.is-sized > .desktop-window__card > .card-body.notes-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
+  /* Minesweeper is left out: its body keeps scrolling when sized. */
+  .desktop-window.is-sized
+    > .desktop-window__card
+    > .card-body:is(
+      .card-body--settings,
+      .terminal-window__body,
+      .notes-window__body,
+      .mail-window__body,
+      .game-window__body
+    ) {
     overflow: hidden;
-    padding: 0;
-  }
-
-  .mail-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
-  }
-
-  .desktop-window.is-sized > .desktop-window__card > .card-body.mail-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
   }
 
   .notes-sidebar__item:hover {
@@ -273,29 +229,10 @@
     background: rgb(255 255 255 / 0.06);
   }
 
-  .game-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
-  }
-
   .game-shell__stage canvas {
-    display: block;
     height: 100%;
     width: 100%;
     image-rendering: pixelated;
-  }
-
-  .minesweeper-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
   }
 
   .minesweeper__board {
@@ -330,7 +267,6 @@
     background: #d1d5db;
     border: 1px solid #9ca3af;
     box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.18);
-    cursor: default;
   }
 
   .mines-cell--empty {
@@ -340,25 +276,7 @@
     background-position: center;
   }
 
-  .mines-cell--number {
-    background: #d1d5db;
-  }
-
   .mines-cell--mine {
     box-shadow: inset 0 0 0 1px rgb(127 29 29 / 0.35);
-  }
-
-  .mines-cell:disabled {
-    cursor: default;
-    opacity: 1;
-  }
-
-  .desktop-window.is-sized > .desktop-window__card > .card-body.game-window__body {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
   }
 }

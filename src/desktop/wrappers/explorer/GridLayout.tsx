@@ -1,6 +1,4 @@
-import { type ReactNode } from 'react';
 import type { ListItem } from './types';
-import { DEFAULT_GRID_SETTINGS, ICON_SIZE_PX, SPACING_GAP_PX } from '@desktop/lib/gridSettings';
 import ListItemIcon from './ListItemIcon';
 
 const GRID_CELL =
@@ -9,21 +7,9 @@ const GRID_CELL =
 interface GridLayoutProps {
   items: ListItem[];
   onActivate: (id: string) => void;
-  /** Optional section heading above the grid. */
-  heading?: string;
-  className?: string;
-  children?: ReactNode;
 }
 
-function GridCell({
-  item,
-  iconPx,
-  onActivate,
-}: {
-  item: ListItem;
-  iconPx: number;
-  onActivate: (id: string) => void;
-}) {
+function GridCell({ item, onActivate }: { item: ListItem; onActivate: (id: string) => void }) {
   const { id, label, title, disabled } = item;
 
   const graphicNode = (
@@ -31,7 +17,7 @@ function GridCell({
       className="flex h-8 w-8 items-center justify-center text-[1.5rem] leading-none"
       aria-hidden="true"
     >
-      <ListItemIcon item={item} size={iconPx} imgClassName="h-8 w-8 [image-rendering:pixelated]" />
+      <ListItemIcon item={item} size={32} imgClassName="h-8 w-8 [image-rendering:pixelated]" />
     </span>
   );
   const label_ = (
@@ -66,31 +52,12 @@ function GridCell({
   );
 }
 
-export default function GridLayout({
-  items,
-  onActivate,
-  heading,
-  className,
-  children,
-}: GridLayoutProps) {
-  const iconPx = ICON_SIZE_PX[DEFAULT_GRID_SETTINGS.iconSize];
-  const gap = SPACING_GAP_PX[DEFAULT_GRID_SETTINGS.spacing];
-
+export default function GridLayout({ items, onActivate }: GridLayoutProps) {
   return (
-    <div className={className}>
-      {heading && (
-        <p className="mb-2 text-[0.6rem] tracking-[0.05em] text-muted uppercase">{heading}</p>
-      )}
-      <div
-        className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))]"
-        role="list"
-        style={{ gap: `${gap}px` }}
-      >
-        {items.map((item) => (
-          <GridCell key={item.id} item={item} iconPx={iconPx} onActivate={onActivate} />
-        ))}
-      </div>
-      {children}
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-[16px]" role="list">
+      {items.map((item) => (
+        <GridCell key={item.id} item={item} onActivate={onActivate} />
+      ))}
     </div>
   );
 }

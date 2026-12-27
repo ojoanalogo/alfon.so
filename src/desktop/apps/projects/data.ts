@@ -1,4 +1,4 @@
-export interface ProjectEntry {
+interface ProjectEntry {
   title: string;
   description: string;
   link: string;

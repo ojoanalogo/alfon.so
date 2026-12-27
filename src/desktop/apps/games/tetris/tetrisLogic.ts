@@ -1,11 +1,11 @@
 export const COLS = 10;
 export const ROWS = 20;
 export const CELL = 16;
-export const BASE_TICK_MS = 520;
+const BASE_TICK_MS = 520;
 
-export type Cell = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type Cell = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
-export type PieceKind = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
+type PieceKind = 'I' | 'O' | 'T' | 'S' | 'Z' | 'J' | 'L';
 
 export type GameState = {
   board: Cell[][];
@@ -149,7 +149,7 @@ const SHAPES: Record<PieceKind, number[][][]> = {
   ],
 };
 
-export const PIECE_COLORS: Record<PieceKind, Cell> = {
+const PIECE_COLORS: Record<PieceKind, Cell> = {
   I: 1,
   O: 2,
   T: 3,
@@ -188,7 +188,7 @@ function collides(
       const bx = x + col;
       const by = y + row;
       if (bx < 0 || bx >= COLS || by >= ROWS) return true;
-      if (by >= 0 && board[by][bx]) return true;
+      if (board[by][bx]) return true;
     }
   }
   return false;
@@ -217,9 +217,7 @@ function lockPiece(state: GameState): GameState {
       if (!matrix[row][col]) continue;
       const by = state.y + row;
       const bx = state.x + col;
-      if (by >= 0) {
-        board[by][bx] = PIECE_COLORS[state.piece];
-      }
+      board[by][bx] = PIECE_COLORS[state.piece];
     }
   }
 
@@ -292,6 +290,5 @@ export function cellAt(state: GameState, col: number, row: number): Cell {
       }
     }
   }
-  if (row < 0 || row >= ROWS || col < 0 || col >= COLS) return 0;
   return state.board[row][col];
 }

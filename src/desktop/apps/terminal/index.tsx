@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp } from '@desktop/wrappers';
-import AppLoading from '../AppLoading';
 
 const TerminalApp = lazy(() => import('./TerminalApp'));
 
@@ -13,13 +12,11 @@ export default defineApp({
   taskbarTooltip: 'Terminal',
   bodyClassName: 'terminal-window__body',
   body: (ctx, win) => (
-    <Suspense fallback={<AppLoading />}>
-      <TerminalApp
-        posts={ctx.posts}
-        focused={win?.focused ?? false}
-        onOpenApp={ctx.onOpenApp}
-        onOpenNote={ctx.onOpenNote}
-      />
-    </Suspense>
+    <TerminalApp
+      posts={ctx.posts}
+      focused={win.focused}
+      onOpenApp={ctx.onOpenApp}
+      onOpenNote={ctx.onOpenNote}
+    />
   ),
 });

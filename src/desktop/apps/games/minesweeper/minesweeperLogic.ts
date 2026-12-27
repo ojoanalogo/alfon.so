@@ -2,7 +2,7 @@ export const ROWS = 9;
 export const COLS = 9;
 export const MINES = 10;
 
-export type CellState = 'hidden' | 'revealed' | 'flagged';
+type CellState = 'hidden' | 'revealed' | 'flagged';
 
 export type Cell = {
   mine: boolean;
@@ -12,7 +12,7 @@ export type Cell = {
 
 export type Board = Cell[][];
 
-export type RevealResult = {
+type RevealResult = {
   board: Board;
   lost: boolean;
   won: boolean;
@@ -49,8 +49,12 @@ function createEmptyBoard(): Board {
   );
 }
 
-function placeMines(board: Board, safeRow: number, safeCol: number, rng: () => number): Board {
-  const next = board.map((row) => row.map((cell) => ({ ...cell })));
+export function createBoard(
+  safeRow: number,
+  safeCol: number,
+  rng: () => number = Math.random,
+): Board {
+  const next = createEmptyBoard();
   const forbidden = new Set(
     neighbors(safeRow, safeCol)
       .concat([[safeRow, safeCol]])
@@ -69,7 +73,7 @@ function placeMines(board: Board, safeRow: number, safeCol: number, rng: () => n
     [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
   }
 
-  for (let i = 0; i < MINES && i < candidates.length; i++) {
+  for (let i = 0; i < MINES; i++) {
     const [row, col] = candidates[i];
     next[row][col].mine = true;
   }
@@ -81,14 +85,6 @@ function placeMines(board: Board, safeRow: number, safeCol: number, rng: () => n
   }
 
   return next;
-}
-
-export function createBoard(
-  safeRow: number,
-  safeCol: number,
-  rng: () => number = Math.random,
-): Board {
-  return placeMines(createEmptyBoard(), safeRow, safeCol, rng);
 }
 
 function cloneBoard(board: Board): Board {
@@ -137,7 +133,6 @@ export function revealCell(
 
   if (cell.mine) {
     const lostBoard = cloneBoard(active);
-    lostBoard[row][col].state = 'revealed';
     for (const rowCells of lostBoard) {
       for (const mineCell of rowCells) {
         if (mineCell.mine) mineCell.state = 'revealed';

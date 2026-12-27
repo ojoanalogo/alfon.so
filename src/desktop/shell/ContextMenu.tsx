@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EDGE_MARGIN } from '@desktop/lib/layoutConstants';
+import { useDismiss } from './useDismiss';
 import { DESKTOP_OVERLAY_SHADOW, DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
 
 export interface ContextMenuItem {
@@ -10,10 +11,13 @@ export interface ContextMenuItem {
   separatorBefore?: boolean;
 }
 
-interface ContextMenuProps {
+export interface ContextMenuState {
   x: number;
   y: number;
   items: ContextMenuItem[];
+}
+
+interface ContextMenuProps extends ContextMenuState {
   onClose: () => void;
 }
 
@@ -42,34 +46,23 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps) 
     first?.focus();
   }, []);
 
+  useDismiss(onClose, true, menuRef);
+
   useEffect(() => {
-    function handlePointerDown(event: PointerEvent) {
-      if (!menuRef.current?.contains(event.target as Node)) onClose();
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-      }
-    }
     function handleScroll() {
       onClose();
     }
-    window.addEventListener('pointerdown', handlePointerDown, true);
-    window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('scroll', handleScroll, true);
     window.addEventListener('resize', handleScroll);
     window.addEventListener('blur', handleScroll);
     return () => {
-      window.removeEventListener('pointerdown', handlePointerDown, true);
-      window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('resize', handleScroll);
       window.removeEventListener('blur', handleScroll);
     };
   }, [onClose]);
 
-  const moveFocus = useCallback((delta: number) => {
+  function moveFocus(delta: number) {
     const node = menuRef.current;
     if (!node) return;
     const buttons = Array.from(node.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
@@ -78,7 +71,7 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps) 
     const currentIndex = buttons.findIndex((button) => button === active);
     const nextIndex = (currentIndex + delta + buttons.length) % buttons.length;
     buttons[nextIndex]?.focus();
-  }, []);
+  }
 
   function handleMenuKeyDown(event: React.KeyboardEvent) {
     if (event.key === 'ArrowDown') {

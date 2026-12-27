@@ -1,29 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { gameHighScoreName, readStorageItem, writeStorageItem } from '@/lib/storage';
 
-export function readGameHighScore(gameId: string): number {
+function readGameHighScore(gameId: string): number {
   const raw = readStorageItem(gameHighScoreName(gameId));
   if (!raw) return 0;
   const value = Number.parseInt(raw, 10);
   return Number.isFinite(value) && value >= 0 ? value : 0;
 }
 
-export function writeGameHighScore(gameId: string, score: number): void {
-  writeStorageItem(gameHighScoreName(gameId), String(score));
-}
-
-export function useGameHighScore(gameId: string) {
+/** Best stored score; records `score` once the game is finished. */
+export function useGameHighScore(gameId: string, score: number, finished: boolean): number {
   const [best, setBest] = useState(() => readGameHighScore(gameId));
 
-  const reportScore = useCallback(
-    (score: number) => {
-      if (score <= best) return best;
-      setBest(score);
-      writeGameHighScore(gameId, score);
-      return score;
-    },
-    [best, gameId],
-  );
+  useEffect(() => {
+    if (!finished || score <= best) return;
+    setBest(score);
+    writeStorageItem(gameHighScoreName(gameId), String(score));
+  }, [best, finished, gameId, score]);
 
-  return { best, reportScore };
+  return best;
 }

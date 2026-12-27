@@ -1,7 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import readingTime from 'reading-time';
-import type { BlogSchema } from '../../content.config';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { getPublishedPosts } from '../../lib/blog';
 import { formatReadingTime } from '../../config/postFormatting';
@@ -19,7 +18,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const post: BlogSchema = entry.data;
+const post = entry.data;
 const { Content } = await render(entry);
 
 const stats = readingTime(entry.body || '');

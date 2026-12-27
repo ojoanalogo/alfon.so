@@ -1,6 +1,7 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import { NAV_LINKS } from '../../config';
+import { CARD_BASE } from '../../styles/tokens';
 
 interface Props {
   navbarActiveItemID?: string;
@@ -8,22 +9,12 @@ interface Props {
 }
 
 const { navbarActiveItemID, class: className } = Astro.props;
-
-const linkClass = (isActive: boolean, withTooltip = false) =>
-  [
-    'rounded-sm px-1 py-0.5 transition-all duration-200',
-    isActive
-      ? 'bg-black/[0.08] font-semibold text-primary dark:bg-white/[0.1]'
-      : 'text-secondary hover:text-accent',
-    withTooltip && 'tooltip relative',
-  ].filter(Boolean);
 ---
 
-<header id="main-header" class:list={['relative z-50 px-2 py-4 md:px-6', className]}>
+<header class:list={['relative z-50 px-2 py-4 md:px-6', className]}>
   <div class="mx-auto">
-    <div class="rounded-lg border border-gray-400/50 bg-surface font-mono text-sm backdrop-blur-lg transition-all duration-300 hover:shadow-sm dark:border-gray-400/30 dark:hover:shadow-md dark:hover:shadow-black/20">
+    <div class={CARD_BASE}>
       <nav
-        id="navigation-menu"
         aria-label="Main menu"
         class="flex flex-col px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
       >
@@ -122,7 +113,13 @@ const linkClass = (isActive: boolean, withTooltip = false) =>
                 target={link.redirect ? '_blank' : '_self'}
                 id={link.id}
                 aria-current={isActive ? 'page' : undefined}
-                class:list={linkClass(isActive, Boolean(link.tooltip))}
+                class:list={[
+                  'rounded-sm px-1 py-0.5 transition-all duration-200',
+                  isActive
+                    ? 'bg-black/[0.08] font-semibold text-primary dark:bg-white/[0.1]'
+                    : 'text-secondary hover:text-accent',
+                  link.tooltip && 'tooltip relative',
+                ]}
                 data-tooltip={link.tooltip}
               >
                 {link.title}

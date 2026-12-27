@@ -6,22 +6,14 @@
  */
 
 export const BORDER_DEFAULT = 'border-gray-400/50 dark:border-gray-400/30';
-export const BORDER_SUBTLE = 'border-gray-300/50 dark:border-gray-700/50';
-export const BORDER_STRONG = 'border-gray-300 dark:border-gray-600';
 
-/** Shared surface used by static cards and desktop windows. */
+/** Shared surface used by static cards. */
 export const CARD_BASE = [
   'rounded-lg border bg-surface font-mono text-sm backdrop-blur-lg',
   'transition-all duration-300 hover:shadow-sm',
   'dark:hover:shadow-md dark:hover:shadow-black/20',
   BORDER_DEFAULT,
 ].join(' ');
-
-/** Card variant with the standard inner padding (used by static .astro Card). */
-export const CARD_PADDED = `${CARD_BASE} p-4 sm:p-6`;
-
-/** Card variant with no padding — the desktop Window paints its own body. */
-export const CARD_FLAT = `${CARD_BASE} p-0 overflow-hidden`;
 
 /** Shared shell for desktop popovers and menus. */
 export const DESKTOP_OVERLAY_SURFACE =

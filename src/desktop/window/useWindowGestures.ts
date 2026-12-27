@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { ResizeDirection, WindowGeometry, WindowState } from '../types';
+import { clamp } from '../lib/geometry';
 import { MIN_HEIGHT, taskbarHeight } from '../lib/layoutConstants';
 import { STATE_CLASS } from '../lib/stateClasses';
 
 interface DragGesture {
-  type: 'move' | 'resize';
   direction?: ResizeDirection;
   pointerId: number;
   startX: number;
@@ -46,16 +46,15 @@ export function useWindowGestures({
       const dy = event.clientY - active.startY;
       const { origin } = active;
 
-      if (active.type === 'move') {
+      if (!active.direction) {
         const maxX = window.innerWidth - 48;
         const maxY = window.innerHeight - taskbarHeight() - 8;
-        const nextX = Math.min(Math.max(origin.x + dx, -origin.width + 96), maxX);
-        const nextY = Math.min(Math.max(origin.y + dy, 0), maxY);
+        const nextX = clamp(origin.x + dx, -origin.width + 96, maxX);
+        const nextY = clamp(origin.y + dy, 0, maxY);
         onGeometryChange({ x: nextX, y: nextY });
         return;
       }
 
-      if (!active.direction) return;
       const dir = active.direction;
       let { x, y, width } = origin;
       let height = active.startHeight;
@@ -131,7 +130,6 @@ export function useWindowGestures({
     if (event.button !== 0 || state.maximized) return;
     onFocus();
     gesture.current = {
-      type: 'move',
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
@@ -147,7 +145,6 @@ export function useWindowGestures({
     onFocus();
     const width = measuredWidth();
     gesture.current = {
-      type: 'resize',
       direction,
       pointerId: event.pointerId,
       startX: event.clientX,

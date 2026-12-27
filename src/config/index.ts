@@ -1,6 +1,3 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
-
 /**
  * Site-wide settings: URLs, contact details and analytics.
  * Change values here; components and pages import them, never hard-code them.
@@ -71,16 +68,12 @@ export interface DesktopIconDefinition {
   iconUrl?: string;
   /** Window opened on double-click. */
   windowId: string;
-  defaultOpen?: boolean;
   tooltip?: string;
 }
 
 export interface DesktopIcon extends DesktopIconDefinition {
   iconSrc: string;
 }
-
-// DESKTOP_ICON_DEFS used to live here. The app registry now owns app icons
-// (src/desktop/apps/registry.ts).
 
 export type SocialPlatform = 'twitter' | 'github' | 'instagram' | 'linkedin';
 

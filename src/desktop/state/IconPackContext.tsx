@@ -45,7 +45,6 @@ export function IconPackProvider({
     function syncFromStorage() {
       setPackIdState(resolveIconPackId(readStorageItem(STORAGE_KEYS.iconPack)));
     }
-    syncFromStorage();
     window.addEventListener('storage', syncFromStorage);
     return () => window.removeEventListener('storage', syncFromStorage);
   }, []);

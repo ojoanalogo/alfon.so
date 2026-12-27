@@ -3,7 +3,7 @@ export const HEIGHT = 320;
 export const SHIP_R = 10;
 export const TICK_MS = 16;
 
-export type Asteroid = {
+type Asteroid = {
   x: number;
   y: number;
   vx: number;
@@ -11,7 +11,7 @@ export type Asteroid = {
   r: number;
 };
 
-export type Bullet = {
+type Bullet = {
   x: number;
   y: number;
   vx: number;
@@ -33,7 +33,7 @@ export type GameState = {
   fireCooldown: number;
 };
 
-export function wrap(value: number, max: number): number {
+function wrap(value: number, max: number): number {
   if (value < 0) return value + max;
   if (value >= max) return value - max;
   return value;
@@ -159,22 +159,6 @@ export function stepGame(
   const crashed = asteroids.some(
     (asteroid) => dist(shipX, shipY, asteroid.x, asteroid.y) < asteroid.r + SHIP_R,
   );
-  if (crashed) {
-    return {
-      ...prev,
-      shipX,
-      shipY,
-      angle,
-      vx,
-      vy,
-      asteroids,
-      bullets,
-      score,
-      gameOver: true,
-      tick: prev.tick + 1,
-      fireCooldown,
-    };
-  }
 
   if (asteroids.length === 0) {
     asteroids = spawnWave(3 + Math.floor(prev.tick / 600));
@@ -189,7 +173,7 @@ export function stepGame(
     asteroids,
     bullets,
     score,
-    gameOver: false,
+    gameOver: crashed,
     tick: prev.tick + 1,
     fireCooldown,
   };

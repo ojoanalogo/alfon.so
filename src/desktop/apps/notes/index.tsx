@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp } from '@desktop/wrappers';
-import AppLoading from '../AppLoading';
 
 const NotesApp = lazy(() => import('./NotesApp'));
 
@@ -12,9 +11,5 @@ export default defineApp({
   desktopIcon: { label: 'notas', tooltip: 'Notas' },
   taskbarTooltip: 'Notas',
   bodyClassName: 'notes-window__body',
-  body: () => (
-    <Suspense fallback={<AppLoading />}>
-      <NotesApp />
-    </Suspense>
-  ),
+  body: (ctx) => <NotesApp noteOpenBridge={ctx.noteOpenBridge} />,
 });

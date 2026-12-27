@@ -35,9 +35,7 @@ export default explorerApp({
       ctx.trash.onOpenFile(junk.appId);
       return;
     }
-    if (ctx.trash.items.some((item) => item.id === id)) {
-      ctx.trash.onRestore(id);
-    }
+    ctx.trash.onRestore(id);
   },
   footer: (ctx) => <TrashFooter trash={ctx.trash} />,
   geometry: { defaultWidth: 420, initialZ: 17 },

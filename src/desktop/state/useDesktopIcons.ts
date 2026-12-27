@@ -1,22 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DesktopIcon } from '@/config';
 import { clampBoxToWorkArea } from '../lib/geometry';
-import { iconFootprint, iconPositionsForIcons } from '../lib/iconGrid';
+import { iconFootprint, iconPositionsForIcons, type IconPosition } from '../lib/iconGrid';
 
-export interface IconPosition {
-  x: number;
-  y: number;
-}
-
-function defaultPositions(icons: DesktopIcon[]): Record<string, IconPosition> {
-  return iconPositionsForIcons(icons);
-}
+export type { IconPosition };
 
 /** Keep an icon within the visible desktop area (only runs in the browser). */
 function clampPosition(pos: IconPosition): IconPosition {
-  if (typeof window === 'undefined') return pos;
   const { width, height } = iconFootprint(window.innerWidth);
   return clampBoxToWorkArea(pos.x, pos.y, width, height, window.innerWidth, window.innerHeight);
+}
+
+function withoutIds(prev: Set<string>, ids: string[]): Set<string> {
+  if (prev.size === 0) return prev;
+  const next = new Set(prev);
+  ids.forEach((id) => next.delete(id));
+  return next;
 }
 
 export interface DesktopIconsState {
@@ -27,7 +26,6 @@ export interface DesktopIconsState {
   visibleIcons: DesktopIcon[];
   /** Icons currently sitting in the trash (restorable). */
   trashedIcons: DesktopIcon[];
-  trashedCount: number;
   isSelected: (id: string) => boolean;
   selectOnly: (id: string) => void;
   toggleSelection: (id: string) => void;
@@ -46,7 +44,7 @@ export interface DesktopIconsState {
 
 export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
   const [positions, setPositions] = useState<Record<string, IconPosition>>(() =>
-    defaultPositions(icons),
+    iconPositionsForIcons(icons),
   );
   const [selected, setSelectedState] = useState<Set<string>>(() => new Set());
   /** In the trash, restorable. */
@@ -54,35 +52,27 @@ export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
   /** Emptied from the trash — gone until reload. */
   const [purged, setPurged] = useState<Set<string>>(() => new Set());
 
-  // Mirror the trash sets in refs so the resize relayout and emptyTrash can read
-  // the latest values without re-subscribing the listener / nesting updaters.
+  // Mirror the trash set in a ref so emptyTrash can read the latest value
+  // without nesting updaters.
   const deletedRef = useRef(deleted);
   deletedRef.current = deleted;
-  const purgedRef = useRef(purged);
-  purgedRef.current = purged;
 
   useEffect(() => {
     let raf = 0;
     function relayout() {
       raf = 0;
       setPositions((prev) => {
-        const deleted = deletedRef.current;
-        const purged = purgedRef.current;
-        const visible = icons.filter((icon) => !deleted.has(icon.id) && !purged.has(icon.id));
-        const baseline = defaultPositions(visible);
         const next: Record<string, IconPosition> = {};
         // Iterate every icon, not just the visible ones, so a trashed icon keeps
         // its custom position across a resize and lands there again on restore.
         for (const icon of icons) {
-          const pos = prev[icon.id] ?? baseline[icon.id];
+          const pos = prev[icon.id];
           if (pos) next[icon.id] = clampPosition(pos);
         }
         return next;
       });
     }
-    // Coalesce resize bursts into one relayout per frame. Only `icons` belongs in
-    // the deps — trash changes are read from refs, so a delete/restore/empty no
-    // longer tears down and re-adds this global listener (or cancels a pending RAF).
+    // Coalesce resize bursts into one relayout per frame.
     function schedule() {
       if (raf === 0) raf = requestAnimationFrame(relayout);
     }
@@ -103,32 +93,32 @@ export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
     [icons, deleted],
   );
 
-  const isSelected = useCallback((id: string) => selected.has(id), [selected]);
+  const isSelected = (id: string) => selected.has(id);
 
-  const selectOnly = useCallback((id: string) => {
+  function selectOnly(id: string) {
     setSelectedState((prev) => (prev.size === 1 && prev.has(id) ? prev : new Set([id])));
-  }, []);
+  }
 
-  const toggleSelection = useCallback((id: string) => {
+  function toggleSelection(id: string) {
     setSelectedState((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, []);
+  }
 
-  const setSelection = useCallback((ids: string[]) => {
+  function setSelection(ids: string[]) {
     setSelectedState((prev) =>
       prev.size === ids.length && ids.every((id) => prev.has(id)) ? prev : new Set(ids),
     );
-  }, []);
+  }
 
-  const clearSelection = useCallback(() => {
+  function clearSelection() {
     setSelectedState((prev) => (prev.size === 0 ? prev : new Set()));
-  }, []);
+  }
 
-  const moveIcons = useCallback((origins: Record<string, IconPosition>, dx: number, dy: number) => {
+  function moveIcons(origins: Record<string, IconPosition>, dx: number, dy: number) {
     setPositions((prev) => {
       const next = { ...prev };
       for (const [id, origin] of Object.entries(origins)) {
@@ -136,34 +126,22 @@ export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
       }
       return next;
     });
-  }, []);
+  }
 
-  const deleteIcons = useCallback((ids: string[]) => {
-    if (ids.length === 0) return;
+  function deleteIcons(ids: string[]) {
     setDeleted((prev) => {
       const next = new Set(prev);
       ids.forEach((id) => next.add(id));
       return next;
     });
-    setSelectedState((prev) => {
-      if (prev.size === 0) return prev;
-      const next = new Set(prev);
-      ids.forEach((id) => next.delete(id));
-      return next;
-    });
-  }, []);
+    setSelectedState((prev) => withoutIds(prev, ids));
+  }
 
-  const restoreIcons = useCallback((ids: string[]) => {
-    if (ids.length === 0) return;
-    setDeleted((prev) => {
-      if (prev.size === 0) return prev;
-      const next = new Set(prev);
-      ids.forEach((id) => next.delete(id));
-      return next;
-    });
-  }, []);
+  function restoreIcons(ids: string[]) {
+    setDeleted((prev) => withoutIds(prev, ids));
+  }
 
-  const emptyTrash = useCallback(() => {
+  function emptyTrash() {
     // Read the trashed set from a ref and issue two independent, pure updates,
     // rather than triggering setPurged as a side effect inside the setDeleted
     // updater (updaters may run twice, e.g. under StrictMode).
@@ -174,13 +152,13 @@ export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
       toPurge.forEach((id) => next.add(id));
       return next;
     });
-    setDeleted((prev) => (prev.size === 0 ? prev : new Set()));
-  }, []);
+    setDeleted(new Set());
+  }
 
-  const restoreAll = useCallback(() => {
+  function restoreAll() {
     setDeleted((prev) => (prev.size === 0 ? prev : new Set()));
     setPurged((prev) => (prev.size === 0 ? prev : new Set()));
-  }, []);
+  }
 
   return {
     positions,
@@ -188,7 +166,6 @@ export function useDesktopIcons(icons: DesktopIcon[]): DesktopIconsState {
     deletedCount: deleted.size + purged.size,
     visibleIcons,
     trashedIcons,
-    trashedCount: deleted.size,
     isSelected,
     selectOnly,
     toggleSelection,

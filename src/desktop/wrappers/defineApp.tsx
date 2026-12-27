@@ -1,31 +1,16 @@
-import type { ReactNode } from 'react';
-import Window from '../window';
-import type { IconKey } from '@desktop/lib/desktopIcons';
-import type { AppGeometry } from '../types';
-import type { GameMeta } from './types';
+import { Suspense, type ReactNode } from 'react';
+import AppLoading from '../apps/AppLoading';
+import Window from '../window/Window';
 import {
   resolveAppTitle,
   type AppContext,
   type AppDefinition,
-  type DesktopIconConfig,
   type WindowChromeProps,
 } from './types';
 
-export interface DefineAppInput<Id extends string> {
-  id: Id;
-  title: string | ((ctx: AppContext) => string);
-  iconKey?: IconKey;
-  iconUrl?: string;
-  geometry: AppGeometry;
-  desktopIcon?: DesktopIconConfig | false;
-  taskbarTooltip?: string;
-  availableWhen?: AppDefinition['availableWhen'];
-  windowClassName?: string;
-  bodyClassName?: string;
-  initialBrowserUrl?: string | null;
-  gameMeta?: GameMeta;
-  /** Window body. The optional `win` arg is the live window-manager wiring. */
-  body: (ctx: AppContext, win?: WindowChromeProps) => ReactNode;
+export interface DefineAppInput<Id extends string> extends Omit<AppDefinition<Id>, 'render'> {
+  /** Window body. The `win` arg is the live window-manager wiring. */
+  body: (ctx: AppContext, win: WindowChromeProps) => ReactNode;
   /** Optional titlebar chrome (e.g. the browser URL bar). */
   titleContent?: (ctx: AppContext) => ReactNode;
   /**
@@ -38,14 +23,14 @@ export interface DefineAppInput<Id extends string> {
   renderWindow?: (args: {
     win: WindowChromeProps;
     title: string;
-    titleContent: ReactNode;
     children: ReactNode;
   }) => ReactNode;
 }
 
 /**
  * The app primitive: metadata + a `body` (and optional `titleContent`). It
- * generates the standard render that wraps both in the shared <Window>.
+ * generates the standard render that wraps both in the shared <Window>, with a
+ * loading fallback for `lazy()` bodies.
  */
 export function defineApp<Id extends string>(input: DefineAppInput<Id>): AppDefinition<Id> {
   const { body, titleContent, renderWindow, ...meta } = input;
@@ -54,9 +39,9 @@ export function defineApp<Id extends string>(input: DefineAppInput<Id>): AppDefi
     render: (ctx, win) => {
       const title = resolveAppTitle(meta, ctx);
       const tc = titleContent?.(ctx);
-      const children = body(ctx, win);
+      const children = <Suspense fallback={<AppLoading />}>{body(ctx, win)}</Suspense>;
       if (renderWindow) {
-        return renderWindow({ win, title, titleContent: tc, children });
+        return renderWindow({ win, title, children });
       }
       return (
         <Window

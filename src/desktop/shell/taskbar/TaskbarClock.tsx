@@ -35,12 +35,12 @@ export default function TaskbarClock() {
 
   return (
     <time
-      className="taskbar-clock flex h-7 cursor-default flex-col items-end justify-center gap-0 rounded-md px-2 font-[inherit] text-[0.6875rem] leading-none text-secondary select-none max-sm:px-1 sm:h-6"
+      className="flex h-7 cursor-default flex-col items-end justify-center gap-0 rounded-md px-2 font-[inherit] text-[0.6875rem] leading-none text-secondary select-none sm:h-6"
       dateTime={now.toISOString()}
       title={now.toLocaleString('es-MX')}
     >
       <span className="whitespace-nowrap tabular-nums">{timeFormatter.format(now)}</span>
-      <span className="taskbar-clock__date text-[0.5625rem] whitespace-nowrap text-muted capitalize max-sm:hidden">
+      <span className="taskbar-clock__date text-[0.5625rem] whitespace-nowrap text-muted capitalize">
         {dateFormatter.format(now)}
       </span>
     </time>

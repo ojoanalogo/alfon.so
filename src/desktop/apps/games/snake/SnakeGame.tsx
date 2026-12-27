@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import GameShell, { GameOverOverlay } from '../GameShell';
-import { readGamePalette, overlayRgba } from '../gamePalette';
+import { drawGameOver, drawGrid, readGamePalette } from '../gamePalette';
 import { useGameHighScore } from '../useGameHighScore';
+import { useGameCanvas } from '../useGameCanvas';
 import { useGameControls } from '../useGameControls';
 import { useGameLoop } from '../useGameLoop';
 import {
@@ -29,18 +30,7 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.strokeStyle = palette.grid;
-  for (let x = 0; x <= COLS; x++) {
-    ctx.beginPath();
-    ctx.moveTo(x * CELL, 0);
-    ctx.lineTo(x * CELL, ROWS * CELL);
-    ctx.stroke();
-  }
-  for (let y = 0; y <= ROWS; y++) {
-    ctx.beginPath();
-    ctx.moveTo(0, y * CELL);
-    ctx.lineTo(COLS * CELL, y * CELL);
-    ctx.stroke();
-  }
+  drawGrid(ctx, COLS, ROWS, CELL);
 
   if (game.food) {
     ctx.fillStyle = palette.danger;
@@ -53,15 +43,7 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   });
 
   if (game.gameOver || game.won) {
-    ctx.fillStyle = overlayRgba();
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = palette.text;
-    ctx.font = 'bold 14px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(game.won ? '¡ganaste!' : 'game over', canvas.width / 2, canvas.height / 2 - 8);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText(`puntuación: ${game.score}`, canvas.width / 2, canvas.height / 2 + 12);
-    ctx.fillText('espacio para reiniciar', canvas.width / 2, canvas.height / 2 + 28);
+    drawGameOver(ctx, palette, game.won ? '¡ganaste!' : 'game over', game.score);
   }
 }
 
@@ -70,29 +52,14 @@ interface SnakeGameProps {
 }
 
 export default function SnakeGame({ active }: SnakeGameProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [game, setGame] = useState(initialState);
+  const canvasRef = useGameCanvas(drawFrame, game);
   const pendingRef = useRef(game.direction);
-  const lastMovedRef = useRef(game.direction);
-  const { best, reportScore } = useGameHighScore('snake');
-
-  useEffect(() => {
-    lastMovedRef.current = game.direction;
-  }, [game.direction]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) drawFrame(canvas, game);
-  }, [game]);
-
-  useEffect(() => {
-    if (game.gameOver || game.won) reportScore(game.score);
-  }, [game.gameOver, game.won, game.score, reportScore]);
+  const best = useGameHighScore('snake', game.score, game.gameOver || game.won);
 
   const restart = useCallback(() => {
     const next = initialState();
     pendingRef.current = next.direction;
-    lastMovedRef.current = next.direction;
     setGame(next);
   }, []);
 
@@ -105,12 +72,11 @@ export default function SnakeGame({ active }: SnakeGameProps) {
 
       const next = KEY_TO_DIRECTION[event.key];
       if (!next) return false;
-      if (game.gameOver || game.won) return true;
-      if (OPPOSITE[next] === lastMovedRef.current) return true;
+      if (OPPOSITE[next] === game.direction) return true;
       pendingRef.current = next;
       return true;
     },
-    [game.gameOver, game.won, restart],
+    [game.direction, game.gameOver, game.won, restart],
   );
 
   useGameControls(active, handleKeyDown);

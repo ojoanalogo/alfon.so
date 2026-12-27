@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { resolveWindowHeightStyle } from '../lib/viewport';
 import { STATE_CLASS } from '../lib/stateClasses';
 
-export type WindowStatus = 'open' | 'closed' | 'minimized';
+type WindowStatus = 'open' | 'closed' | 'minimized';
 
 interface WindowChromeInput {
   /** Maximized for display purposes (lags `maximized` during the animation). */
@@ -23,7 +23,7 @@ interface WindowChromeInput {
   minimized: boolean;
 }
 
-export interface WindowChrome {
+interface WindowChrome {
   style: CSSProperties;
   className: string;
   status: WindowStatus;
@@ -52,7 +52,7 @@ export function resolveWindowChrome({
   // Content-sized windows with a min-height floor still need the card to stretch
   // to that floor, otherwise the box (and its bottom resize handle) sits below
   // the visible card in empty space.
-  const sized = height != null || maximized || (height == null && minHeight != null);
+  const sized = height != null || maximized || minHeight != null;
 
   const style: CSSProperties = displayMaximized
     ? {

@@ -9,7 +9,7 @@ import {
 import { desktopAppLabel, desktopVisibleApps } from '../appIcons';
 import { findNoteByFileName, noteFileNames } from '../notes/paths';
 import { loadNotes } from '../notes/storage';
-import { APPS, type AppId } from '../registry';
+import { CORE_APPS, type AppId } from '../registry';
 import { PROJECTS } from '../projects/data';
 import { TRASH_JUNK } from '@desktop/lib/trashJunk';
 
@@ -48,7 +48,7 @@ const TRASH_CAT_CONTENT: Record<string, string[]> = {
 
 export type TerminalBlock = { kind: 'command'; text: string } | { kind: 'output'; lines: string[] };
 
-export type TerminalCommandAction = { type: 'openNote'; noteId: string };
+type TerminalCommandAction = { type: 'openNote'; noteId: string };
 
 export type TerminalCommandResult =
   { blocks: TerminalBlock[]; action?: TerminalCommandAction } | { clear: true } | null;
@@ -70,10 +70,6 @@ function helpLines(): string[] {
   ];
 }
 
-function aboutLines(): string[] {
-  return terminalAboutCommandLines();
-}
-
 function socialLines(): string[] {
   return SOCIAL_LINKS.map((link) => `${link.platform.padEnd(10)} ${link.url}`);
 }
@@ -91,13 +87,13 @@ function lsColumns(items: string[], cols = 3): string[] {
 }
 
 function findDesktopAppByLabel(label: string, ctx: TerminalCommandContext) {
-  return desktopVisibleApps(APPS, { posts: ctx.posts }).find(
+  return desktopVisibleApps(CORE_APPS, { posts: ctx.posts }).find(
     (app) => desktopAppLabel(app) === label,
   );
 }
 
 function lsDesktopNames(ctx: TerminalCommandContext): string[] {
-  return desktopVisibleApps(APPS, { posts: ctx.posts }).map((app) => {
+  return desktopVisibleApps(CORE_APPS, { posts: ctx.posts }).map((app) => {
     const label = desktopAppLabel(app);
     return LS_DIR_APP_IDS.has(app.id as AppId) ? `${label}/` : label;
   });
@@ -112,7 +108,7 @@ function lsLines(ctx: TerminalCommandContext): string[] {
     ...lsColumns(lsDesktopNames(ctx)),
     '',
     'notes/',
-    ...(notes.length > 0 ? lsColumns(notes) : []),
+    ...lsColumns(notes),
     '',
     '.Trash/',
     ...lsColumns(trash),
@@ -130,7 +126,7 @@ function blogSqlLines(posts: BlogPostSummary[]): string[] {
   return [
     '-- SELECT title FROM blog ORDER BY publish_date DESC;',
     ...posts.map((post) => `  '${post.title.replace(/'/g, "''")}',`),
-    posts.length > 0 ? `-- ${posts.length} row(s)` : '-- (empty)',
+    `-- ${posts.length} row(s)`,
   ];
 }
 
@@ -145,25 +141,25 @@ export function runTerminalCommand(
   const cmd = parts[0].toLowerCase();
   const arg = parts.slice(1).join(' ');
 
-  const commandBlock: TerminalBlock = { kind: 'command', text: trimmed };
+  const output = (lines: string[]): { blocks: TerminalBlock[] } => ({
+    blocks: [
+      { kind: 'command', text: trimmed },
+      { kind: 'output', lines },
+    ],
+  });
 
   switch (cmd) {
     case 'help':
-      return { blocks: [commandBlock, { kind: 'output', lines: helpLines() }] };
+      return output(helpLines());
     case 'about':
-      return { blocks: [commandBlock, { kind: 'output', lines: aboutLines() }] };
+      return output(terminalAboutCommandLines());
     case 'social':
-      return { blocks: [commandBlock, { kind: 'output', lines: socialLines() }] };
+      return output(socialLines());
     case 'ls':
-      return { blocks: [commandBlock, { kind: 'output', lines: lsLines(ctx) }] };
+      return output(lsLines(ctx));
     case 'cat': {
       if (!arg) {
-        return {
-          blocks: [
-            commandBlock,
-            { kind: 'output', lines: ['cat: falta archivo', 'prueba: cat acerca'] },
-          ],
-        };
+        return output(['cat: falta archivo', 'prueba: cat acerca']);
       }
       const name = arg
         .replace(/^~\/Desktop\//, '')
@@ -176,55 +172,33 @@ export function runTerminalCommand(
             ? blogSqlLines(ctx.posts)
             : CAT_BY_APP_ID[desktopApp.id as AppId];
         if (lines) {
-          return { blocks: [commandBlock, { kind: 'output', lines }] };
+          return output(lines);
         }
       }
       const trashContent = TRASH_CAT_CONTENT[name];
       if (trashContent) {
-        return { blocks: [commandBlock, { kind: 'output', lines: trashContent }] };
+        return output(trashContent);
       }
       const notes = loadNotes();
       const note = findNoteByFileName(notes, name);
       if (note) {
         return {
-          blocks: [
-            commandBlock,
-            {
-              kind: 'output',
-              lines: [
-                `# ${note.title}`,
-                ...notePreviewLines(note.content),
-                '',
-                '→ abriendo en Notas…',
-              ],
-            },
-          ],
+          ...output([
+            `# ${note.title}`,
+            ...notePreviewLines(note.content),
+            '',
+            '→ abriendo en Notas…',
+          ]),
           action: { type: 'openNote', noteId: note.id },
         };
       }
-      return {
-        blocks: [
-          commandBlock,
-          {
-            kind: 'output',
-            lines: [`cat: ${name}: no such file`, 'usa "ls" para ver archivos disponibles'],
-          },
-        ],
-      };
+      return output([`cat: ${name}: no such file`, 'usa "ls" para ver archivos disponibles']);
     }
     case 'clear':
       return { clear: true };
     case 'whoami':
-      return { blocks: [commandBlock, { kind: 'output', lines: ['guest'] }] };
+      return output(['guest']);
     default:
-      return {
-        blocks: [
-          commandBlock,
-          {
-            kind: 'output',
-            lines: [`${cmd}: command not found`, 'escribe "help" para ver comandos'],
-          },
-        ],
-      };
+      return output([`${cmd}: command not found`, 'escribe "help" para ver comandos']);
   }
 }

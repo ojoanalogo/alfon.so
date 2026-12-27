@@ -1,15 +1,7 @@
-import { Component } from 'react';
-import type { DesktopIconUrls } from '@desktop/lib/desktopIcons';
-import type { GithubContributions } from '@/lib/githubContributions';
+import { Component, type ComponentProps } from 'react';
 import DesktopApp from './DesktopApp';
-import type { BlogPostSummary, WallpaperOption } from './types';
 
-interface DesktopClientGateProps {
-  posts: BlogPostSummary[];
-  wallpapers: WallpaperOption[];
-  desktopIconUrls: DesktopIconUrls;
-  githubContributions?: GithubContributions | null;
-}
+type DesktopClientGateProps = ComponentProps<typeof DesktopApp>;
 
 interface DesktopClientGateState {
   mounted: boolean;

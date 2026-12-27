@@ -26,11 +26,11 @@ export default function ContactContent() {
 
   return (
     <form
-      className="mail-compose flex min-h-0 min-w-0 flex-1 flex-col text-xs"
+      className="flex min-h-0 min-w-0 flex-1 flex-col text-xs"
       onSubmit={(event) => handleSend(event.nativeEvent)}
     >
       <header
-        className="mail-compose__ribbon flex shrink-0 items-center gap-2.5 border-b border-[rgb(113_113_122/0.3)] bg-[linear-gradient(180deg,rgb(113_113_122/0.16)_0%,rgb(113_113_122/0.06)_100%)] px-3 py-2 dark:bg-[linear-gradient(180deg,rgb(161_161_170/0.12)_0%,rgb(24_24_27/0.4)_100%)]"
+        className="flex shrink-0 items-center gap-2.5 border-b border-[rgb(113_113_122/0.3)] bg-[linear-gradient(180deg,rgb(113_113_122/0.16)_0%,rgb(113_113_122/0.06)_100%)] px-3 py-2 dark:bg-[linear-gradient(180deg,rgb(161_161_170/0.12)_0%,rgb(24_24_27/0.4)_100%)]"
         role="toolbar"
         aria-label="Correo"
       >

@@ -32,7 +32,6 @@ export default function TrashFooter({ trash }: TrashFooterProps) {
         <Dialog
           title="Vaciar papelera"
           confirmLabel="Vaciar"
-          destructive
           onConfirm={onEmpty}
           onClose={() => setConfirmEmpty(false)}
         >

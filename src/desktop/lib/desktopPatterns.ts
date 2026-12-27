@@ -55,8 +55,3 @@ export const DESKTOP_PATTERNS: DesktopPatternOption[] = [
     opacity: 0.45,
   },
 ];
-
-export function resolvePatternId(id: string | null, availableIds: Set<string>): string | null {
-  if (!id) return null;
-  return availableIds.has(id) ? id : null;
-}

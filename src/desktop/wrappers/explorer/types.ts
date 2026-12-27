@@ -7,11 +7,6 @@ export type ExplorerViewMode = 'grid' | 'list';
  * Canonical record consumed by every list-style layout in the desktop shell
  * (GridLayout, FolderList, ExplorerLayout). Adding a new layout? Take ListItem[]
  * — never invent a sibling shape.
- *
- * - `iconSrc` wins when both `iconSrc` and `graphic` are present.
- * - `kind` is the human-readable category shown in the list view ("PDF", "Carpeta").
- * - `size` overrides the synthetic file-size in the list view; leave empty to let
- *   ExplorerLayout fall back to `fakeFileSize()`.
  */
 export interface ListItem {
   id: string;

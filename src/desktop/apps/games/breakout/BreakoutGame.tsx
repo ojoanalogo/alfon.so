@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { clamp } from '@desktop/lib/geometry';
 import GameShell, { GameOverOverlay } from '../GameShell';
-import { readGamePalette, overlayRgba } from '../gamePalette';
-import { useGameHighScore } from '../useGameHighScore';
-import { useAxisControls } from '../useAxisControls';
-import { useGameControls } from '../useGameControls';
-import { useGameLoop } from '../useGameLoop';
+import { drawGameOver, readGamePalette } from '../gamePalette';
+import { useAxisGame } from '../useAxisGame';
 
 export const WIDTH = 320;
 const HEIGHT = 280;
@@ -14,8 +11,8 @@ export const BALL = 7;
 const BRICK_ROWS = 5;
 const BRICK_COLS = 8;
 export const BRICK_W = 36;
-export const BRICK_H = 12;
-export const BRICK_GAP = 4;
+const BRICK_H = 12;
+const BRICK_GAP = 4;
 export const BRICK_OFFSET_X = 8;
 export const BRICK_OFFSET_Y = 28;
 const TICK_MS = 16;
@@ -89,22 +86,14 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   ctx.fillText(`puntos: ${game.score}`, 8, 16);
 
   if (game.won || game.gameOver) {
-    ctx.fillStyle = overlayRgba();
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = palette.text;
-    ctx.font = 'bold 14px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(game.won ? '¡ganaste!' : 'game over', WIDTH / 2, HEIGHT / 2 - 8);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText('espacio para reiniciar', WIDTH / 2, HEIGHT / 2 + 12);
-    ctx.textAlign = 'left';
+    drawGameOver(ctx, palette, game.won ? '¡ganaste!' : 'game over');
   }
 }
 
 export function stepGame(prev: GameState, move: number): GameState {
   if (prev.gameOver || prev.won) return prev;
 
-  const paddleX = Math.max(0, Math.min(WIDTH - PADDLE_W, prev.paddleX + move));
+  const paddleX = clamp(prev.paddleX + move, 0, WIDTH - PADDLE_W);
   let { ballX, ballY, ballVx, ballVy, score, bricks } = prev;
 
   ballX += ballVx;
@@ -134,10 +123,7 @@ export function stepGame(prev: GameState, move: number): GameState {
   ) {
     ballVy = -Math.abs(ballVy);
     ballY = paddleTop - BALL / 2;
-    ballVx = Math.max(
-      -MAX_BALL_VX,
-      Math.min(MAX_BALL_VX, ballVx + (ballX - (paddleX + PADDLE_W / 2)) * 0.05),
-    );
+    ballVx = clamp(ballVx + (ballX - (paddleX + PADDLE_W / 2)) * 0.05, -MAX_BALL_VX, MAX_BALL_VX);
   }
 
   bricks = bricks.map((row) => [...row]);
@@ -176,60 +162,17 @@ interface BreakoutGameProps {
   active: boolean;
 }
 
+const BREAKOUT = { id: 'breakout', speed: 5, tickMs: TICK_MS, initialState, stepGame, drawFrame };
+
 export default function BreakoutGame({ active }: BreakoutGameProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [game, setGame] = useState(initialState);
-  const moveRef = useRef(0);
-  const { best, reportScore } = useGameHighScore('breakout');
-  useAxisControls(active, moveRef);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) drawFrame(canvas, game);
-  }, [game]);
-
-  useEffect(() => {
-    if (game.gameOver || game.won) reportScore(game.score);
-  }, [game.gameOver, game.won, game.score, reportScore]);
-
-  const restart = useCallback(() => {
-    moveRef.current = 0;
-    setGame(initialState());
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === ' ' || event.key === 'Enter') {
-        if (game.gameOver || game.won) restart();
-        return true;
-      }
-      if (event.key === 'ArrowLeft' || event.key === 'a') {
-        moveRef.current = -5;
-        return true;
-      }
-      if (event.key === 'ArrowRight' || event.key === 'd') {
-        moveRef.current = 5;
-        return true;
-      }
-      return false;
-    },
-    [game.gameOver, game.won, restart],
-  );
-
-  useGameControls(active, handleKeyDown);
-
-  const tick = useCallback(() => {
-    setGame((prev) => stepGame(prev, moveRef.current));
-  }, []);
-
-  useGameLoop(active, tick, TICK_MS);
+  const { canvasRef, game, best, restart, over } = useAxisGame(active, BREAKOUT);
 
   return (
     <GameShell
       hint="← → / a d · rompe los bloques"
       score={`puntos: ${game.score}`}
       bestScore={best}
-      overlay={<GameOverOverlay show={game.gameOver || game.won} onRestart={restart} />}
+      overlay={<GameOverOverlay show={over} onRestart={restart} />}
     >
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Breakout" />
     </GameShell>

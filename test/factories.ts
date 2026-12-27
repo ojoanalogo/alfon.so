@@ -108,6 +108,10 @@ export function makeAppContext(overrides: Partial<AppContext> = {}): AppContext 
     onOpenApp: vi.fn(),
     onOpenLink: vi.fn(),
     onOpenNote: vi.fn(),
+    noteOpenBridge: {
+      consumePendingNoteOpen: vi.fn(() => null),
+      subscribePendingNoteOpen: vi.fn(() => () => {}),
+    },
     findApp: vi.fn(() => undefined),
     browsers: {
       get: vi.fn(() => ({ url: null }) as never),

@@ -8,7 +8,6 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  attachWindowTransparencyListener,
   getWindowTransparency,
   setWindowTransparency,
   syncWindowTransparencyFromStorage,
@@ -26,9 +25,6 @@ export function WindowTransparencyProvider({ children }: { children: ReactNode }
 
   useEffect(() => {
     syncWindowTransparencyFromStorage();
-    return attachWindowTransparencyListener(() => {
-      setLevelState(getWindowTransparency());
-    });
   }, []);
 
   const setLevel = useCallback((next: number) => {

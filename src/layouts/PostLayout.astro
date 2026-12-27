@@ -14,7 +14,7 @@ export interface Props {
   publishDate: Date;
   updatedDate?: string;
   heroImage?: ImageMetadata;
-  readingTime?: string;
+  readingTime: string;
   tags?: string[];
 }
 
@@ -66,24 +66,22 @@ const socialImage = heroImage
           {displayDate}
         </time>
 
-        {readingTime && (
-          <span class="flex items-center gap-1.5">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            {readingTime}
-          </span>
-        )}
+        <span class="flex items-center gap-1.5">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          {readingTime}
+        </span>
       </div>
 
       {updatedDate && <p class="mt-2 text-xs text-muted italic">Actualizado: {updatedDate}</p>}
@@ -97,7 +95,7 @@ const socialImage = heroImage
       )}
     </header>
 
-    <Divider subtle class="my-6" />
+    <Divider class="my-6" />
 
     <article class={PROSE_CLASS_RESPONSIVE}>
       <slot />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadNotes, saveNotes } from './storage';
 import type { Note } from './types';
 
@@ -26,13 +26,13 @@ export function useNotes() {
     saveNotes(notes);
   }, [notes]);
 
-  const createNote = useCallback(() => {
+  const createNote = () => {
     const note = createEmptyNote();
     setNotes((prev) => [note, ...prev]);
     return note.id;
-  }, []);
+  };
 
-  const updateNote = useCallback((id: string, patch: Partial<Pick<Note, 'title' | 'content'>>) => {
+  const updateNote = (id: string, patch: Partial<Pick<Note, 'title' | 'content'>>) => {
     setNotes((prev) =>
       prev.map((note) =>
         note.id === id
@@ -44,13 +44,11 @@ export function useNotes() {
           : note,
       ),
     );
-  }, []);
+  };
 
-  const deleteNote = useCallback((id: string) => {
+  const deleteNote = (id: string) => {
     setNotes((prev) => prev.filter((note) => note.id !== id));
-  }, []);
+  };
 
-  const findNote = useCallback((id: string) => notes.find((note) => note.id === id), [notes]);
-
-  return { notes, createNote, updateNote, deleteNote, findNote };
+  return { notes, createNote, updateNote, deleteNote };
 }

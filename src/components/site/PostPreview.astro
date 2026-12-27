@@ -1,15 +1,14 @@
 ---
-import { postDateFormatter, POST_DATE_MIN_WIDTH } from '../../config/postFormatting';
+import { postDateFormatter } from '../../config/postFormatting';
 
 const { post } = Astro.props;
 
-const date = new Date(post.data.publishDate);
-const datetime = date.toISOString();
-const postDate = postDateFormatter.format(date);
+const datetime = post.data.publishDate.toISOString();
+const postDate = postDateFormatter.format(post.data.publishDate);
 ---
 
 <div class="flex flex-row items-center gap-2 text-sm">
-  <time datetime={datetime} style={`min-width:${POST_DATE_MIN_WIDTH}px`}>
+  <time datetime={datetime} class="min-w-[120px]">
     {postDate}
   </time>
   <a class="hover:text-accent hover:underline" href={`/blog/${post.id}/`}>

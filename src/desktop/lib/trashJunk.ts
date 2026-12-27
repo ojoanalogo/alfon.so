@@ -5,7 +5,7 @@ import photos from '../../assets/icons/photos-folder.png?url';
 import settings from '../../assets/icons/settings.png?url';
 import video from '../../assets/icons/video.png?url';
 
-export interface TrashJunkItem {
+interface TrashJunkItem {
   id: string;
   name: string;
   kind: string;

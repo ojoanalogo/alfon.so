@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent as ReactPointerEvent, type RefObjec
 
 const DRAG_THRESHOLD = 4;
 
-export interface MarqueeRect {
+interface MarqueeRect {
   left: number;
   top: number;
   width: number;

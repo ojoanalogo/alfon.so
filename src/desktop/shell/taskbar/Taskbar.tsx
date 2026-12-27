@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import CapybaraMark from '../CapybaraMark';
-import ContextMenu, { type ContextMenuItem } from '../ContextMenu';
+import ContextMenu, { type ContextMenuState } from '../ContextMenu';
 import StartMenu from '../startmenu/StartMenu';
 import FullscreenToggle from '../FullscreenToggle';
 import ThemeToggle from '../ThemeToggle';
@@ -29,12 +29,6 @@ interface TaskbarProps {
   onCloseAllWindows: () => void;
 }
 
-interface MenuState {
-  x: number;
-  y: number;
-  items: ContextMenuItem[];
-}
-
 export default function Taskbar({
   windows,
   order,
@@ -49,7 +43,7 @@ export default function Taskbar({
   onCloseAllWindows,
 }: TaskbarProps) {
   const openWindows = order.map((id) => windows[id]).filter((win) => win && win.open);
-  const [menu, setMenu] = useState<MenuState | null>(null);
+  const [menu, setMenu] = useState<ContextMenuState | null>(null);
   const [startOpen, setStartOpen] = useState(false);
   const startRef = useRef<HTMLButtonElement>(null);
 
@@ -75,17 +69,15 @@ export default function Taskbar({
 
   return (
     <footer
-      className="desktop-taskbar fixed right-0 bottom-0 left-0 z-[100] flex flex-col border-t border-gray-300/50 bg-[color-mix(in_srgb,var(--color-surface)_78%,transparent)] font-mono text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] backdrop-blur-lg dark:border-gray-600/40 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
+      className="fixed right-0 bottom-0 left-0 z-[100] flex flex-col border-t border-gray-300/50 bg-[color-mix(in_srgb,var(--color-surface)_78%,transparent)] font-mono text-xs shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] backdrop-blur-lg dark:border-gray-600/40 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
       aria-label="Barra de tareas"
     >
-      <div className="flex h-[var(--taskbar-height)] items-center justify-between gap-3 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] max-sm:gap-1.5 max-sm:pr-[max(0.5rem,env(safe-area-inset-right,0px))] max-sm:pl-[max(0.5rem,env(safe-area-inset-left,0px))]">
-        <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:gap-1.5">
+      <div className="flex h-[var(--taskbar-height)] items-center justify-between gap-3 pr-[max(0.75rem,env(safe-area-inset-right,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))]">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <button
             ref={startRef}
             type="button"
-            className={[CHIP, 'px-2.5 max-sm:px-2', startOpen ? CHIP_ACTIVE : CHIP_IDLE]
-              .filter(Boolean)
-              .join(' ')}
+            className={[CHIP, 'px-2.5', startOpen ? CHIP_ACTIVE : CHIP_IDLE].join(' ')}
             aria-haspopup="menu"
             aria-expanded={startOpen}
             aria-label="Menú de inicio"
@@ -96,7 +88,7 @@ export default function Taskbar({
           </button>
 
           <div
-            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto max-sm:gap-0.5"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
             aria-label="Ventanas abiertas"
           >
             {openWindows.map((win) => {
@@ -105,7 +97,7 @@ export default function Taskbar({
               const isWinFocused = focusedId === win.id && !win.minimized;
               const className = [
                 CHIP,
-                'max-w-[11rem] overflow-hidden max-sm:max-w-[2.25rem] max-sm:px-1',
+                'max-w-[11rem] overflow-hidden',
                 isWinFocused ? CHIP_ACTIVE : CHIP_IDLE,
                 win.minimized && 'opacity-60',
               ]
@@ -118,8 +110,7 @@ export default function Taskbar({
                   className={className}
                   data-taskbar-window={win.id}
                   data-focused={isWinFocused}
-                  data-minimized={win.minimized}
-                  title={item.tooltip ?? item.label}
+                  title={item.tooltip}
                   onClick={() => onSelect(win.id)}
                   onContextMenu={(event) => openWindowMenu(event, win)}
                 >
@@ -132,7 +123,7 @@ export default function Taskbar({
                     loading="lazy"
                     decoding="async"
                   />
-                  <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap max-sm:hidden">
+                  <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
                     {item.label}
                   </span>
                 </button>
@@ -164,10 +155,7 @@ export default function Taskbar({
       {menu && (
         <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />
       )}
-      <div
-        className="desktop-taskbar__safe-area h-[var(--safe-area-bottom)] shrink-0"
-        aria-hidden
-      />
+      <div className="h-[var(--safe-area-bottom)] shrink-0" aria-hidden />
     </footer>
   );
 }

@@ -30,10 +30,4 @@
     opacity: 1;
     visibility: visible;
   }
-
-  @media (width < 40rem) {
-    .tooltip::after {
-      display: none;
-    }
-  }
 }

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('astro:content', () => ({
   getCollection: vi.fn(),
-  render: vi.fn(async () => ({ Content: () => null })),
 }));
 
 vi.mock('astro:assets', () => ({
@@ -59,7 +58,7 @@ describe('prepareBlogPost', () => {
       body,
       data: {
         title: 'My Post',
-        publishDate: '2024-05-01',
+        publishDate: new Date('2024-05-01'),
         description: 'desc',
         tags: ['a'],
         ...data,
@@ -89,17 +88,10 @@ describe('prepareBlogPost', () => {
     expect(post.tags).toEqual([]);
   });
 
-  it('optimizes the hero image with the requested width', async () => {
+  it('optimizes the hero image at 1200px wide', async () => {
     const heroImage = { src: '/hero.jpg' };
-    const post = await prepareBlogPost(makeEntry({ heroImage }), { heroWidth: 800 });
-    expect(getImage).toHaveBeenCalledWith({ src: heroImage, width: 800 });
-    expect(post.heroImageSrc).toBe('/optimized.jpg');
-    expect(post.heroImageAlt).toBe('My Post');
-  });
-
-  it('defaults the hero image width to 1200', async () => {
-    const heroImage = { src: '/hero.jpg' };
-    await prepareBlogPost(makeEntry({ heroImage }));
+    const post = await prepareBlogPost(makeEntry({ heroImage }));
     expect(getImage).toHaveBeenCalledWith({ src: heroImage, width: 1200 });
+    expect(post.heroImageSrc).toBe('/optimized.jpg');
   });
 });

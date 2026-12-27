@@ -8,9 +8,9 @@ export const WALLPAPER_ERAS = [
   'Postimpresionismo',
 ] as const;
 
-export type WallpaperEra = (typeof WALLPAPER_ERAS)[number];
+type WallpaperEra = (typeof WALLPAPER_ERAS)[number];
 
-export interface WallpaperArtwork {
+interface WallpaperArtwork {
   /** File name in `src/assets/wallpapers`, without the `.jpg` extension. */
   id: string;
   title: string;
@@ -353,8 +353,3 @@ export const WALLPAPER_ARTWORKS: WallpaperArtwork[] = [
     era: 'Postimpresionismo',
   },
 ];
-
-export function resolveWallpaperId(storedId: string, availableIds: Set<string>): string | null {
-  if (availableIds.has(storedId)) return storedId;
-  return null;
-}

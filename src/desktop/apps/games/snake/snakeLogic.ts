@@ -4,7 +4,7 @@ export const ROWS = 20;
 export const TICK_MS = 110;
 
 export type Point = { x: number; y: number };
-export type Direction = 'up' | 'down' | 'left' | 'right';
+type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type GameState = {
   snake: Point[];

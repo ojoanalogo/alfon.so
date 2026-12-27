@@ -4,13 +4,11 @@ import {
   applyThemeToDocument,
   attachSystemThemeListener,
   bootstrapThemeUi,
-  ensureThemeRuntime,
   getEffectiveTheme,
   getThemePreference,
   setupThemeDropdowns,
   syncThemeFromPreference,
   THEME_CHANGE,
-  toggleThemePreference,
   updateThemeDropdowns,
 } from './theme';
 import { STORAGE } from './storage';
@@ -28,34 +26,20 @@ function stubMatchMedia(prefersDark: boolean) {
     addEventListener: vi.fn((_: string, cb: (e: MediaQueryListEvent) => void) => {
       listeners.add(cb);
     }),
-    removeEventListener: vi.fn((_: string, cb: (e: MediaQueryListEvent) => void) => {
-      listeners.delete(cb);
-    }),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    onchange: null,
-    dispatchEvent: vi.fn(),
   };
-  const matchMedia = vi.fn(() => mql);
   // @ts-expect-error – jsdom window has no matchMedia by default.
-  window.matchMedia = matchMedia;
+  window.matchMedia = () => mql;
   return {
-    mql,
-    matchMedia,
     setMatches(value: boolean) {
       mql.matches = value;
     },
     fireChange() {
       for (const cb of listeners) cb({ matches: mql.matches } as MediaQueryListEvent);
     },
-    listenerCount: () => listeners.size,
   };
 }
 
 beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
-  delete document.documentElement.dataset.themePreference;
   // Default: OS prefers light unless a test overrides.
   stubMatchMedia(false);
 });
@@ -164,23 +148,11 @@ describe('applyThemePreference', () => {
     expect(document.documentElement.dataset.themePreference).toBe('system');
   });
 
-  it('dispatches a theme-change event with current preference and theme', () => {
+  it('dispatches a theme-change event', () => {
     const handler = vi.fn();
     window.addEventListener(THEME_CHANGE, handler);
     applyThemePreference('dark');
     expect(handler).toHaveBeenCalledTimes(1);
-    const event = handler.mock.calls[0][0] as CustomEvent;
-    expect(event.detail).toEqual({ preference: 'dark', theme: 'dark' });
-    window.removeEventListener(THEME_CHANGE, handler);
-  });
-
-  it('event detail reflects system preference + resolved OS theme', () => {
-    stubMatchMedia(true);
-    const handler = vi.fn();
-    window.addEventListener(THEME_CHANGE, handler);
-    applyThemePreference('system');
-    const event = handler.mock.calls[0][0] as CustomEvent;
-    expect(event.detail).toEqual({ preference: 'system', theme: 'dark' });
     window.removeEventListener(THEME_CHANGE, handler);
   });
 
@@ -192,36 +164,6 @@ describe('applyThemePreference', () => {
     // Document side effects still happen even when persistence fails.
     expect(document.documentElement.dataset.themePreference).toBe('dark');
     spy.mockRestore();
-  });
-});
-
-describe('toggleThemePreference', () => {
-  it('toggles from effective dark to light', () => {
-    localStorage.setItem(STORAGE.theme, 'dark');
-    toggleThemePreference();
-    expect(localStorage.getItem(STORAGE.theme)).toBe('light');
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
-  });
-
-  it('toggles from effective light to dark', () => {
-    localStorage.setItem(STORAGE.theme, 'light');
-    toggleThemePreference();
-    expect(localStorage.getItem(STORAGE.theme)).toBe('dark');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-  });
-
-  it('from system+OS-dark toggles to an explicit light preference', () => {
-    stubMatchMedia(true);
-    toggleThemePreference();
-    expect(localStorage.getItem(STORAGE.theme)).toBe('light');
-    expect(getThemePreference()).toBe('light');
-  });
-
-  it('from system+OS-light toggles to an explicit dark preference', () => {
-    stubMatchMedia(false);
-    toggleThemePreference();
-    expect(localStorage.getItem(STORAGE.theme)).toBe('dark');
-    expect(getThemePreference()).toBe('dark');
   });
 });
 
@@ -244,45 +186,36 @@ describe('syncThemeFromPreference', () => {
 });
 
 describe('attachSystemThemeListener', () => {
-  it('registers a change listener and returns a cleanup that removes it', () => {
+  it('updates document when OS changes and preference is system', () => {
     const sys = stubMatchMedia(false);
-    const onChange = vi.fn();
-    const cleanup = attachSystemThemeListener(onChange);
-    expect(sys.listenerCount()).toBe(1);
-    cleanup();
-    expect(sys.listenerCount()).toBe(0);
-  });
-
-  it('invokes the callback and updates document when OS changes and preference is system', () => {
-    const sys = stubMatchMedia(false);
-    const onChange = vi.fn();
-    attachSystemThemeListener(onChange);
+    attachSystemThemeListener();
 
     sys.setMatches(true);
     sys.fireChange();
 
-    expect(onChange).toHaveBeenCalledTimes(1);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
   it('ignores OS changes when the preference is an explicit override', () => {
     const sys = stubMatchMedia(false);
     localStorage.setItem(STORAGE.theme, 'light');
-    const onChange = vi.fn();
-    attachSystemThemeListener(onChange);
+    const handler = vi.fn();
+    window.addEventListener(THEME_CHANGE, handler);
+    attachSystemThemeListener();
 
     sys.setMatches(true);
     sys.fireChange();
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(handler).not.toHaveBeenCalled();
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+    window.removeEventListener(THEME_CHANGE, handler);
   });
 
   it('dispatches a theme-change event on a system OS change', () => {
     const sys = stubMatchMedia(false);
     const handler = vi.fn();
     window.addEventListener(THEME_CHANGE, handler);
-    attachSystemThemeListener(() => {});
+    attachSystemThemeListener();
 
     sys.setMatches(true);
     sys.fireChange();
@@ -392,16 +325,7 @@ describe('setupThemeDropdowns', () => {
   });
 });
 
-describe('ensureThemeRuntime + bootstrapThemeUi', () => {
-  // ensureThemeRuntime is idempotent via a module-level flag; we can only
-  // assert it does not throw and that bootstrap wires the document state.
-  it('ensureThemeRuntime is safe to call repeatedly', () => {
-    expect(() => {
-      ensureThemeRuntime();
-      ensureThemeRuntime();
-    }).not.toThrow();
-  });
-
+describe('bootstrapThemeUi', () => {
   it('bootstrapThemeUi syncs document state and binds dropdowns', () => {
     stubMatchMedia(true);
     const dropdown = document.createElement('div');

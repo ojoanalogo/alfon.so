@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from 'react';
 import { type DesktopIcon } from '@/config';
-import ContextMenu, { type ContextMenuItem } from '../ContextMenu';
-import { useResolvedIconLabelTone } from '../../lib/useResolvedIconLabelTone';
+import ContextMenu, { type ContextMenuState } from '../ContextMenu';
+import { useWallpaper } from '../../state/WallpaperContext';
 import { type DesktopIconsState, type IconPosition } from '../../state/useDesktopIcons';
 import { iconGlyphDragTransform } from './iconDragTransform';
 import { useDesktopIconDrag } from './useDesktopIconDrag';
@@ -17,12 +17,6 @@ interface DesktopIconsProps {
 }
 
 const DOUBLE_CLICK_MS = 450;
-
-interface MenuState {
-  x: number;
-  y: number;
-  items: ContextMenuItem[];
-}
 
 export default function DesktopIcons({
   state,
@@ -45,9 +39,9 @@ export default function DesktopIcons({
     deleteIcons,
     restoreAll,
   } = state;
-  const iconLabelTone = useResolvedIconLabelTone();
+  const { iconLabelTone } = useWallpaper();
 
-  const [menu, setMenu] = useState<MenuState | null>(null);
+  const [menu, setMenu] = useState<ContextMenuState | null>(null);
 
   const iconRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const lastTap = useRef<{ id: string; time: number }>({ id: '', time: 0 });
@@ -74,10 +68,8 @@ export default function DesktopIcons({
   });
 
   function activate(icon: DesktopIcon) {
-    if (icon.windowId) onOpenWindow(icon.windowId);
+    onOpenWindow(icon.windowId);
   }
-
-  // --- Icon pointer interactions (move + click/double-click) ---------------
 
   function handleIconPointerDown(event: React.PointerEvent, icon: DesktopIcon) {
     const origins: Record<string, IconPosition> = {};
@@ -132,8 +124,6 @@ export default function DesktopIcons({
       ],
     });
   }
-
-  // --- Desktop surface interactions (empty-area context menu) ---------------
 
   function handleSurfaceContextMenu(event: React.MouseEvent) {
     event.preventDefault();
@@ -199,7 +189,7 @@ export default function DesktopIcons({
             >
               <span className="desktop-icon__body">
                 <span
-                  className="desktop-icon__glyph h-8 w-8 max-sm:h-12 max-sm:w-12"
+                  className="desktop-icon__glyph h-8 w-8"
                   aria-hidden="true"
                   style={
                     isDragging
@@ -223,7 +213,7 @@ export default function DesktopIcons({
                     className="h-full w-full object-contain drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)] [image-rendering:pixelated]"
                   />
                 </span>
-                <span className="desktop-icon__label w-full max-w-[6.75rem] px-1 py-[0.125rem] text-[0.625rem] leading-[1.25] [overflow-wrap:anywhere] [word-break:normal] hyphens-auto max-sm:max-w-[5.5rem] max-sm:text-[0.6875rem] max-sm:leading-[1.25]">
+                <span className="desktop-icon__label w-full max-w-[6.75rem] px-1 py-[0.125rem] text-[0.625rem] leading-[1.25] [overflow-wrap:anywhere] [word-break:normal] hyphens-auto">
                   {icon.label}
                 </span>
               </span>

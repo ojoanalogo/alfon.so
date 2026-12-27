@@ -1,3 +1,5 @@
+import { clamp } from '../../lib/geometry';
+
 export const ICON_DRAG_SCALE = 1.18;
 export const ICON_DRAG_RAMP_IN_MS = 480;
 export const ICON_DRAG_RAMP_OUT_MS = 320;
@@ -7,18 +9,13 @@ export function easeOutCubic(t: number): number {
   return 1 - (1 - x) ** 3;
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
 /** Cloth bend on the glyph only; `ramp` is already eased (0 → 1) from the drag hook. */
 export function iconGlyphDragTransform(tiltX: number, tiltY: number, ramp: number): string {
-  const r = clamp(ramp, 0, 1);
-  const tX = tiltX * r;
-  const tY = tiltY * r;
+  const tX = tiltX * ramp;
+  const tY = tiltY * ramp;
   const skewX = tY * 0.58;
   const skewY = tX * 0.58;
-  const scale = 1 + (ICON_DRAG_SCALE - 1) * r;
+  const scale = 1 + (ICON_DRAG_SCALE - 1) * ramp;
   const scaleX = scale * (1 + tY * 0.014);
   const scaleY = scale * (1 - tX * 0.014);
   return [
@@ -30,7 +27,7 @@ export function iconGlyphDragTransform(tiltX: number, tiltY: number, ramp: numbe
   ].join(' ');
 }
 
-export interface IconDragMotion {
+interface IconDragMotion {
   bendX: number;
   bendY: number;
   wobbleX: number;

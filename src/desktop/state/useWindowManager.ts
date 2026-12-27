@@ -1,11 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { WindowDef, WindowGeometry, WindowState } from '../types';
-import {
-  resolveWindowGeometry,
-  resolveDefaultOpenGeometry,
-  effectiveMinWidth,
-} from '../lib/viewport';
-import { isCompactLayoutViewport, MIN_WIDTH, MIN_HEIGHT } from '../lib/layoutConstants';
+import { resolveWindowGeometry, effectiveMinWidth } from '../lib/viewport';
+import { MIN_WIDTH, MIN_HEIGHT } from '../lib/layoutConstants';
 
 function createInitialState(
   defs: WindowDef[],
@@ -20,7 +16,7 @@ function createInitialState(
       open: Boolean(def.defaultOpen),
       minimized: false,
       maximized: false,
-      zIndex: def.initialZ ?? 10,
+      zIndex: def.initialZ,
       height: def.defaultHeight ?? geometry.height,
     };
     return [def.id, state] as const;
@@ -82,7 +78,15 @@ function applyDefaultGeometry(
   };
 }
 
-/** True when two states share x/y/width/height — the relayout/open bail-out. */
+function patchWindow(
+  prev: Record<string, WindowState>,
+  id: string,
+  patch: Partial<WindowState>,
+): Record<string, WindowState> {
+  const target = prev[id];
+  return target ? { ...prev, [id]: { ...target, ...patch } } : prev;
+}
+
 function geometryUnchanged(next: WindowState, target: WindowState): boolean {
   return (
     next.x === target.x &&
@@ -106,8 +110,6 @@ export interface WindowManager {
   setUserGeometry: (id: string, geometry: Partial<WindowGeometry>) => void;
   /** Apply an automatic placement/correction; never marks the window user-placed. */
   correctLayout: (id: string, geometry: Partial<WindowGeometry>) => void;
-  /** Batch automatic correction in one state update (layout passes). */
-  correctLayouts: (updates: Record<string, Partial<WindowGeometry>>) => void;
   /**
    * Recompute default geometry for closed windows from the live viewport. Open
    * windows are left alone — centered ones are owned by `useWindowCenterLayout`,
@@ -121,7 +123,7 @@ export function useWindowManager(
   viewportWidth: number,
   viewportHeight: number,
 ): WindowManager {
-  const order = useMemo(() => defs.map((def) => def.id), [defs]);
+  const order = defs.map((def) => def.id);
   const centeredIds = useMemo(
     () => new Set(defs.filter((def) => def.center).map((def) => def.id)),
     [defs],
@@ -130,7 +132,7 @@ export function useWindowManager(
     createInitialState(defs, viewportWidth, viewportHeight),
   );
 
-  const topZ = useRef(Math.max(10, ...defs.map((def) => def.initialZ ?? 10)));
+  const topZ = useRef(Math.max(10, ...defs.map((def) => def.initialZ)));
   const [focusedId, setFocusedId] = useState<string | null>(() => {
     const firstOpen = defs.find((def) => def.defaultOpen);
     return firstOpen ? firstOpen.id : null;
@@ -140,7 +142,7 @@ export function useWindowManager(
   // fallback, and the responsive layout pass may not have committed yet).
   const syncedToWindowViewport = useRef(false);
   useLayoutEffect(() => {
-    if (typeof window === 'undefined' || syncedToWindowViewport.current) return;
+    if (syncedToWindowViewport.current) return;
     syncedToWindowViewport.current = true;
     const vw = window.innerWidth > 0 ? window.innerWidth : viewportWidth;
     const vh = window.innerHeight > 0 ? window.innerHeight : viewportHeight;
@@ -150,10 +152,8 @@ export function useWindowManager(
   // Game apps (and other defs) can arrive after the first viewport sync. Add
   // only the new ids so an already-open window keeps its geometry.
   useLayoutEffect(() => {
-    const vw =
-      typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth : viewportWidth;
-    const vh =
-      typeof window !== 'undefined' && window.innerHeight > 0 ? window.innerHeight : viewportHeight;
+    const vw = window.innerWidth > 0 ? window.innerWidth : viewportWidth;
+    const vh = window.innerHeight > 0 ? window.innerHeight : viewportHeight;
     setWindows((prev) => {
       const missing = defs.filter((def) => !prev[def.id]);
       if (missing.length === 0) return prev;
@@ -161,14 +161,13 @@ export function useWindowManager(
     });
   }, [defs, viewportWidth, viewportHeight]);
 
-  // Refs let bringToFront read the latest focus/z without re-creating the
-  // callback (it's wired into every window's pointer-down).
+  // Refs let bringToFront compare against the latest committed focus/z.
   const focusedIdRef = useRef(focusedId);
   focusedIdRef.current = focusedId;
   const windowsRef = useRef(windows);
   windowsRef.current = windows;
 
-  const bringToFront = useCallback((id: string) => {
+  function bringToFront(id: string) {
     const target = windowsRef.current[id];
     // Already the focused, top-most window — pointer-downs on it are common, so
     // skip the z bump + state write that would otherwise force a no-op re-render.
@@ -176,148 +175,93 @@ export function useWindowManager(
     if (target && !alreadyTop) {
       topZ.current += 1;
       const z = topZ.current;
-      setWindows((prev) => {
-        const next = prev[id];
-        if (!next) return prev;
-        return { ...prev, [id]: { ...next, zIndex: z } };
-      });
+      setWindows((prev) => patchWindow(prev, id, { zIndex: z }));
     }
     setFocusedId(id);
-  }, []);
-
-  const focus = useCallback(
-    (id: string) => {
-      bringToFront(id);
-    },
-    [bringToFront],
-  );
+  }
 
   // `open` fully places a window on the closed→open transition: it resets
   // userSized and resolves the declared default geometry. Restoring a minimized
   // (already-open) window deliberately preserves its current geometry.
-  const open = useCallback(
-    (id: string) => {
-      const def = defs.find((entry) => entry.id === id);
-      const vw = typeof window !== 'undefined' ? window.innerWidth : viewportWidth;
-      const vh = typeof window !== 'undefined' ? window.innerHeight : viewportHeight;
+  function open(id: string) {
+    const def = defs.find((entry) => entry.id === id);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
 
-      setWindows((prev) => {
-        const target = prev[id];
-        if (!target) return prev;
-
-        const wasClosed = !target.open;
-        let next: WindowState = { ...target, open: true, minimized: false };
-
-        if (wasClosed && def && !isCompactLayoutViewport(vw, vh)) {
-          const geo = resolveDefaultOpenGeometry(def, vw, vh);
-          next = applyDefaultGeometry(next, geo, def);
-        }
-
-        return { ...prev, [id]: next };
-      });
-      bringToFront(id);
-    },
-    [bringToFront, defs, viewportWidth, viewportHeight],
-  );
-
-  const close = useCallback((id: string) => {
     setWindows((prev) => {
       const target = prev[id];
       if (!target) return prev;
-      return {
-        ...prev,
-        [id]: { ...target, open: false, minimized: false, maximized: false },
-      };
-    });
-    setFocusedId((current) => (current === id ? null : current));
-  }, []);
 
-  const minimize = useCallback((id: string) => {
+      const wasClosed = !target.open;
+      let next: WindowState = { ...target, open: true, minimized: false };
+
+      if (wasClosed && def) {
+        const geo = resolveWindowGeometry(def, vw, vh);
+        next = applyDefaultGeometry(next, geo, def);
+      }
+
+      return { ...prev, [id]: next };
+    });
+    bringToFront(id);
+  }
+
+  function close(id: string) {
+    setWindows((prev) =>
+      patchWindow(prev, id, { open: false, minimized: false, maximized: false }),
+    );
+    setFocusedId((current) => (current === id ? null : current));
+  }
+
+  function minimize(id: string) {
+    setWindows((prev) => patchWindow(prev, id, { minimized: true }));
+    setFocusedId((current) => (current === id ? null : current));
+  }
+
+  function toggleMaximize(id: string) {
+    setWindows((prev) => {
+      const target = prev[id];
+      if (!target || !target.open) return prev;
+      return { ...prev, [id]: { ...target, maximized: !target.maximized } };
+    });
+    bringToFront(id);
+  }
+
+  function normalizeGeometryPatch(
+    id: string,
+    geometry: Partial<WindowGeometry>,
+    target: WindowState,
+    markUserSized: boolean,
+  ): Partial<WindowGeometry> | null {
+    const def = defs.find((entry) => entry.id === id);
+    const vw = window.innerWidth;
+    const minW = def ? effectiveMinWidth(def, vw) : Math.min(MIN_WIDTH, vw - 16);
+    const next: Partial<WindowGeometry> & { userSized?: boolean } = { ...geometry };
+    if (next.width != null) next.width = Math.max(minW, next.width);
+    if (next.height != null) next.height = Math.max(MIN_HEIGHT, next.height);
+    if (markUserSized) next.userSized = true;
+    const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+      (key) => next[key] !== target[key],
+    );
+    return changed ? next : null;
+  }
+
+  function applyPatch(id: string, geometry: Partial<WindowGeometry>, markUserSized: boolean) {
     setWindows((prev) => {
       const target = prev[id];
       if (!target) return prev;
-      return { ...prev, [id]: { ...target, minimized: true } };
+      const next = normalizeGeometryPatch(id, geometry, target, markUserSized);
+      if (!next) return prev;
+      return { ...prev, [id]: { ...target, ...next } };
     });
-    setFocusedId((current) => (current === id ? null : current));
-  }, []);
+  }
 
-  const toggleMaximize = useCallback(
-    (id: string) => {
-      setWindows((prev) => {
-        const target = prev[id];
-        if (!target || !target.open) return prev;
-        return { ...prev, [id]: { ...target, maximized: !target.maximized } };
-      });
-      bringToFront(id);
-    },
-    [bringToFront],
-  );
+  function setUserGeometry(id: string, geometry: Partial<WindowGeometry>) {
+    applyPatch(id, geometry, true);
+  }
 
-  const normalizeGeometryPatch = useCallback(
-    (
-      id: string,
-      geometry: Partial<WindowGeometry>,
-      target: WindowState,
-      markUserSized: boolean,
-    ): Partial<WindowGeometry> | null => {
-      const def = defs.find((entry) => entry.id === id);
-      const vw = typeof window !== 'undefined' ? window.innerWidth : viewportWidth;
-      const minW = def ? effectiveMinWidth(def, vw) : Math.min(MIN_WIDTH, vw - 16);
-      const next: Partial<WindowGeometry> & { userSized?: boolean } = { ...geometry };
-      if (next.width != null) next.width = Math.max(minW, next.width);
-      if (next.height != null) next.height = Math.max(MIN_HEIGHT, next.height);
-      if (markUserSized) next.userSized = true;
-      const changed =
-        next.userSized === true && target.userSized !== true
-          ? true
-          : (Object.keys(next) as (keyof WindowGeometry)[]).some(
-              (key) => next[key] !== target[key],
-            );
-      return changed ? next : null;
-    },
-    [defs, viewportWidth],
-  );
-
-  const applyPatch = useCallback(
-    (id: string, geometry: Partial<WindowGeometry>, markUserSized: boolean) => {
-      setWindows((prev) => {
-        const target = prev[id];
-        if (!target) return prev;
-        const next = normalizeGeometryPatch(id, geometry, target, markUserSized);
-        if (!next) return prev;
-        return { ...prev, [id]: { ...target, ...next } };
-      });
-    },
-    [normalizeGeometryPatch],
-  );
-
-  const setUserGeometry = useCallback(
-    (id: string, geometry: Partial<WindowGeometry>) => applyPatch(id, geometry, true),
-    [applyPatch],
-  );
-
-  const correctLayout = useCallback(
-    (id: string, geometry: Partial<WindowGeometry>) => applyPatch(id, geometry, false),
-    [applyPatch],
-  );
-
-  const correctLayouts = useCallback(
-    (updates: Record<string, Partial<WindowGeometry>>) => {
-      setWindows((prev) => {
-        let nextState: Record<string, WindowState> | null = null;
-        for (const [id, geometry] of Object.entries(updates)) {
-          const target = (nextState ?? prev)[id];
-          if (!target) continue;
-          const patch = normalizeGeometryPatch(id, geometry, target, false);
-          if (!patch) continue;
-          if (!nextState) nextState = { ...prev };
-          nextState[id] = { ...target, ...patch };
-        }
-        return nextState ?? prev;
-      });
-    },
-    [normalizeGeometryPatch],
-  );
+  function correctLayout(id: string, geometry: Partial<WindowGeometry>) {
+    applyPatch(id, geometry, false);
+  }
 
   const relayoutToViewport = useCallback(
     (vw: number, vh: number) => {
@@ -344,9 +288,9 @@ export function useWindowManager(
     [defs],
   );
 
-  const unfocus = useCallback(() => {
+  function unfocus() {
     setFocusedId(null);
-  }, []);
+  }
 
   return {
     windows,
@@ -356,11 +300,10 @@ export function useWindowManager(
     close,
     minimize,
     toggleMaximize,
-    focus,
+    focus: bringToFront,
     unfocus,
     setUserGeometry,
     correctLayout,
-    correctLayouts,
     relayoutToViewport,
   };
 }

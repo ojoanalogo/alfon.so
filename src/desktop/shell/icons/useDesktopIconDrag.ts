@@ -13,7 +13,7 @@ const DRAG_THRESHOLD = 2;
 const BEND_SMOOTH = 0.45;
 const WOBBLE_SMOOTH = 0.78;
 
-export interface IconDragState {
+interface IconDragState {
   tiltX: number;
   tiltY: number;
   /** 0–1 ease-in/out for scale, tilt, and skew */
@@ -57,43 +57,16 @@ interface UseDesktopIconDragOptions {
 }
 
 function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function useDesktopIconDrag({
-  positions,
-  selected,
-  selectOnly,
-  moveIcons,
-  deleteIcons,
-  trashRef,
-  suppressTrashClickRef,
-}: UseDesktopIconDragOptions) {
+export function useDesktopIconDrag(options: UseDesktopIconDragOptions) {
   const dragRef = useRef<IconDrag | null>(null);
   const releaseRef = useRef<ReleaseAnimation | null>(null);
   const rafRef = useRef(0);
   const suppressClickRef = useRef(false);
-  const overTrashRef = useRef(false);
-  const snapshotRef = useRef({
-    positions,
-    selected,
-    selectOnly,
-    moveIcons,
-    deleteIcons,
-    trashRef,
-    suppressTrashClickRef,
-  });
-  snapshotRef.current = {
-    positions,
-    selected,
-    selectOnly,
-    moveIcons,
-    deleteIcons,
-    trashRef,
-    suppressTrashClickRef,
-  };
+  const snapshotRef = useRef(options);
+  snapshotRef.current = options;
 
   const [visual, setVisual] = useState<IconDragState>({
     tiltX: 0,
@@ -185,42 +158,31 @@ export function useDesktopIconDrag({
       const dy = event.clientY - drag.startY;
       if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
 
-      const {
-        positions: pos,
-        selected: sel,
-        selectOnly: select,
-        moveIcons: move,
-      } = snapshotRef.current;
+      const { positions, selected, selectOnly, moveIcons, trashRef } = snapshotRef.current;
 
       if (!drag.moved) {
         drag.moved = true;
         drag.motionStart = performance.now();
-        if (!sel.has(drag.id)) {
-          select(drag.id);
-          const origin = pos[drag.id];
+        if (!selected.has(drag.id)) {
+          selectOnly(drag.id);
+          const origin = positions[drag.id];
           if (origin) drag.origins = { [drag.id]: origin };
         }
         document.body.classList.add(STATE_CLASS.windowGesturing);
         publishVisual(0, 0, 0, new Set(Object.keys(drag.origins)));
-        scheduleFrame();
       }
 
       updateTilt(drag, event);
-      move(drag.origins, dx, dy);
+      moveIcons(drag.origins, dx, dy);
       scheduleFrame();
 
-      const { trashRef: trash } = snapshotRef.current;
-      const overTrash = isPointerOverTrash(event.clientX, event.clientY, trash.current);
-      if (overTrash !== overTrashRef.current) {
-        overTrashRef.current = overTrash;
-        document.body.classList.toggle(STATE_CLASS.trashDropTarget, overTrash);
-      }
+      const overTrash = isPointerOverTrash(event.clientX, event.clientY, trashRef.current);
+      document.body.classList.toggle(STATE_CLASS.trashDropTarget, overTrash);
     }
 
     /** Single end-of-drag reset shared by every termination path. */
     function teardown() {
       document.body.classList.remove(STATE_CLASS.windowGesturing, STATE_CLASS.trashDropTarget);
-      overTrashRef.current = false;
       dragRef.current = null;
     }
 
@@ -240,19 +202,15 @@ export function useDesktopIconDrag({
       const drag = dragRef.current;
       if (!drag || event.pointerId !== drag.pointerId) return;
 
-      const {
-        trashRef: trash,
-        deleteIcons: remove,
-        suppressTrashClickRef: suppressTrash,
-      } = snapshotRef.current;
+      const { trashRef, deleteIcons, suppressTrashClickRef } = snapshotRef.current;
 
       if (drag.moved) {
         suppressClickBriefly(suppressClickRef);
 
-        const droppedOnTrash = isPointerOverTrash(event.clientX, event.clientY, trash.current);
+        const droppedOnTrash = isPointerOverTrash(event.clientX, event.clientY, trashRef.current);
         if (droppedOnTrash) {
-          remove(Object.keys(drag.origins));
-          suppressClickBriefly(suppressTrash);
+          deleteIcons(Object.keys(drag.origins));
+          suppressClickBriefly(suppressTrashClickRef);
           teardown();
           publishVisual(0, 0, 0, new Set());
           return;

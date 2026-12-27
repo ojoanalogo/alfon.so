@@ -44,7 +44,6 @@ function formatLongestStreak(longest: number): string {
 }
 
 function ContributionTooltip({ text, x, y }: { text: string; x: number; y: number }) {
-  if (typeof document === 'undefined') return null;
   return createPortal(
     <div
       role="tooltip"
@@ -96,8 +95,6 @@ export default function ContributionGraph({
 }) {
   const weeks = weeksFromDays(contributions.days);
   const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
-
-  if (weeks.length === 0) return null;
 
   const monthLabels = monthLabelsForWeeks(weeks);
   const monthByIndex = new Map(monthLabels.map((label) => [label.index, label.label]));

@@ -6,7 +6,7 @@
  * of a dead pane. Matching is suffix-based, so subdomains (e.g. `gist.github.com`)
  * are covered too.
  */
-export const FRAME_BLOCKED_HOSTS = [
+const FRAME_BLOCKED_HOSTS = [
   'github.com',
   'x.com',
   'twitter.com',
@@ -23,7 +23,7 @@ export function isFrameBlockedUrl(url: string | null | undefined): boolean {
   if (!url) return false;
   let host: string;
   try {
-    host = new URL(url).hostname.toLowerCase();
+    host = new URL(url).hostname;
   } catch {
     return false;
   }
@@ -32,7 +32,6 @@ export function isFrameBlockedUrl(url: string | null | undefined): boolean {
 
 export function normalizeBrowserUrl(input: string): string | null {
   const trimmed = input.trim();
-  if (!trimmed || trimmed === 'about:blank') return null;
 
   try {
     const withProtocol = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;

@@ -1,8 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp, type AppDefinition } from '@desktop/wrappers';
 import type { BlogPostSummary } from '../../types';
-import { postWindowId, postSlugFromWindowId } from '../../lib/appIds';
-import AppLoading from '../AppLoading';
+import { postWindowId } from '../../lib/appIds';
 
 const PostContent = lazy(() => import('./PostContent'));
 
@@ -19,16 +18,7 @@ export function createPostApps(posts: BlogPostSummary[]): AppDefinition[] {
       },
       desktopIcon: false,
       taskbarTooltip: post.title,
-      body: () => (
-        <Suspense fallback={<AppLoading />}>
-          <PostContent post={post} />
-        </Suspense>
-      ),
+      body: () => <PostContent post={post} />,
     }),
   );
-}
-
-export function findPostBySlug(posts: BlogPostSummary[], windowId: string) {
-  const slug = postSlugFromWindowId(windowId);
-  return posts.find((post) => post.slug === slug);
 }

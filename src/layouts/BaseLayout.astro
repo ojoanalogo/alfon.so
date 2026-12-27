@@ -34,18 +34,10 @@ const {
   >
     {!desktop && <NoiseBackground />}
     <div class="relative z-10">
-      {desktop ? (
-        <Header class="sm:hidden" navbarActiveItemID={navbarActiveItemID} />
-      ) : (
-        <Header navbarActiveItemID={navbarActiveItemID} />
-      )}
+      <Header class={desktop ? 'sm:hidden' : undefined} navbarActiveItemID={navbarActiveItemID} />
       <main
         id="main"
-        class:list={[
-          !desktop && 'px-2 pb-12 md:px-6',
-          desktop && 'p-0 sm:p-0',
-          desktop && 'max-sm:px-2 max-sm:pb-12 max-sm:md:px-6',
-        ]}
+        class:list={[!desktop && 'px-2 pb-12 md:px-6', desktop && 'max-sm:px-2 max-sm:pb-12']}
       >
         <slot />
       </main>

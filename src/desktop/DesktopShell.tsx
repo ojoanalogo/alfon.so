@@ -1,9 +1,10 @@
-import { Fragment, useCallback, useRef } from 'react';
-import { resolveDesktopShellIcons } from './apps/appIcons';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { appsToIconDefinitions } from './apps/appIcons';
+import { resolveDesktopIcons } from './lib/desktopIcons';
 import { useIconPack } from './state/IconPackContext';
 import { TRASH_APP_ID } from './lib/appIds';
 import { useBrowserHistories } from './wrappers/browser/useBrowserHistories';
-import { useWindowManagerContext } from './state/WindowManagerContext';
+import { useWindowManager } from './state/useWindowManager';
 import type { AppDefinition, WindowChromeProps } from '@desktop/wrappers';
 import type { BlogPostSummary, WindowDef, WindowGeometry } from './types';
 import Wallpaper from './shell/Wallpaper';
@@ -14,11 +15,10 @@ import Papelera from './shell/trash/Papelera';
 import { useDesktopIcons } from './state/useDesktopIcons';
 import { useResponsiveLayout } from './state/useResponsiveLayout';
 import { useTrashController } from './state/useTrashController';
-import { NoteOpenBridgeProvider, useDesktopAppContextValue } from './state/useAppContext';
+import { useDesktopAppContextValue } from './state/useAppContext';
 import { useKonamiCode } from './state/useKonamiCode';
 import { useTaskbarMeta } from './state/useTaskbarMeta';
-import { isCompactLayoutViewport, minWidthForDef } from './lib/layoutConstants';
-import { useMemo, useEffect } from 'react';
+import { minWidthForDef } from './lib/layoutConstants';
 
 interface DesktopShellProps {
   apps: AppDefinition[];
@@ -29,11 +29,11 @@ interface DesktopShellProps {
 
 export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShellProps) {
   const { urls: desktopIconUrls } = useIconPack();
-  const wm = useWindowManagerContext();
+  const wm = useWindowManager(defs, viewport.width, viewport.height);
   const { unfocus } = wm;
   const browsers = useBrowserHistories();
 
-  const { openWindow, fitWindowToMobile } = useResponsiveLayout(wm, defs, viewport);
+  const { openWindow } = useResponsiveLayout(wm, viewport);
 
   useKonamiCode(() => openWindow('happy'));
 
@@ -47,10 +47,9 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
   }, [apps, browsers]);
 
   const desktopIcons = useMemo(
-    () => resolveDesktopShellIcons(apps, desktopIconUrls),
+    () => resolveDesktopIcons(appsToIconDefinitions(apps), desktopIconUrls),
     [apps, desktopIconUrls],
   );
-  const startMenuApps = desktopIcons;
 
   const icons = useDesktopIcons(desktopIcons);
   const trashRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +57,7 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
 
   const trash = useTrashController(icons, openWindow);
 
-  const { appContext, noteOpenBridge } = useDesktopAppContextValue({
+  const appContext = useDesktopAppContextValue({
     apps,
     posts,
     openWindow,
@@ -77,20 +76,15 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
       openWindow(id);
     } else {
       wm.focus(id);
-      if (isCompactLayoutViewport()) {
-        fitWindowToMobile(id);
-      }
     }
   }
 
-  // Depend on the stable `close`, not the manager object (fresh each render).
-  const { close: closeWindow } = wm;
-  const handleCloseAllWindows = useCallback(() => {
-    defs.forEach((def) => closeWindow(def.id));
-  }, [defs, closeWindow]);
+  function handleCloseAllWindows() {
+    defs.forEach((def) => wm.close(def.id));
+  }
 
   return (
-    <NoteOpenBridgeProvider bridge={noteOpenBridge}>
+    <>
       <Wallpaper />
       <BootOverlay />
 
@@ -133,7 +127,7 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
         order={wm.order}
         focusedId={wm.focusedId}
         meta={meta}
-        startMenuApps={startMenuApps}
+        startMenuApps={desktopIcons}
         onSelect={handleTaskbarSelect}
         onMinimize={wm.minimize}
         onClose={wm.close}
@@ -143,12 +137,11 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
       />
 
       <Papelera
-        trashedCount={icons.trashedCount}
         iconUrls={desktopIconUrls}
         onOpen={() => openWindow(TRASH_APP_ID)}
         trashRef={trashRef}
         suppressNextClickRef={suppressTrashClickRef}
       />
-    </NoteOpenBridgeProvider>
+    </>
   );
 }

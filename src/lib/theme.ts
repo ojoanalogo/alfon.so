@@ -6,15 +6,11 @@ import { readStorageItem, removeStorageItem, STORAGE_KEYS, writeStorageItem } fr
 export const THEME_CHANGE = 'theme-change';
 
 /** Absent or invalid localStorage → follow OS light/dark. */
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system';
+const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system';
 
 export function getThemePreference(): ThemePreference {
-  try {
-    const stored = readStorageItem(STORAGE_KEYS.theme);
-    if (stored === 'light' || stored === 'dark') return stored;
-  } catch {
-    /* private mode */
-  }
+  const stored = readStorageItem(STORAGE_KEYS.theme);
+  if (stored === 'light' || stored === 'dark') return stored;
   return DEFAULT_THEME_PREFERENCE;
 }
 
@@ -34,36 +30,19 @@ function syncThemePreferenceAttribute(preference: ThemePreference) {
 }
 
 function dispatchThemeChange() {
-  window.dispatchEvent(
-    new CustomEvent(THEME_CHANGE, {
-      detail: {
-        preference: getThemePreference(),
-        theme: getEffectiveTheme(),
-      },
-    }),
-  );
+  window.dispatchEvent(new CustomEvent(THEME_CHANGE));
 }
 
 export function applyThemePreference(preference: ThemePreference) {
-  try {
-    if (preference === 'system') {
-      removeStorageItem(STORAGE_KEYS.theme);
-    } else {
-      writeStorageItem(STORAGE_KEYS.theme, preference);
-    }
-  } catch {
-    /* private mode */
+  if (preference === 'system') {
+    removeStorageItem(STORAGE_KEYS.theme);
+  } else {
+    writeStorageItem(STORAGE_KEYS.theme, preference);
   }
 
   applyThemeToDocument(getEffectiveTheme());
   syncThemePreferenceAttribute(preference);
   dispatchThemeChange();
-}
-
-/** Manual override; clears `system` and writes light/dark to localStorage. */
-export function toggleThemePreference() {
-  const effective = getEffectiveTheme();
-  applyThemePreference(effective === 'dark' ? 'light' : 'dark');
 }
 
 export function syncThemeFromPreference() {
@@ -72,19 +51,15 @@ export function syncThemeFromPreference() {
   dispatchThemeChange();
 }
 
-export function attachSystemThemeListener(onSystemChange: () => void) {
-  if (typeof window === 'undefined') return () => {};
-
+export function attachSystemThemeListener() {
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const handler = () => {
     if (getThemePreference() !== 'system') return;
     applyThemeToDocument(getEffectiveTheme());
-    onSystemChange();
     dispatchThemeChange();
   };
 
   media.addEventListener('change', handler);
-  return () => media.removeEventListener('change', handler);
 }
 
 let themeRuntimeInitialized = false;
@@ -94,10 +69,7 @@ export function ensureThemeRuntime() {
   if (themeRuntimeInitialized || typeof window === 'undefined') return;
   themeRuntimeInitialized = true;
 
-  attachSystemThemeListener(() => {
-    updateThemeDropdowns();
-  });
-
+  attachSystemThemeListener();
   window.addEventListener(THEME_CHANGE, updateThemeDropdowns);
 }
 
@@ -121,16 +93,14 @@ export function updateThemeDropdowns() {
       const selected = option.dataset.themeValue === preference;
       option.setAttribute('aria-selected', String(selected));
       option.classList.toggle('font-semibold', selected);
-      option.classList.toggle('text-primary', selected);
     });
   });
 }
 
-function closeThemeDropdowns(except?: Element) {
+function closeThemeDropdowns() {
   document
     .querySelectorAll('[data-theme-dropdown][data-theme-bound="true"]')
     .forEach((dropdown) => {
-      if (dropdown === except) return;
       const trigger = dropdown.querySelector<HTMLButtonElement>('.theme-dropdown-trigger');
       const menu = dropdown.querySelector('.theme-dropdown-menu');
       trigger?.setAttribute('aria-expanded', 'false');
@@ -163,7 +133,6 @@ export function setupThemeDropdowns() {
         const value = option.dataset.themeValue;
         if (value === 'light' || value === 'dark' || value === 'system') {
           applyThemePreference(value);
-          updateThemeDropdowns();
         }
         trigger.setAttribute('aria-expanded', 'false');
         menu.classList.add('hidden');
