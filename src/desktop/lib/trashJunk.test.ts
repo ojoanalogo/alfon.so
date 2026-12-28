@@ -12,6 +12,10 @@ describe('TRASH_JUNK', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it('gives every item an icon', () => {
+    for (const item of TRASH_JUNK) expect(item.iconSrc).not.toBe('');
+  });
+
   it('wires happy as the app-opening junk entry; area51/ovnis are present but inert', () => {
     const byId = new Map(TRASH_JUNK.map((i) => [i.id, i]));
 
