@@ -112,13 +112,13 @@ export default function AsteroidsGame({ active }: AsteroidsGameProps) {
   useGameControls(active, handleKeyDown);
 
   const tick = useCallback(() => {
-    setGame((prev) =>
-      stepGame(prev, {
-        rotate: rotateRef.current,
-        thrust: thrustRef.current,
-        fire: fireRef.current,
-      }),
-    );
+    // Read before clearing: React may run the updater after this function returns.
+    const input = {
+      rotate: rotateRef.current,
+      thrust: thrustRef.current,
+      fire: fireRef.current,
+    };
+    setGame((prev) => stepGame(prev, input));
     thrustRef.current = false;
     fireRef.current = false;
   }, []);
