@@ -63,6 +63,14 @@ export function parseContributionApiPayload(payload: unknown): ContributionDay[]
 }
 
 export function parseGithubContributionsHtml(html: string): ContributionDay[] {
+  // Each cell's count is only in the text of the tooltip that points at its id.
+  const countById = new Map<string, number>();
+  for (const [, id, count] of html.matchAll(
+    /<tool-tip\b[^>]*\sfor="([^"]+)"[^>]*>\s*([\d,]+) contribution/gi,
+  )) {
+    countById.set(id, Number(count.replaceAll(',', '')));
+  }
+
   const byDate = new Map<string, ContributionDay>();
   const tagRe = /<(?:rect|td)\b[^>]*>/gi;
   let match: RegExpExecArray | null;
@@ -71,10 +79,10 @@ export function parseGithubContributionsHtml(html: string): ContributionDay[] {
     const date = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/)?.[1];
     if (!date) continue;
     const levelMatch = tag.match(/data-level="([0-4])"/);
-    const countMatch = tag.match(/data-count="(\d+)"/);
+    const id = tag.match(/\sid="([^"]+)"/)?.[1] ?? '';
     byDate.set(date, {
       date,
-      count: countMatch ? Number(countMatch[1]) : 0,
+      count: countById.get(id) ?? 0,
       level: levelMatch ? asLevel(Number(levelMatch[1])) : 0,
     });
   }
