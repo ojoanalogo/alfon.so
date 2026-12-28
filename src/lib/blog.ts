@@ -1,8 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
+import mdxRenderer from '@astrojs/mdx/server.js';
+import reactRenderer from '@astrojs/react/server.js';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { getImage } from 'astro:assets';
-import { marked } from 'marked';
 import readingTime from 'reading-time';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import type { BlogPostSummary } from '@/desktop/types';
 import { formatReadingTime } from '@/config/postFormatting';
 
@@ -17,11 +19,14 @@ export async function getPublishedPosts(): Promise<CollectionEntry<'blog'>[]> {
 }
 
 export async function prepareBlogPost(entry: CollectionEntry<'blog'>): Promise<BlogPostSummary> {
-  const rendered = entry.rendered?.html;
-  if (!rendered && import.meta.env.DEV) {
-    console.warn(`[blog] No prerendered HTML for "${entry.id}"; falling back to marked.parse.`);
-  }
-  const html = rendered ?? (await marked.parse(entry.body ?? ''));
+  // Render like the static post page does: `entry.rendered` has unresolved image
+  // placeholders and does not exist for MDX.
+  const { Content } = await render(entry);
+  const container = await AstroContainer.create();
+  // MDX first: the React renderer would otherwise try to render MDX itself.
+  container.addServerRenderer({ renderer: mdxRenderer });
+  container.addServerRenderer({ renderer: reactRenderer });
+  const html = await container.renderToString(Content);
 
   let heroImageSrc: string | undefined;
   if (entry.data.heroImage) {

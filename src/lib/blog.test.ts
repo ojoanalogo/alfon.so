@@ -2,13 +2,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('astro:content', () => ({
   getCollection: vi.fn(),
+  render: vi.fn(),
 }));
 
 vi.mock('astro:assets', () => ({
   getImage: vi.fn(async () => ({ src: '/optimized.jpg' })),
 }));
 
-import { getCollection } from 'astro:content';
+import { createComponent, render as renderTemplate } from 'astro/runtime/server/index.js';
+import { getCollection, render } from 'astro:content';
 import { getImage } from 'astro:assets';
 import { getPublishedPosts, prepareBlogPost } from './blog';
 
@@ -50,6 +52,11 @@ describe('getPublishedPosts', () => {
 });
 
 describe('prepareBlogPost', () => {
+  beforeEach(() => {
+    const Content = createComponent(() => renderTemplate`<p>rendered post</p>`);
+    vi.mocked(render).mockResolvedValue({ Content } as never);
+  });
+
   type BlogEntry = Parameters<typeof prepareBlogPost>[0];
 
   function makeEntry(data: Record<string, unknown> = {}, body = '# Hello\n\nbody text'): BlogEntry {
@@ -66,10 +73,12 @@ describe('prepareBlogPost', () => {
     } as unknown as BlogEntry;
   }
 
-  it('falls back to marked.parse when there is no prerendered HTML', async () => {
-    const post = await prepareBlogPost(makeEntry());
-    expect(post.html).toContain('<h1>Hello</h1>');
-    expect(post.html).toContain('body text');
+  it('uses the rendered post, not the stored HTML or the source', async () => {
+    const entry = makeEntry({}, 'export const x = 3;');
+    entry.rendered = { html: '<img __ASTRO_IMAGE_="{}">' };
+    const post = await prepareBlogPost(entry);
+    expect(render).toHaveBeenCalledWith(entry);
+    expect(post.html).toBe('<p>rendered post</p>');
   });
 
   it('maps frontmatter and reading time into the summary', async () => {
