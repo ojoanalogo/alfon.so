@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { clamp } from '@desktop/lib/geometry';
 import GameShell, { GameOverOverlay } from '../GameShell';
-import { readGamePalette, overlayRgba } from '../gamePalette';
-import { useGameHighScore } from '../useGameHighScore';
-import { useAxisControls } from '../useAxisControls';
-import { useGameControls } from '../useGameControls';
-import { useGameLoop } from '../useGameLoop';
+import { drawGameOver, readGamePalette } from '../gamePalette';
+import { useAxisGame } from '../useAxisGame';
 
 export const WIDTH = 320;
 const HEIGHT = 240;
@@ -64,15 +61,7 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   ctx.fillText(`puntos: ${game.score}`, 8, 16);
 
   if (game.gameOver) {
-    ctx.fillStyle = overlayRgba();
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = palette.text;
-    ctx.font = 'bold 14px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('game over', WIDTH / 2, HEIGHT / 2 - 8);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText('espacio para reiniciar', WIDTH / 2, HEIGHT / 2 + 12);
-    ctx.textAlign = 'left';
+    drawGameOver(ctx, palette, 'game over');
   }
 }
 
@@ -82,7 +71,7 @@ const MAX_BALL_VX = 6;
 export function stepGame(prev: GameState, move: number): GameState {
   if (prev.gameOver) return prev;
 
-  const paddleX = Math.max(0, Math.min(WIDTH - PADDLE_W, prev.paddleX + move));
+  const paddleX = clamp(prev.paddleX + move, 0, WIDTH - PADDLE_W);
   let { ballX, ballY, ballVx, ballVy, score } = prev;
 
   ballX += ballVx;
@@ -113,10 +102,7 @@ export function stepGame(prev: GameState, move: number): GameState {
     ballVy = -Math.abs(ballVy);
     ballY = paddleTop - BALL / 2;
     score += 1;
-    ballVx = Math.max(
-      -MAX_BALL_VX,
-      Math.min(MAX_BALL_VX, ballVx + (ballX - (paddleX + PADDLE_W / 2)) * 0.04),
-    );
+    ballVx = clamp(ballVx + (ballX - (paddleX + PADDLE_W / 2)) * 0.04, -MAX_BALL_VX, MAX_BALL_VX);
   }
 
   if (ballY > HEIGHT) {
@@ -130,60 +116,17 @@ interface PongGameProps {
   active: boolean;
 }
 
+const PONG = { id: 'pong', speed: 6, tickMs: TICK_MS, initialState, stepGame, drawFrame };
+
 export default function PongGame({ active }: PongGameProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [game, setGame] = useState(initialState);
-  const moveRef = useRef(0);
-  const { best, reportScore } = useGameHighScore('pong');
-  useAxisControls(active, moveRef);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) drawFrame(canvas, game);
-  }, [game]);
-
-  useEffect(() => {
-    if (game.gameOver) reportScore(game.score);
-  }, [game.gameOver, game.score, reportScore]);
-
-  const restart = useCallback(() => {
-    moveRef.current = 0;
-    setGame(initialState());
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === ' ' || event.key === 'Enter') {
-        if (game.gameOver) restart();
-        return true;
-      }
-      if (event.key === 'ArrowLeft' || event.key === 'a') {
-        moveRef.current = -6;
-        return true;
-      }
-      if (event.key === 'ArrowRight' || event.key === 'd') {
-        moveRef.current = 6;
-        return true;
-      }
-      return false;
-    },
-    [game.gameOver, restart],
-  );
-
-  useGameControls(active, handleKeyDown);
-
-  const tick = useCallback(() => {
-    setGame((prev) => stepGame(prev, moveRef.current));
-  }, []);
-
-  useGameLoop(active, tick, TICK_MS);
+  const { canvasRef, game, best, restart, over } = useAxisGame(active, PONG);
 
   return (
     <GameShell
       hint="← → / a d · rebota la pelota"
       score={`puntos: ${game.score}`}
       bestScore={best}
-      overlay={<GameOverOverlay show={game.gameOver} onRestart={restart} />}
+      overlay={<GameOverOverlay show={over} onRestart={restart} />}
     >
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Pong" />
     </GameShell>

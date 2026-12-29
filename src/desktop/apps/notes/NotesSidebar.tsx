@@ -61,7 +61,7 @@ export default function NotesSidebar({
         </button>
       </div>
 
-      <ul className="notes-sidebar__list m-0 min-h-0 flex-1 list-none overflow-y-auto p-1">
+      <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-1">
         {notes.length === 0 ? (
           <li>
             <EmptyState

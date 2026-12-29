@@ -1,16 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { makeAppContext, makeWindowChromeProps, makeWindowState } from '@test/factories';
+import { makeAppContext, makeWindowChromeProps } from '@test/factories';
 import { defineApp } from './defineApp';
 import type { AppContext } from './types';
 import type { AppGeometry } from '../types';
 
-const GEOMETRY: AppGeometry = {
-  defaultWidth: 600,
-  defaultHeight: 400,
-  minWidth: 400,
-  initialZ: 10,
-};
+const GEOMETRY: AppGeometry = { defaultWidth: 600 };
 
 describe('defineApp', () => {
   it('returns an AppDefinition that preserves the metadata', () => {
@@ -47,43 +42,6 @@ describe('defineApp', () => {
     expect('titleContent' in app).toBe(false);
   });
 
-  it('render() produces a Window containing the body text', () => {
-    const app = defineApp({
-      id: 'demo',
-      title: 'demo',
-      geometry: GEOMETRY,
-      body: () => <p>body content here</p>,
-    });
-
-    render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ state: makeWindowState({ open: true }) }),
-      ),
-    );
-
-    expect(screen.getByText('body content here')).toBeTruthy();
-  });
-
-  it('resolves a string title (uppercasing the first letter via formatWindowTitle)', () => {
-    const app = defineApp({
-      id: 'demo',
-      title: 'navegador',
-      geometry: GEOMETRY,
-      body: () => <p>x</p>,
-    });
-
-    const { container } = render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ state: makeWindowState({ open: true }) }),
-      ),
-    );
-
-    // formatWindowTitle uppercases the first letter -> "Navegador"
-    expect(container.textContent).toContain('Navegador');
-  });
-
   it('resolves a function title using the AppContext', () => {
     const app = defineApp<'demo'>({
       id: 'demo',
@@ -93,9 +51,7 @@ describe('defineApp', () => {
     });
 
     const ctx = makeAppContext({ posts: [] });
-    const { container } = render(
-      app.render(ctx, makeWindowChromeProps({ state: makeWindowState({ open: true }) })),
-    );
+    const { container } = render(app.render(ctx, makeWindowChromeProps()));
 
     // "posts: 0" -> first letter "p" uppercased -> "Posts: 0"
     expect(container.textContent).toContain('Posts: 0');
@@ -103,7 +59,7 @@ describe('defineApp', () => {
 
   it('passes the live AppContext and win wiring into the body callback', () => {
     const ctx = makeAppContext();
-    const win = makeWindowChromeProps({ state: makeWindowState({ open: true }) });
+    const win = makeWindowChromeProps();
     let receivedCtx: AppContext | undefined;
     let receivedWin: unknown;
 
@@ -133,12 +89,7 @@ describe('defineApp', () => {
       body: () => <p>body</p>,
     });
 
-    render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ state: makeWindowState({ open: true }) }),
-      ),
-    );
+    render(app.render(makeAppContext(), makeWindowChromeProps()));
 
     expect(screen.getByText('custom-chrome')).toBeTruthy();
     expect(screen.getByText('body')).toBeTruthy();
@@ -153,12 +104,7 @@ describe('defineApp', () => {
       body: () => <p>body</p>,
     });
 
-    const { container } = render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ state: makeWindowState({ open: true }) }),
-      ),
-    );
+    const { container } = render(app.render(makeAppContext(), makeWindowChromeProps()));
 
     expect(container.querySelector('.desktop-window--special')).toBeTruthy();
   });
@@ -181,12 +127,7 @@ describe('defineApp', () => {
       },
     });
 
-    render(
-      app.render(
-        makeAppContext(),
-        makeWindowChromeProps({ state: makeWindowState({ open: true }) }),
-      ),
-    );
+    render(app.render(makeAppContext(), makeWindowChromeProps()));
 
     // The default <Window> is bypassed in favor of the seam's shell.
     expect(screen.getByTestId('custom-shell')).toBeTruthy();

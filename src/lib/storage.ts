@@ -1,4 +1,4 @@
-export const STORAGE_PREFIX = 'alfonso:';
+const STORAGE_PREFIX = 'alfonso:';
 
 /** Logical localStorage names (without the prefix). */
 export const STORAGE_KEYS = {
@@ -11,9 +11,7 @@ export const STORAGE_KEYS = {
   notes: 'notes',
 } as const;
 
-export type StorageKeyName = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
-
-export function storageKey(name: string): string {
+function storageKey(name: string): string {
   return `${STORAGE_PREFIX}${name}`;
 }
 
@@ -30,10 +28,6 @@ export const STORAGE = {
 
 export function gameHighScoreName(gameId: string): string {
   return `game-highscore:${gameId}`;
-}
-
-export function gameHighScoreKey(gameId: string): string {
-  return storageKey(gameHighScoreName(gameId));
 }
 
 export function readStorageItem(name: string): string | null {

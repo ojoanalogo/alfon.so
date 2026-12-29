@@ -5,12 +5,12 @@ in the browser: draggable windows, a taskbar, a start menu, desktop icons, and a
 handful of mini-apps (terminal, notes, file explorers, a web browser, and a few
 canvas games). On small screens it falls back to a plain, content-first mobile view.
 
-Built with **Astro 6** + **React 19** + **Tailwind v4**, shipped as a single React
+Built with **Astro 7** + **React 19** + **Tailwind v4**, shipped as a single React
 island so the desktop never loads on mobile.
 
 ## Stack
 
-- **Astro 6** — static site, routing, SEO/head, and the blog content collection.
+- **Astro 7** — static site, routing, SEO/head, and the blog content collection.
 - **React 19** — the desktop island (windows, apps, games), hydrated via
   `client:media` only on wider viewports.
 - **Tailwind v4** — inline utilities + shared token strings (`src/styles/tokens.ts`)

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObje
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { NAV_LINKS, SITE_TITLE, SOCIAL_LINKS, type DesktopIcon, type NavLink } from '@/config';
 import CapybaraMark from '../CapybaraMark';
+import { useDismiss } from '../useDismiss';
 import { DESKTOP_OVERLAY_SHADOW, DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
 import { taskbarHeight, EDGE_MARGIN } from '@desktop/lib/layoutConstants';
 
@@ -44,16 +45,12 @@ export default function StartMenu({
 
   const reposition = useCallback(() => {
     const anchor = anchorRef.current;
-    if (!anchor) return;
+    const menu = menuRef.current;
+    if (!anchor || !menu) return;
 
     const rect = anchor.getBoundingClientRect();
-    const menu = menuRef.current;
-    let left = rect.left;
-    if (menu) {
-      const menuWidth = menu.offsetWidth;
-      const maxLeft = window.innerWidth - menuWidth - EDGE_MARGIN;
-      left = Math.max(EDGE_MARGIN, Math.min(left, maxLeft));
-    }
+    const maxLeft = window.innerWidth - menu.offsetWidth - EDGE_MARGIN;
+    const left = Math.max(EDGE_MARGIN, Math.min(rect.left, maxLeft));
     setPosition({ left, bottom: window.innerHeight - rect.top + 4 });
   }, [anchorRef]);
 
@@ -61,27 +58,12 @@ export default function StartMenu({
     reposition();
   }, [reposition]);
 
+  useDismiss(onClose, true, menuRef, anchorRef);
+
   useEffect(() => {
-    function handlePointerDown(event: PointerEvent) {
-      const target = event.target as Node;
-      if (menuRef.current?.contains(target) || anchorRef.current?.contains(target)) return;
-      onClose();
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-      }
-    }
-    window.addEventListener('pointerdown', handlePointerDown, true);
-    window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('resize', reposition);
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown, true);
-      window.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('resize', reposition);
-    };
-  }, [anchorRef, onClose, reposition]);
+    return () => window.removeEventListener('resize', reposition);
+  }, [reposition]);
 
   useEffect(() => {
     const first = menuRef.current?.querySelector<HTMLButtonElement>('button:not([disabled])');
@@ -97,12 +79,9 @@ export default function StartMenu({
   function handleMenuKeyDown(event: React.KeyboardEvent) {
     const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
     if (!keys.includes(event.key)) return;
-    const menu = menuRef.current;
-    if (!menu) return;
     const items = Array.from(
-      menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])'),
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])'),
     );
-    if (items.length === 0) return;
     event.preventDefault();
     const current = items.indexOf(document.activeElement as HTMLButtonElement);
     let next: number;
@@ -120,20 +99,18 @@ export default function StartMenu({
       opacity: 0,
       scaleX: 0.12,
       scaleY: 0.02,
-      transition: prefersReduced ? { duration: 0 } : { duration: 0.42, ease: [0.4, 0.05, 0.25, 1] },
     },
     open: {
       opacity: 1,
       scaleX: 1,
       scaleY: 1,
-      transition: prefersReduced ? { duration: 0 } : { duration: 0.42, ease: [0.4, 0.05, 0.25, 1] },
     },
   };
 
   return (
     <motion.div
       ref={menuRef}
-      className={`fixed z-[110] flex w-[min(16.5rem,calc(100vw-1rem))] flex-col ${DESKTOP_OVERLAY_SURFACE} ${DESKTOP_OVERLAY_SHADOW} max-sm:max-h-[min(24rem,calc(100dvh-4rem))] max-sm:w-[min(18rem,calc(100vw-0.75rem))]`}
+      className={`fixed z-[110] flex w-[min(16.5rem,calc(100vw-1rem))] flex-col ${DESKTOP_OVERLAY_SURFACE} ${DESKTOP_OVERLAY_SHADOW}`}
       role="menu"
       aria-label="Menú de inicio"
       style={{
@@ -142,6 +119,7 @@ export default function StartMenu({
         transformOrigin: 'bottom left',
       }}
       variants={variants}
+      transition={prefersReduced ? { duration: 0 } : { duration: 0.42, ease: [0.4, 0.05, 0.25, 1] }}
       initial="collapsed"
       animate="open"
       exit="collapsed"
@@ -163,7 +141,7 @@ export default function StartMenu({
         </div>
       </header>
 
-      <div className="flex max-h-[min(22rem,calc(100dvh-8rem))] flex-col gap-[0.375rem] overflow-y-auto py-[0.375rem] max-sm:max-h-[min(18rem,calc(100dvh-7rem))]">
+      <div className="flex max-h-[min(22rem,calc(100dvh-8rem))] flex-col gap-[0.375rem] overflow-y-auto py-[0.375rem]">
         <section className={MENU_SECTION} aria-label="Programas">
           <h3 className={MENU_SECTION_TITLE}>programas</h3>
           <ul className={MENU_LIST} role="none">

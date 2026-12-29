@@ -7,27 +7,6 @@ import { DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
 const DIALOG_BTN =
   'cursor-pointer border px-[0.625rem] py-1 font-[inherit] text-[0.6875rem] hover:border-[color:var(--color-highlight-border)] hover:text-primary';
 
-export interface DialogPosition {
-  x: number;
-  y: number;
-}
-
-/**
- * Keep a dialog fully inside the work area so its titlebar — the only drag handle —
- * can never leave the viewport. Mirrors the window-gesture clamp: top never above 0,
- * bottom never under the taskbar.
- */
-export function clampDialogPosition(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  viewportWidth: number,
-  viewportHeight: number,
-): DialogPosition {
-  return clampBoxToWorkArea(x, y, width, height, viewportWidth, viewportHeight);
-}
-
 interface DragState {
   pointerId: number;
   offsetX: number;
@@ -40,13 +19,8 @@ interface DialogProps {
   title: string;
   children: ReactNode;
   onClose: () => void;
-  /** Primary action label. */
-  confirmLabel?: string;
-  /** Destructive confirm styling. */
-  destructive?: boolean;
-  onConfirm?: () => void;
-  /** When omitted, only a close button is shown. */
-  cancelLabel?: string;
+  confirmLabel: string;
+  onConfirm: () => void;
 }
 
 /**
@@ -54,21 +28,12 @@ interface DialogProps {
  * app-agnostic — any app passes a title, body, and confirm/cancel actions. Drag it
  * by the titlebar; Escape cancels. Unlike a backdrop modal it can be moved aside.
  */
-export default function Dialog({
-  title,
-  children,
-  onClose,
-  confirmLabel,
-  destructive = false,
-  onConfirm,
-  cancelLabel = 'Cancelar',
-}: DialogProps) {
+export default function Dialog({ title, children, onClose, confirmLabel, onConfirm }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   // `null` until first drag — render centered via CSS, then switch to pixel coords.
-  const [pos, setPos] = useState<DialogPosition | null>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
-  // Escape to cancel.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -102,7 +67,7 @@ export default function Dialog({
       const drag = dragRef.current;
       if (!drag || event.pointerId !== drag.pointerId) return;
       setPos(
-        clampDialogPosition(
+        clampBoxToWorkArea(
           event.clientX - drag.offsetX,
           event.clientY - drag.offsetY,
           drag.width,
@@ -143,7 +108,7 @@ export default function Dialog({
   }
 
   function handleConfirm() {
-    onConfirm?.();
+    onConfirm();
     onClose();
   }
 
@@ -158,12 +123,11 @@ export default function Dialog({
   return createPortal(
     <div
       ref={dialogRef}
-      className={`${positionClass} z-[300] w-[min(22rem,calc(100vw-1rem))] ${DESKTOP_OVERLAY_SURFACE} text-[0.75rem] shadow-[inset_0_1px_0_var(--color-overlay-highlight),3px_4px_0_rgb(0_0_0/0.15)]`}
+      className={`${positionClass} z-[300] w-[min(22rem,calc(100vw-1rem))] ${DESKTOP_OVERLAY_SURFACE} shadow-[inset_0_1px_0_var(--color-overlay-highlight),3px_4px_0_rgb(0_0_0/0.15)]`}
       style={pos ? { left: `${pos.x}px`, top: `${pos.y}px` } : undefined}
       role="dialog"
       aria-modal="false"
       aria-labelledby="desktop-dialog-title"
-      data-overlay-root
     >
       <header
         className="flex cursor-grab items-center justify-between gap-2 border-b border-b-[rgb(113_113_122/0.3)] px-3 py-2 active:cursor-grabbing"
@@ -187,26 +151,19 @@ export default function Dialog({
       <div className="p-3 text-[0.6875rem] leading-[1.5] text-secondary">{children}</div>
 
       <footer className="flex justify-end gap-[0.375rem] border-t border-t-[rgb(113_113_122/0.3)] px-3 py-2">
-        {onConfirm && (
-          <button
-            type="button"
-            className={[
-              DIALOG_BTN,
-              destructive
-                ? 'border-[rgb(220_38_38/0.5)] bg-[rgb(220_38_38/0.1)] text-[rgb(220_38_38)] dark:text-[rgb(248_113_113)]'
-                : 'border-[color:var(--color-highlight-border)] bg-[var(--color-highlight-bg)] text-primary',
-            ].join(' ')}
-            onClick={handleConfirm}
-          >
-            {confirmLabel ?? 'Confirmar'}
-          </button>
-        )}
+        <button
+          type="button"
+          className={`${DIALOG_BTN} border-[rgb(220_38_38/0.5)] bg-[rgb(220_38_38/0.1)] text-[rgb(220_38_38)] dark:text-[rgb(248_113_113)]`}
+          onClick={handleConfirm}
+        >
+          {confirmLabel}
+        </button>
         <button
           type="button"
           className={`${DIALOG_BTN} border-[rgb(113_113_122/0.4)] bg-[var(--color-control-fill)] text-secondary`}
           onClick={onClose}
         >
-          {cancelLabel}
+          Cancelar
         </button>
       </footer>
     </div>,

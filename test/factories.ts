@@ -1,8 +1,20 @@
 // Shared test fixtures. Import via the `@test/` alias, e.g.
 //   import { makeWindowDef, makeAppContext } from '@test/factories';
 import { vi } from 'vitest';
-import type { AppContext, WindowChromeProps } from '@desktop/wrappers';
+import type { DesktopIcon } from '@/config';
+import type { AppContext, AppDefinition, WindowChromeProps } from '@desktop/wrappers';
+import type { Note } from '@desktop/apps/notes/types';
 import type { BlogPostSummary, WallpaperOption, WindowDef, WindowState } from '@desktop/types';
+
+export function makeIcon(overrides: Partial<DesktopIcon> = {}): DesktopIcon {
+  return {
+    id: 'notepad',
+    label: 'Notepad',
+    windowId: 'notepad-window',
+    iconSrc: '/icons/notepad.png',
+    ...overrides,
+  };
+}
 
 export function makeWallpaperOption(overrides: Partial<WallpaperOption> = {}): WallpaperOption {
   return {
@@ -10,6 +22,16 @@ export function makeWallpaperOption(overrides: Partial<WallpaperOption> = {}): W
     label: 'Wallpaper 1',
     src: '/wallpapers/wp-1.jpg',
     thumbSrc: '/wallpapers/wp-1-thumb.jpg',
+    ...overrides,
+  };
+}
+
+export function makeApp(overrides: Partial<AppDefinition> = {}): AppDefinition {
+  return {
+    id: 'test',
+    title: 'test',
+    geometry: { defaultWidth: 600 },
+    render: () => null,
     ...overrides,
   };
 }
@@ -42,7 +64,7 @@ export function makeWindowChromeProps(
   overrides: Partial<WindowChromeProps> = {},
 ): WindowChromeProps {
   return {
-    state: makeWindowState(),
+    state: makeWindowState({ open: true }),
     focused: false,
     minWidth: 400,
     defaultWidth: 600,
@@ -68,6 +90,16 @@ export function makeBlogPost(overrides: Partial<BlogPostSummary> = {}): BlogPost
   };
 }
 
+export function makeNote(overrides: Partial<Note> = {}): Note {
+  return {
+    id: 'n1',
+    title: 'Title',
+    content: 'Content',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
 /** Minimal AppContext with vi.fn() callbacks; override pieces as needed. */
 export function makeAppContext(overrides: Partial<AppContext> = {}): AppContext {
   return {
@@ -76,6 +108,10 @@ export function makeAppContext(overrides: Partial<AppContext> = {}): AppContext 
     onOpenApp: vi.fn(),
     onOpenLink: vi.fn(),
     onOpenNote: vi.fn(),
+    noteOpenBridge: {
+      consumePendingNoteOpen: vi.fn(() => null),
+      subscribePendingNoteOpen: vi.fn(() => () => {}),
+    },
     findApp: vi.fn(() => undefined),
     browsers: {
       get: vi.fn(() => ({ url: null }) as never),

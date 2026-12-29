@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp } from '@desktop/wrappers';
-import AppLoading from '../AppLoading';
 
 const CvContent = lazy(() => import('./CvContent'));
 
@@ -11,9 +10,5 @@ export default defineApp({
   geometry: { defaultWidth: 520, defaultHeight: 480, initialZ: 12 },
   desktopIcon: { label: 'currículum', tooltip: 'Currículum' },
   taskbarTooltip: 'CV',
-  body: () => (
-    <Suspense fallback={<AppLoading />}>
-      <CvContent />
-    </Suspense>
-  ),
+  body: () => <CvContent />,
 });

@@ -21,7 +21,6 @@ describe('TaskbarClock', () => {
     const timeEl = container.querySelector('time');
 
     expect(timeEl).toBeTruthy();
-    // time string for 13:37 should be shown via the formatter
     expect(screen.getByText(timeFormatter.format(new Date('2026-06-02T13:37:00')))).toBeTruthy();
   });
 

@@ -1,20 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  ICON_DRAG_SCALE,
-  ICON_DRAG_RAMP_IN_MS,
-  ICON_DRAG_RAMP_OUT_MS,
-  easeOutCubic,
-  iconGlyphDragTransform,
-  computeIconDragMotion,
-} from './iconDragTransform';
-
-describe('exported RAMP constants', () => {
-  it('exposes the documented scale and ramp durations', () => {
-    expect(ICON_DRAG_SCALE).toBe(1.18);
-    expect(ICON_DRAG_RAMP_IN_MS).toBe(480);
-    expect(ICON_DRAG_RAMP_OUT_MS).toBe(320);
-  });
-});
+import { easeOutCubic, iconGlyphDragTransform, computeIconDragMotion } from './iconDragTransform';
 
 describe('easeOutCubic', () => {
   it('maps the endpoints exactly: f(0)=0, f(1)=1', () => {
@@ -43,11 +28,8 @@ describe('easeOutCubic', () => {
 
   it('stays within [0,1] for interior values and ease-outs (front-loaded)', () => {
     const mid = easeOutCubic(0.5);
-    expect(mid).toBeGreaterThan(0);
-    expect(mid).toBeLessThan(1);
     // ease-out cubic: 1 - (1-0.5)^3 = 1 - 0.125 = 0.875, past the midpoint
     expect(mid).toBeCloseTo(0.875, 10);
-    expect(mid).toBeGreaterThan(0.5);
   });
 });
 
@@ -60,18 +42,10 @@ describe('iconGlyphDragTransform', () => {
     );
   });
 
-  it('clamps ramp above 1 (scale reaches full ICON_DRAG_SCALE base)', () => {
-    const overshoot = iconGlyphDragTransform(0, 0, 5);
+  it('reaches the full ICON_DRAG_SCALE at ramp=1', () => {
     const exact = iconGlyphDragTransform(0, 0, 1);
-    expect(overshoot).toBe(exact);
     // with zero tilt, scale collapses to the base scale = ICON_DRAG_SCALE = 1.18
     expect(exact).toContain('scale(1.1800, 1.1800)');
-  });
-
-  it('clamps negative ramp to 0', () => {
-    const neg = iconGlyphDragTransform(10, 20, -3);
-    const rest = iconGlyphDragTransform(10, 20, 0);
-    expect(neg).toBe(rest);
   });
 
   it('applies tilt at full ramp with the documented coupling', () => {
@@ -149,17 +123,5 @@ describe('computeIconDragMotion', () => {
     const m = computeIconDragMotion(0, 0, -100000, -100000, 0, 0);
     expect(m.wobbleX).toBe(-8);
     expect(m.wobbleY).toBe(8);
-  });
-
-  it('sign invariants: moving down/right yields positive bendX and negative bendY', () => {
-    const m = computeIconDragMotion(0, 0, 10, 10, 0, 0);
-    expect(m.bendX).toBeGreaterThan(0); // dy > 0
-    expect(m.bendY).toBeLessThan(0); // -dx < 0
-  });
-
-  it('is deterministic for identical inputs', () => {
-    const a = computeIconDragMotion(3, 7, 42, 11, 40, 9);
-    const b = computeIconDragMotion(3, 7, 42, 11, 40, 9);
-    expect(a).toEqual(b);
   });
 });

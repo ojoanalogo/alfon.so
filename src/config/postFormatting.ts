@@ -1,20 +1,16 @@
-/**
- * Date formatters and layout constants shared by every place that lists posts:
- * the static blog index, PostPreview.astro, and the React PostListItem.
- */
-
-export const POST_DATE_MIN_WIDTH = 120;
-
+// Frontmatter dates are midnight UTC; a local time zone would show the day before in Mexico.
 export const postDateFormatter = new Intl.DateTimeFormat('es-MX', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 export const postLongDateFormatter = new Intl.DateTimeFormat('es-MX', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 export function formatReadingTime(minutes: number): string {

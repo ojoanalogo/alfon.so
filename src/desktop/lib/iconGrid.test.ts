@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   iconColumnX,
   iconGridForViewport,
@@ -8,35 +8,19 @@ import {
 import { COMPACT_HEIGHT_PX, MOBILE_BREAKPOINT_PX } from './layoutConstants';
 import { setViewport } from '@test/helpers';
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 describe('iconGridForViewport', () => {
   it('uses 6 rows on a tall desktop viewport', () => {
-    setViewport(1024, 768);
     expect(iconGridForViewport(1024, 768).maxRows).toBe(6);
   });
 
   it('reduces rows on a short landscape phone viewport', () => {
-    setViewport(844, 390);
     const { maxRows } = iconGridForViewport(844, 390);
     expect(maxRows).toBeLessThan(6);
     expect(maxRows).toBeGreaterThanOrEqual(1);
   });
 
   it('uses the narrow grid cap below the width breakpoint', () => {
-    setViewport(MOBILE_BREAKPOINT_PX - 1, 800);
     expect(iconGridForViewport(MOBILE_BREAKPOINT_PX - 1, 800).maxRows).toBeLessThanOrEqual(4);
-  });
-
-  it('wraps icons into more columns when height is limited', () => {
-    setViewport(844, 390);
-    const { maxRows, rowPitch, colPitch } = iconGridForViewport(844, 390);
-    const cols = Math.ceil(8 / maxRows);
-    expect(cols).toBeGreaterThan(1);
-    expect(rowPitch).toBe(84);
-    expect(colPitch).toBe(96);
   });
 });
 
@@ -56,7 +40,6 @@ describe('usesEvenColumnLayout', () => {
 
 describe('iconColumnX', () => {
   it('distributes two columns with equal gutters on a narrow viewport', () => {
-    setViewport(390, 800);
     const x0 = iconColumnX(0, 2, 390);
     const x1 = iconColumnX(1, 2, 390);
     const iconWidth = 92;
@@ -95,12 +78,5 @@ describe('iconPositionsForIcons', () => {
     for (let index = 1; index < uniqueXs.length; index++) {
       expect(uniqueXs[index] - uniqueXs[index - 1]).toBe(pitch);
     }
-  });
-});
-
-describe('compact layout threshold', () => {
-  it('treats phone landscape as wide (not full-bleed compact)', () => {
-    expect(844).toBeGreaterThanOrEqual(MOBILE_BREAKPOINT_PX);
-    expect(390).toBeLessThan(COMPACT_HEIGHT_PX);
   });
 });

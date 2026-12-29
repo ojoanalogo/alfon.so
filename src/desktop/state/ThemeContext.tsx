@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   applyThemePreference,
   ensureThemeRuntime,
@@ -14,21 +6,19 @@ import {
   getThemePreference,
   syncThemeFromPreference,
   THEME_CHANGE,
-  toggleThemePreference,
   type ThemeMode,
   type ThemePreference,
 } from '@/lib/theme';
 
-export type { ThemeMode, ThemePreference };
+export type { ThemePreference };
 
-export interface ThemeContextValue {
+interface ThemeContextValue {
   /** Stored preference; `system` follows OS light/dark. */
   preference: ThemePreference;
   /** Resolved light/dark applied to the document. */
   theme: ThemeMode;
   isDark: boolean;
   setTheme: (next: ThemePreference) => void;
-  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -58,25 +48,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const setTheme = useCallback((next: ThemePreference) => {
-    applyThemePreference(next);
-    setSnapshot(readSnapshot());
-  }, []);
-
-  const toggleTheme = useCallback(() => {
-    toggleThemePreference();
-    setSnapshot(readSnapshot());
-  }, []);
-
   const value = useMemo<ThemeContextValue>(
     () => ({
       preference,
       theme,
       isDark: theme === 'dark',
-      setTheme,
-      toggleTheme,
+      setTheme: applyThemePreference,
     }),
-    [preference, theme, setTheme, toggleTheme],
+    [preference, theme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

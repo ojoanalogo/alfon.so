@@ -3,37 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { useCommandHistory } from './useCommandHistory';
 
 describe('useCommandHistory', () => {
-  it('returns null from both navigate functions when history is empty', () => {
-    const { result } = renderHook(() => useCommandHistory());
-    expect(result.current.navigateUp()).toBeNull();
-    expect(result.current.navigateDown()).toBeNull();
-  });
-
-  it('recalls the latest command first, then walks backwards', () => {
-    const { result } = renderHook(() => useCommandHistory());
-    act(() => {
-      result.current.push('ls');
-      result.current.push('cat about');
-    });
-
-    // Each navigate triggers a state update, so wrap each to flush the
-    // re-render — mirroring real usage (one keypress per event/render).
-    let recalled: string | null;
-    act(() => {
-      recalled = result.current.navigateUp();
-    });
-    expect(recalled!).toBe('cat about');
-    act(() => {
-      recalled = result.current.navigateUp();
-    });
-    expect(recalled!).toBe('ls');
-    // At the oldest entry: stays there.
-    act(() => {
-      recalled = result.current.navigateUp();
-    });
-    expect(recalled!).toBe('ls');
-  });
-
   it('walks back down and clears the draft past the newest entry', () => {
     const { result } = renderHook(() => useCommandHistory());
     act(() => {

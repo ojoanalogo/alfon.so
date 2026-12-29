@@ -1,4 +1,5 @@
 import { Moon, Sun, type LucideProps } from 'lucide-react';
+import type { ThemePreference } from '@desktop/state/ThemeContext';
 
 type ThemeIconProps = Pick<LucideProps, 'className'>;
 
@@ -16,7 +17,7 @@ export function MoonIcon({ className = 'h-4 w-4' }: ThemeIconProps) {
 export function SystemIcon({ className = 'h-4 w-4' }: ThemeIconProps) {
   return (
     <svg
-      className={['theme-icon-system', className].filter(Boolean).join(' ')}
+      className={`theme-icon-system ${className}`}
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"
@@ -27,3 +28,9 @@ export function SystemIcon({ className = 'h-4 w-4' }: ThemeIconProps) {
     </svg>
   );
 }
+
+export const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof SystemIcon }[] = [
+  { value: 'system', label: 'Sistema', icon: SystemIcon },
+  { value: 'light', label: 'Claro', icon: SunIcon },
+  { value: 'dark', label: 'Oscuro', icon: MoonIcon },
+];

@@ -4,15 +4,13 @@ import ListItemIcon from './ListItemIcon';
 
 interface FolderListProps {
   items: ListItem[];
-  onOpen?: (id: string) => void;
-  className?: string;
-  showHeader?: boolean;
+  onOpen: (id: string) => void;
 }
 
 function FolderListHeader() {
   return (
     <li
-      className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] gap-2 border-b border-[color:var(--color-hairline)] bg-[rgb(229_231_235/0.35)] px-2 py-1 text-[0.5625rem] font-semibold tracking-[0.04em] text-muted uppercase max-sm:hidden dark:bg-[rgb(24_24_27/0.55)]"
+      className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] gap-2 border-b border-[color:var(--color-hairline)] bg-[rgb(229_231_235/0.35)] px-2 py-1 text-[0.5625rem] font-semibold tracking-[0.04em] text-muted uppercase dark:bg-[rgb(24_24_27/0.55)]"
       aria-hidden="true"
     >
       <span />
@@ -23,7 +21,7 @@ function FolderListHeader() {
   );
 }
 
-function FolderListRow({ item, onOpen }: { item: ListItem; onOpen?: (id: string) => void }) {
+function FolderListRow({ item, onOpen }: { item: ListItem; onOpen: (id: string) => void }) {
   const size = item.size ?? (item.isFolder ? '—' : fakeFileSize(item.id));
   const content = (
     <>
@@ -33,14 +31,14 @@ function FolderListRow({ item, onOpen }: { item: ListItem; onOpen?: (id: string)
       <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-primary">
         {item.label}
       </span>
-      <span className="whitespace-nowrap text-muted max-sm:hidden">{item.kind ?? '—'}</span>
-      <span className="min-w-[3.5rem] text-right whitespace-nowrap text-muted tabular-nums max-sm:hidden">
-        {size ?? '—'}
+      <span className="whitespace-nowrap text-muted">{item.kind ?? '—'}</span>
+      <span className="min-w-[3.5rem] text-right whitespace-nowrap text-muted tabular-nums">
+        {size}
       </span>
     </>
   );
 
-  if (item.disabled || !onOpen) {
+  if (item.disabled) {
     return <div className="folder-list__row folder-list__row--disabled">{content}</div>;
   }
 
@@ -51,18 +49,13 @@ function FolderListRow({ item, onOpen }: { item: ListItem; onOpen?: (id: string)
   );
 }
 
-export default function FolderList({ items, onOpen, className, showHeader }: FolderListProps) {
+export default function FolderList({ items, onOpen }: FolderListProps) {
   return (
     // role="list" is intentional: WebKit drops list semantics when list-style is
     // removed, so VoiceOver wouldn't announce this as a list without it.
     // eslint-disable-next-line jsx-a11y/no-redundant-roles
-    <ul
-      className={['folder-list m-0 list-none p-0 text-[0.6875rem]', className]
-        .filter(Boolean)
-        .join(' ')}
-      role="list"
-    >
-      {showHeader && <FolderListHeader />}
+    <ul className="folder-list" role="list">
+      <FolderListHeader />
       {items.map((item) => (
         <li key={item.id}>
           <FolderListRow item={item} onOpen={onOpen} />

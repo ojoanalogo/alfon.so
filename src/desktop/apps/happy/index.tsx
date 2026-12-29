@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp } from '@desktop/wrappers';
-import AppLoading from '../AppLoading';
 
 const HappyContent = lazy(() => import('./HappyContent'));
 
@@ -10,9 +9,5 @@ export default defineApp({
   iconKey: 'video',
   geometry: { defaultWidth: 600, initialZ: 16 },
   desktopIcon: false,
-  body: () => (
-    <Suspense fallback={<AppLoading />}>
-      <HappyContent />
-    </Suspense>
-  ),
+  body: () => <HappyContent />,
 });

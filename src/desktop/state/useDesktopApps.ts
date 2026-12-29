@@ -7,17 +7,14 @@ import type { BlogPostSummary, WindowDef } from '../types';
 export function useDesktopApps(posts: BlogPostSummary[]): {
   apps: AppDefinition[];
   defs: WindowDef[];
-  gamesReady: boolean;
 } {
   const [gameApps, setGameApps] = useState<AppDefinition[]>([]);
-  const [gamesReady, setGamesReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void loadGameApps().then((loaded) => {
       if (!cancelled) {
         setGameApps(loaded);
-        setGamesReady(true);
       }
     });
     return () => {
@@ -35,5 +32,5 @@ export function useDesktopApps(posts: BlogPostSummary[]): {
     [apps],
   );
 
-  return { apps, defs, gamesReady };
+  return { apps, defs };
 }

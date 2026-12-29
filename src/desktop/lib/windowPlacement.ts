@@ -13,18 +13,10 @@ function hashUnit(id: string, salt: number): number {
   return (Math.abs(hash) % 10_000) / 10_000;
 }
 
-function jitterOffsets(id: string | null, random: boolean): { x: number; y: number } {
-  if (random) {
-    return {
-      x: (Math.random() - 0.5) * 2 * JITTER_X,
-      y: (Math.random() - 0.5) * 2 * JITTER_Y,
-    };
-  }
-
-  const seed = id ?? 'window';
+function jitterOffsets(id: string): { x: number; y: number } {
   return {
-    x: (hashUnit(seed, 1) - 0.5) * 2 * JITTER_X,
-    y: (hashUnit(seed, 2) - 0.5) * 2 * JITTER_Y,
+    x: (hashUnit(id, 1) - 0.5) * 2 * JITTER_X,
+    y: (hashUnit(id, 2) - 0.5) * 2 * JITTER_Y,
   };
 }
 
@@ -33,12 +25,11 @@ export function positionNearCenter(
   viewportHeight: number,
   windowWidth: number,
   windowHeight: number,
-  windowId: string | null,
-  random = false,
+  windowId: string,
 ): { x: number; y: number } {
   const workHeight = viewportHeight - taskbarHeight(viewportWidth);
   const height = Math.max(MIN_HEIGHT, windowHeight);
-  const { x: jitterX, y: jitterY } = jitterOffsets(windowId, random);
+  const { x: jitterX, y: jitterY } = jitterOffsets(windowId);
 
   const centerX = (viewportWidth - windowWidth) / 2;
   const centerY = (workHeight - height) / 2;

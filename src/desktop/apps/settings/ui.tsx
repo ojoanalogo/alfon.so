@@ -12,7 +12,7 @@ export const SETTINGS_GROUP =
   'overflow-hidden rounded-lg border border-[color:var(--color-hairline)] bg-[rgb(255_255_255/0.42)] dark:bg-[rgb(24_24_27/0.55)]';
 
 /**
- * A label + optional hint on the left, a control on the right. In a narrow
+ * A label + hint on the left, a control on the right. In a narrow
  * window the control wraps under the label instead of squeezing the hint.
  */
 export function SettingsRow({
@@ -21,14 +21,14 @@ export function SettingsRow({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-[0.625rem]">
       <div className="min-w-[12rem] flex-1">
         <span className="block text-[0.6875rem] text-primary">{label}</span>
-        {hint && <span className="mt-[0.125rem] block text-[0.5625rem] text-muted">{hint}</span>}
+        <span className="mt-[0.125rem] block text-[0.5625rem] text-muted">{hint}</span>
       </div>
       {children}
     </div>
@@ -44,13 +44,13 @@ const SEG_ACTIVE =
 const SEG_IDLE = 'border-transparent text-muted hover:text-primary';
 const SEG_ICON = 'inline-flex shrink-0 items-center justify-center leading-none';
 
-export interface SegmentedOption<T extends string> {
+interface SegmentedOption<T extends string> {
   value: T;
   label: string;
-  icon?: ReactNode;
+  icon: ReactNode;
 }
 
-/** A single-select pill group (theme, icon size, spacing, sort, label tone…). */
+/** A single-select pill group. */
 export function SegmentedControl<T extends string>({
   options,
   selected,
@@ -72,11 +72,9 @@ export function SegmentedControl<T extends string>({
           aria-pressed={selected === option.value}
           onClick={() => onChange(option.value)}
         >
-          {option.icon ? (
-            <span className={SEG_ICON} aria-hidden="true">
-              {option.icon}
-            </span>
-          ) : null}
+          <span className={SEG_ICON} aria-hidden="true">
+            {option.icon}
+          </span>
           <span>{option.label}</span>
         </button>
       ))}

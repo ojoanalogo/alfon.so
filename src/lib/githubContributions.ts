@@ -16,7 +16,6 @@ export interface GithubContributions {
 }
 
 const FETCH_TIMEOUT_MS = 8_000;
-const EMPTY: Omit<GithubContributions, 'username' | 'profileUrl'> = { total: 0, days: [] };
 
 export function githubUsernameFromUrl(url: string): string | null {
   try {
@@ -34,7 +33,7 @@ export function githubUsernameFromSocialLinks(links: SocialLink[] = SOCIAL_LINKS
   return link ? githubUsernameFromUrl(link.url) : null;
 }
 
-export function githubProfileUrl(username: string): string {
+function githubProfileUrl(username: string): string {
   return `https://github.com/${username}`;
 }
 
@@ -64,6 +63,14 @@ export function parseContributionApiPayload(payload: unknown): ContributionDay[]
 }
 
 export function parseGithubContributionsHtml(html: string): ContributionDay[] {
+  // Each cell's count is only in the text of the tooltip that points at its id.
+  const countById = new Map<string, number>();
+  for (const [, id, count] of html.matchAll(
+    /<tool-tip\b[^>]*\sfor="([^"]+)"[^>]*>\s*([\d,]+) contribution/gi,
+  )) {
+    countById.set(id, Number(count.replaceAll(',', '')));
+  }
+
   const byDate = new Map<string, ContributionDay>();
   const tagRe = /<(?:rect|td)\b[^>]*>/gi;
   let match: RegExpExecArray | null;
@@ -72,10 +79,10 @@ export function parseGithubContributionsHtml(html: string): ContributionDay[] {
     const date = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/)?.[1];
     if (!date) continue;
     const levelMatch = tag.match(/data-level="([0-4])"/);
-    const countMatch = tag.match(/data-count="(\d+)"/);
+    const id = tag.match(/\sid="([^"]+)"/)?.[1] ?? '';
     byDate.set(date, {
       date,
-      count: countMatch ? Number(countMatch[1]) : 0,
+      count: countById.get(id) ?? 0,
       level: levelMatch ? asLevel(Number(levelMatch[1])) : 0,
     });
   }
@@ -88,29 +95,18 @@ export function totalFromPayload(payload: unknown, days: ContributionDay[]): num
     if (total && typeof total === 'object') {
       const lastYear = (total as { lastYear?: unknown }).lastYear;
       if (typeof lastYear === 'number') return lastYear;
-      const values = Object.values(total as Record<string, unknown>).filter(
-        (value): value is number => typeof value === 'number',
-      );
-      if (values.length === 1) return values[0];
     }
   }
   return days.reduce((sum, day) => sum + day.count, 0);
 }
 
 function emptyContributions(username: string): GithubContributions {
-  return { username, profileUrl: githubProfileUrl(username), ...EMPTY };
+  return { username, profileUrl: githubProfileUrl(username), total: 0, days: [] };
 }
 
-async function fetchJson(url: string): Promise<unknown | null> {
+async function fetchOk(url: string): Promise<Response | null> {
   const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) return null;
-  return response.json();
-}
-
-async function fetchText(url: string): Promise<string | null> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) return null;
-  return response.text();
+  return response.ok ? response : null;
 }
 
 /** Last-year contribution calendar. Failures return an empty series so builds stay green. */
@@ -121,9 +117,10 @@ export async function fetchGithubContributions(
 
   const encoded = encodeURIComponent(username);
   try {
-    const payload = await fetchJson(
+    const response = await fetchOk(
       `https://github-contributions-api.jogruber.de/v4/${encoded}?y=last`,
     );
+    const payload: unknown = await response?.json();
     const days = parseContributionApiPayload(payload);
     if (days.length > 0) {
       return {
@@ -138,7 +135,8 @@ export async function fetchGithubContributions(
   }
 
   try {
-    const html = await fetchText(`https://github.com/users/${encoded}/contributions`);
+    const response = await fetchOk(`https://github.com/users/${encoded}/contributions`);
+    const html = await response?.text();
     const days = html ? parseGithubContributionsHtml(html) : [];
     if (days.length > 0) {
       return {
@@ -158,12 +156,11 @@ export async function fetchGithubContributions(
 export function weeksFromDays(days: ContributionDay[]): Array<Array<ContributionDay | null>> {
   if (days.length === 0) return [];
 
-  const sorted = [...days].sort((left, right) => left.date.localeCompare(right.date));
-  const first = sorted[0];
+  const first = days[0];
   const leadingBlanks = new Date(`${first.date}T00:00:00Z`).getUTCDay();
   const padded: Array<ContributionDay | null> = [
     ...Array.from({ length: leadingBlanks }, () => null),
-    ...sorted,
+    ...days,
   ];
 
   const weeks: Array<Array<ContributionDay | null>> = [];
@@ -203,11 +200,9 @@ export function contributionStreaks(days: ContributionDay[]): {
 } {
   if (days.length === 0) return { current: 0, longest: 0 };
 
-  const sorted = [...days].sort((left, right) => left.date.localeCompare(right.date));
-
   let longest = 0;
   let run = 0;
-  for (const day of sorted) {
+  for (const day of days) {
     if (day.count > 0) {
       run += 1;
       if (run > longest) longest = run;
@@ -216,10 +211,10 @@ export function contributionStreaks(days: ContributionDay[]): {
     }
   }
 
-  let index = sorted.length - 1;
-  if (sorted[index].count === 0) index -= 1;
+  let index = days.length - 1;
+  if (days[index].count === 0) index -= 1;
   let current = 0;
-  while (index >= 0 && sorted[index].count > 0) {
+  while (index >= 0 && days[index].count > 0) {
     current += 1;
     index -= 1;
   }

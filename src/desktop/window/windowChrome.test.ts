@@ -17,6 +17,7 @@ const base = {
   windowClassName: undefined as string | undefined,
   open: true,
   minimized: false,
+  aside: false,
 };
 
 describe('resolveWindowChrome', () => {

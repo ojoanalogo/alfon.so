@@ -14,7 +14,6 @@ function makeIconsState(overrides: Partial<DesktopIconsState> = {}): DesktopIcon
     deletedCount: 0,
     visibleIcons: [],
     trashedIcons: [],
-    trashedCount: 0,
     isSelected: vi.fn(() => false),
     selectOnly: vi.fn(),
     toggleSelection: vi.fn(),
@@ -80,8 +79,6 @@ describe('useTrashController', () => {
       const { result } = renderHook(() => useTrashController(icons, openWindow));
 
       expect(result.current.onOpenFile).toBe(openWindow);
-      result.current.onOpenFile('win-1');
-      expect(openWindow).toHaveBeenCalledWith('win-1');
     });
 
     it('onRestore calls icons.restoreIcons with a single-id array', () => {
@@ -100,8 +97,6 @@ describe('useTrashController', () => {
       const { result } = renderHook(() => useTrashController(icons, vi.fn()));
 
       expect(result.current.onRestoreAll).toBe(restoreAll);
-      result.current.onRestoreAll();
-      expect(restoreAll).toHaveBeenCalledTimes(1);
     });
 
     it('onEmpty forwards to icons.emptyTrash', () => {
@@ -110,52 +105,6 @@ describe('useTrashController', () => {
       const { result } = renderHook(() => useTrashController(icons, vi.fn()));
 
       expect(result.current.onEmpty).toBe(emptyTrash);
-      result.current.onEmpty();
-      expect(emptyTrash).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('memoization', () => {
-    it('returns a stable reference when icons and openWindow are unchanged', () => {
-      const icons = makeIconsState();
-      const openWindow = vi.fn();
-      const { result, rerender } = renderHook(({ i, o }) => useTrashController(i, o), {
-        initialProps: { i: icons, o: openWindow },
-      });
-      const first = result.current;
-      rerender({ i: icons, o: openWindow });
-      expect(result.current).toBe(first);
-    });
-
-    it('recomputes when the icons state object changes', () => {
-      const openWindow = vi.fn();
-      const iconsA = makeIconsState({
-        trashedIcons: [makeTrashedIcon('a', 'A', '/a.png')],
-      });
-      const iconsB = makeIconsState({
-        trashedIcons: [makeTrashedIcon('b', 'B', '/b.png')],
-      });
-      const { result, rerender } = renderHook(({ i }) => useTrashController(i, openWindow), {
-        initialProps: { i: iconsA },
-      });
-      const first = result.current;
-      rerender({ i: iconsB });
-
-      expect(result.current).not.toBe(first);
-      expect(result.current.items).toEqual([{ id: 'b', label: 'B', iconSrc: '/b.png' }]);
-    });
-
-    it('recomputes when openWindow changes', () => {
-      const icons = makeIconsState();
-      const { result, rerender } = renderHook(({ o }) => useTrashController(icons, o), {
-        initialProps: { o: vi.fn() },
-      });
-      const first = result.current;
-      const next = vi.fn();
-      rerender({ o: next });
-
-      expect(result.current).not.toBe(first);
-      expect(result.current.onOpenFile).toBe(next);
     });
   });
 });

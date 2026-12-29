@@ -1,8 +1,9 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { dismissingEvents } from '../useDismiss';
 
 const DRAG_THRESHOLD = 4;
 
-export interface MarqueeRect {
+interface MarqueeRect {
   left: number;
   top: number;
   width: number;
@@ -16,6 +17,8 @@ interface MarqueeDrag {
   surfaceLeft: number;
   surfaceTop: number;
   moved: boolean;
+  /** The press closed an open menu, so it is not a desktop click. */
+  dismissedMenu: boolean;
 }
 
 interface UseMarqueeSelectionOptions {
@@ -47,6 +50,8 @@ export function useMarqueeSelection({
 }: UseMarqueeSelectionOptions): {
   marquee: MarqueeRect | null;
   surfaceHandlers: MarqueeSurfaceHandlers;
+  /** Drop the current press, e.g. when it opens the context menu. */
+  cancelPress: () => void;
 } {
   const [marquee, setMarquee] = useState<MarqueeRect | null>(null);
   const marqueeDrag = useRef<MarqueeDrag | null>(null);
@@ -61,6 +66,7 @@ export function useMarqueeSelection({
       surfaceLeft: rect.left,
       surfaceTop: rect.top,
       moved: false,
+      dismissedMenu: dismissingEvents.has(event.nativeEvent),
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -99,14 +105,19 @@ export function useMarqueeSelection({
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (!drag.moved) {
       clearSelection();
-      onDesktopClick?.();
+      if (event.type === 'pointerup' && !drag.dismissedMenu) onDesktopClick?.();
     }
+    cancelPress();
+  }
+
+  function cancelPress() {
     marqueeDrag.current = null;
     setMarquee(null);
   }
 
   return {
     marquee,
+    cancelPress,
     surfaceHandlers: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,

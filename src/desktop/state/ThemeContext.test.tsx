@@ -1,25 +1,15 @@
 import { renderHook, act, render } from '@testing-library/react';
 import { STORAGE } from '@/lib/storage';
 import { THEME_CHANGE } from '@/lib/theme';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ThemeProvider, useTheme } from './ThemeContext';
-import { stubMatchMedia } from '@test/helpers';
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return <ThemeProvider>{children}</ThemeProvider>;
 }
 
-beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
-  delete document.documentElement.dataset.themePreference;
-  // jsdom has no matchMedia; stub it to "light" (does not match dark).
-  stubMatchMedia();
-});
-
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.restoreAllMocks();
 });
 
 describe('ThemeProvider + useTheme', () => {
@@ -38,20 +28,24 @@ describe('ThemeProvider + useTheme', () => {
   });
 
   it('resolves system preference to dark when the OS prefers dark', () => {
-    stubMatchMedia(true);
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
     const { result } = renderHook(() => useTheme(), { wrapper });
     expect(result.current.preference).toBe('system');
     expect(result.current.theme).toBe('dark');
     expect(result.current.isDark).toBe(true);
   });
 
-  it('toggleTheme flips light → dark and persists the override', () => {
+  it('setTheme("dark") switches from light and persists the override', () => {
     localStorage.setItem(STORAGE.theme, 'light');
     const { result } = renderHook(() => useTheme(), { wrapper });
     expect(result.current.theme).toBe('light');
 
     act(() => {
-      result.current.toggleTheme();
+      result.current.setTheme('dark');
     });
 
     expect(result.current.theme).toBe('dark');
@@ -59,19 +53,6 @@ describe('ThemeProvider + useTheme', () => {
     expect(result.current.isDark).toBe(true);
     expect(localStorage.getItem(STORAGE.theme)).toBe('dark');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-  });
-
-  it('setTheme("system") clears the stored override', () => {
-    localStorage.setItem(STORAGE.theme, 'dark');
-    const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.preference).toBe('dark');
-
-    act(() => {
-      result.current.setTheme('system');
-    });
-
-    expect(result.current.preference).toBe('system');
-    expect(localStorage.getItem(STORAGE.theme)).toBeNull();
   });
 
   it('re-syncs every consumer when a theme-change event fires', () => {

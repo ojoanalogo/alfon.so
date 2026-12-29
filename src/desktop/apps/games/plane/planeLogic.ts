@@ -1,12 +1,14 @@
+import { clamp } from '@desktop/lib/geometry';
+
 export const WIDTH = 320;
 export const HEIGHT = 400;
 export const PLANE_W = 28;
 export const PLANE_H = 20;
-export const OBSTACLE_W = 36;
+const OBSTACLE_W = 36;
 export const OBSTACLE_H = 16;
 export const TICK_MS = 16;
 
-export type Obstacle = { x: number; y: number; w: number; h: number };
+type Obstacle = { x: number; y: number; w: number; h: number };
 
 export type GameState = {
   planeX: number;
@@ -26,7 +28,7 @@ export function initialState(): GameState {
   };
 }
 
-export function spawnObstacle(): Obstacle {
+function spawnObstacle(): Obstacle {
   const w = OBSTACLE_W + Math.floor(Math.random() * 20);
   return {
     x: Math.random() * (WIDTH - w),
@@ -52,7 +54,7 @@ export function rectsOverlap(
 export function stepGame(prev: GameState, move: number): GameState {
   if (prev.gameOver) return prev;
 
-  const planeX = Math.max(0, Math.min(WIDTH - PLANE_W, prev.planeX + move));
+  const planeX = clamp(prev.planeX + move, 0, WIDTH - PLANE_W);
   const planeY = HEIGHT - PLANE_H - 16;
   const tick = prev.tick + 1;
   let obstacles = prev.obstacles

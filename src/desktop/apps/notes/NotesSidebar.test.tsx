@@ -1,17 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { makeNote } from '@test/factories';
 import NotesSidebar from './NotesSidebar';
-import type { Note } from './types';
-
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 'n1',
-    title: 'My note',
-    content: 'first line\nsecond line',
-    updatedAt: '2026-01-01T08:30:00.000Z',
-    ...overrides,
-  };
-}
 
 function setup(props: Partial<React.ComponentProps<typeof NotesSidebar>> = {}) {
   const onQueryChange = vi.fn();
@@ -22,23 +12,18 @@ function setup(props: Partial<React.ComponentProps<typeof NotesSidebar>> = {}) {
       notes={props.notes ?? [makeNote()]}
       activeId={props.activeId ?? null}
       query={props.query ?? ''}
-      onQueryChange={props.onQueryChange ?? onQueryChange}
-      onSelect={props.onSelect ?? onSelect}
-      onCreate={props.onCreate ?? onCreate}
+      onQueryChange={onQueryChange}
+      onSelect={onSelect}
+      onCreate={onCreate}
     />,
   );
   return { ...result, onQueryChange, onSelect, onCreate };
 }
 
 describe('NotesSidebar', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
   it('renders the empty state when there are no notes', () => {
     const { container } = setup({ notes: [] });
     expect(screen.getByText('Sin notas aún.')).toBeTruthy();
-    // no note item buttons rendered
     expect(container.querySelector('.notes-sidebar__item')).toBeNull();
   });
 
@@ -59,7 +44,6 @@ describe('NotesSidebar', () => {
     const long = 'x'.repeat(80);
     setup({ notes: [makeNote({ content: `${long}\nignored` })] });
     expect(screen.getByText('x'.repeat(48))).toBeTruthy();
-    // the 80-char string is not shown in full
     expect(screen.queryByText(long)).toBeNull();
   });
 
@@ -77,7 +61,7 @@ describe('NotesSidebar', () => {
     expect(onSelect).toHaveBeenCalledWith('pick-me');
   });
 
-  it('marks the active note with the highlight classes', () => {
+  it('marks the active note with aria-current', () => {
     const notes = [makeNote({ id: 'a', title: 'Alpha' }), makeNote({ id: 'b', title: 'Beta' })];
     const { container } = setup({ notes, activeId: 'b' });
     const items = container.querySelectorAll('.notes-sidebar__item');

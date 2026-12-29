@@ -1,29 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { DesktopIconDefinition } from '@/config';
-import {
-  DESKTOP_ICON_URLS,
-  resolveIconUrl,
-  resolveDesktopIcons,
-  type DesktopIconUrls,
-} from './desktopIcons';
+import { resolveIconUrl, resolveDesktopIcons, type DesktopIconUrls } from './desktopIcons';
 
 afterEach(() => {
   vi.unstubAllEnvs();
-});
-
-describe('DESKTOP_ICON_URLS', () => {
-  it('provides non-empty icon urls', () => {
-    for (const value of Object.values(DESKTOP_ICON_URLS)) {
-      expect(value.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('includes the expected well-known keys', () => {
-    expect(DESKTOP_ICON_URLS).toHaveProperty('about');
-    expect(DESKTOP_ICON_URLS).toHaveProperty('trash');
-    expect(DESKTOP_ICON_URLS).toHaveProperty('terminal');
-    expect(DESKTOP_ICON_URLS).toHaveProperty('contacto');
-  });
 });
 
 describe('resolveIconUrl', () => {
@@ -90,7 +70,6 @@ describe('resolveDesktopIcons', () => {
         id: 'about',
         label: 'About Me',
         windowId: 'about-window',
-        defaultOpen: true,
         tooltip: 'Open about',
       }),
     ];
@@ -98,34 +77,8 @@ describe('resolveDesktopIcons', () => {
     expect(icon.id).toBe('about');
     expect(icon.label).toBe('About Me');
     expect(icon.windowId).toBe('about-window');
-    expect(icon.defaultOpen).toBe(true);
     expect(icon.tooltip).toBe('Open about');
     expect(icon.iconSrc).toBe('/icons/about.png');
-  });
-
-  it('maps multiple definitions independently', () => {
-    const defs = [
-      makeDef({ id: 'about' }),
-      makeDef({ id: 'blog', iconKey: 'blog' }),
-      makeDef({ id: 'x', iconUrl: '/direct/x.png' }),
-    ];
-    const result = resolveDesktopIcons(defs, urls);
-    expect(result.map((r) => r.iconSrc)).toEqual([
-      '/icons/about.png',
-      '/icons/blog.png',
-      '/direct/x.png',
-    ]);
-  });
-
-  it('returns an empty array for empty definitions', () => {
-    expect(resolveDesktopIcons([], urls)).toEqual([]);
-  });
-
-  it('returns "" for an unresolvable key in production (DEV false)', () => {
-    vi.stubEnv('DEV', false);
-    const defs = [makeDef({ id: 'nope' })];
-    const [icon] = resolveDesktopIcons(defs, urls);
-    expect(icon.iconSrc).toBe('');
   });
 
   it('throws in DEV when a definition resolves to an unknown key', () => {

@@ -10,49 +10,27 @@ function renderExplorer(
     title = 'My Explorer',
     children = <p>explorer body</p>,
     defaultMode,
-    bodyClassName,
   }: {
     title?: string;
     children?: React.ReactNode;
     defaultMode?: ExplorerViewMode;
-    bodyClassName?: string;
   } = {},
 ) {
   const props = makeWindowChromeProps({
     state: makeWindowState({ open: true }),
     ...overrides,
   });
-  const utils = render(
-    <ExplorerWindow
-      title={title}
-      defaultMode={defaultMode}
-      bodyClassName={bodyClassName}
-      {...props}
-    >
+  return render(
+    <ExplorerWindow title={title} defaultMode={defaultMode} {...props}>
       {children}
     </ExplorerWindow>,
   );
-  return { ...utils, props };
 }
 
 describe('ExplorerWindow', () => {
-  it('renders the title text from the explorer titlebar content', () => {
-    renderExplorer({}, { title: 'Projects' });
-    // The title appears in ExplorerTitleContent's span (via titleContent),
-    // not the default Window title text.
-    expect(screen.getByText('Projects')).toBeTruthy();
-  });
-
   it('renders the provided children inside the window body', () => {
     renderExplorer({}, { children: <span>my children node</span> });
     expect(screen.getByText('my children node')).toBeTruthy();
-  });
-
-  it('renders the LayoutSwitcher toolbar in the titlebar', () => {
-    renderExplorer();
-    expect(screen.getByRole('toolbar', { name: 'Cambiar vista' })).toBeTruthy();
-    expect(screen.getByTitle('Vista de iconos')).toBeTruthy();
-    expect(screen.getByTitle('Vista de lista')).toBeTruthy();
   });
 
   it('defaults to grid mode: grid layout body class + grid button pressed', () => {
@@ -91,13 +69,6 @@ describe('ExplorerWindow', () => {
     const body = container.querySelector('.card-body') as HTMLElement;
     expect(body.className.includes('card-body--explorer-grid')).toBe(true);
     expect(screen.getByTitle('Vista de iconos').getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('merges a caller-supplied bodyClassName with the layout class', () => {
-    const { container } = renderExplorer({}, { bodyClassName: 'caller-body' });
-    const body = container.querySelector('.card-body') as HTMLElement;
-    expect(body.className.includes('caller-body')).toBe(true);
-    expect(body.className.includes('card-body--explorer-grid')).toBe(true);
   });
 
   it('forwards window chrome props: id is exposed via data-window-id', () => {

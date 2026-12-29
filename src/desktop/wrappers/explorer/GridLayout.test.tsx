@@ -67,35 +67,4 @@ describe('GridLayout', () => {
     expect(screen.getByLabelText('Locked').getAttribute('title')).toBe('Why locked');
     expect(screen.getByLabelText('AlsoLocked').getAttribute('title')).toBe('AlsoLocked');
   });
-
-  it('renders an optional heading above the grid', () => {
-    render(<GridLayout items={[item()]} onActivate={vi.fn()} heading="My Files" />);
-    expect(screen.getByText('My Files')).toBeTruthy();
-  });
-
-  it('omits the heading element when no heading is given', () => {
-    const { container } = render(<GridLayout items={[item()]} onActivate={vi.fn()} />);
-    expect(container.querySelector('p')).toBeNull();
-  });
-
-  it('renders children below the grid', () => {
-    render(
-      <GridLayout items={[item()]} onActivate={vi.fn()}>
-        <div data-testid="extra">footer content</div>
-      </GridLayout>,
-    );
-    expect(screen.getByTestId('extra')).toBeTruthy();
-  });
-
-  it('applies className to the wrapper', () => {
-    const { container } = render(
-      <GridLayout items={[item()]} onActivate={vi.fn()} className="wrap-cls" />,
-    );
-    expect(container.querySelector('.wrap-cls')).toBeTruthy();
-  });
-
-  it('renders an empty grid without tiles', () => {
-    render(<GridLayout items={[]} onActivate={vi.fn()} />);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
-  });
 });

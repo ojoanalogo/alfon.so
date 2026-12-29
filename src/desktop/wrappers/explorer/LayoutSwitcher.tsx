@@ -24,7 +24,6 @@ export default function LayoutSwitcher({ mode, onChange }: LayoutSwitcherProps) 
         className={`${SWITCH_BTN} ${mode === 'grid' ? SWITCH_BTN_ACTIVE : SWITCH_BTN_IDLE}`}
         aria-pressed={mode === 'grid'}
         title="Vista de iconos"
-        onPointerDown={(event) => event.stopPropagation()}
         onClick={() => onChange('grid')}
       >
         ⊞
@@ -34,7 +33,6 @@ export default function LayoutSwitcher({ mode, onChange }: LayoutSwitcherProps) 
         className={`${SWITCH_BTN} ${mode === 'list' ? SWITCH_BTN_ACTIVE : SWITCH_BTN_IDLE}`}
         aria-pressed={mode === 'list'}
         title="Vista de lista"
-        onPointerDown={(event) => event.stopPropagation()}
         onClick={() => onChange('list')}
       >
         ☰

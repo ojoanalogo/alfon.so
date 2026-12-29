@@ -1,21 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import NotesEditor, { type NoteViewMode } from './NotesEditor';
-import type { Note } from './types';
+import { describe, expect, it, vi } from 'vitest';
+import { makeNote } from '@test/factories';
+import NotesEditor from './NotesEditor';
 
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 'n1',
-    title: 'Title',
-    content: '# Heading\n\nbody',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
-
-function setup(
-  props: Partial<React.ComponentProps<typeof NotesEditor>> & { mode?: NoteViewMode } = {},
-) {
+function setup(props: Partial<React.ComponentProps<typeof NotesEditor>> = {}) {
   const onModeChange = vi.fn();
   const onChange = vi.fn();
   const onDelete = vi.fn();
@@ -24,20 +12,16 @@ function setup(
     <NotesEditor
       note={'note' in props ? (props.note ?? null) : makeNote()}
       mode={props.mode ?? 'preview'}
-      onModeChange={props.onModeChange ?? onModeChange}
-      onChange={props.onChange ?? onChange}
-      onDelete={props.onDelete ?? onDelete}
-      onCreate={props.onCreate ?? onCreate}
+      onModeChange={onModeChange}
+      onChange={onChange}
+      onDelete={onDelete}
+      onCreate={onCreate}
     />,
   );
   return { ...result, onModeChange, onChange, onDelete, onCreate };
 }
 
 describe('NotesEditor', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
   describe('empty state (no note)', () => {
     it('renders the empty prompt and create button instead of an editor', () => {
       const { container } = setup({ note: null });
@@ -64,7 +48,6 @@ describe('NotesEditor', () => {
       expect(screen.getByText('My Title')).toBeTruthy();
       const article = container.querySelector('.notes-editor__preview article');
       expect(article).toBeTruthy();
-      // marked turns "# Hello" into an <h1> and the paragraph into <p>
       expect(article?.querySelector('h1')?.textContent).toBe('Hello');
       expect(article?.innerHTML.includes('<p>world</p>')).toBe(true);
     });
@@ -130,17 +113,11 @@ describe('NotesEditor', () => {
   });
 
   describe('delete flow', () => {
-    it('does not show the confirm modal until "Eliminar" is clicked', () => {
-      setup({ mode: 'preview' });
-      expect(screen.queryByText('Eliminar nota')).toBeNull();
-    });
-
     it('opens the confirm modal and fires onDelete with the note id on confirm', () => {
       const { onDelete } = setup({
         note: makeNote({ id: 'del-1', title: 'Doomed' }),
         mode: 'preview',
       });
-      // toolbar "Eliminar" button opens the modal
       fireEvent.click(screen.getByText('Eliminar'));
       expect(screen.getByText('Eliminar nota')).toBeTruthy();
       // confirm button inside the modal is also labelled "Eliminar"

@@ -7,7 +7,7 @@ interface TerminalAppProps {
   posts: BlogPostSummary[];
   focused?: boolean;
   onOpenApp?: (id: string) => void;
-  onOpenNote?: (noteId: string, mode?: 'preview' | 'edit') => void;
+  onOpenNote?: (noteId: string) => void;
 }
 
 function TerminalLine({ line }: { line: string }) {
@@ -73,22 +73,18 @@ export default function TerminalApp({
   }, [blocks]);
 
   function submitCommand() {
-    const trimmed = draft.trim();
-    if (!trimmed) return;
-
-    const result = runTerminalCommand(trimmed, { posts });
-
-    pushHistory(trimmed);
-    setDraft('');
-
+    const result = runTerminalCommand(draft, { posts });
     if (!result) return;
+
+    pushHistory(draft.trim());
+    setDraft('');
 
     if ('clear' in result) {
       setBlocks([]);
     } else {
       setBlocks((prev) => [...prev, ...result.blocks, { kind: 'output', lines: [''] }]);
       if (result.action?.type === 'openNote') {
-        onOpenNote?.(result.action.noteId, 'edit');
+        onOpenNote?.(result.action.noteId);
         onOpenApp?.('notes');
       }
     }

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchGithubContributions,
-  githubProfileUrl,
   githubUsernameFromSocialLinks,
   githubUsernameFromUrl,
   contributionStreaks,
@@ -50,12 +49,6 @@ describe('githubUsernameFromSocialLinks', () => {
   });
 });
 
-describe('githubProfileUrl', () => {
-  it('builds the profile url', () => {
-    expect(githubProfileUrl('ojoanalogo')).toBe('https://github.com/ojoanalogo');
-  });
-});
-
 describe('parseContributionApiPayload', () => {
   it('keeps valid days and sorts them', () => {
     const days = parseContributionApiPayload({
@@ -81,14 +74,19 @@ describe('parseContributionApiPayload', () => {
 });
 
 describe('parseGithubContributionsHtml', () => {
-  it('reads date and level from calendar cells', () => {
+  it('reads dates and levels from calendar cells and counts from their tooltips', () => {
     const html = `
-      <td data-date="2026-01-02" data-level="2" data-count="4"></td>
-      <rect data-level="1" data-date="2026-01-01"></rect>
+      <td data-date="2026-01-02" id="day-0-1" data-level="4" class="ContributionCalendar-day"></td>
+      <tool-tip id="tooltip-1" for="day-0-1" class="sr-only">1,204 contributions on January 2nd.</tool-tip>
+      <td data-date="2026-01-01" id="day-0-0" data-level="0" class="ContributionCalendar-day"></td>
+      <tool-tip id="tooltip-0" for="day-0-0" class="sr-only">No contributions on January 1st.</tool-tip>
+      <td data-date="2026-01-03" id="day-0-2" data-level="1" class="ContributionCalendar-day"></td>
+      <tool-tip id="tooltip-2" for="day-0-2" class="sr-only">1 contribution on January 3rd.</tool-tip>
     `;
     expect(parseGithubContributionsHtml(html)).toEqual([
-      day('2026-01-01', 0, 1),
-      day('2026-01-02', 4, 2),
+      day('2026-01-01', 0, 0),
+      day('2026-01-02', 1204, 4),
+      day('2026-01-03', 1, 1),
     ]);
   });
 });
@@ -169,8 +167,10 @@ describe('monthLabelsForWeeks', () => {
       days.push(day(date.toISOString().slice(0, 10)));
     }
     const labels = monthLabelsForWeeks(weeksFromDays(days));
-    expect(labels[0]).toEqual({ index: 0, label: 'ene' });
-    expect(labels.some((label) => label.label === 'feb')).toBe(true);
+    expect(labels).toEqual([
+      { index: 0, label: 'ene' },
+      { index: 4, label: 'feb' },
+    ]);
   });
 });
 
@@ -206,7 +206,8 @@ describe('fetchGithubContributions', () => {
       })
       .mockResolvedValueOnce({
         ok: true,
-        text: async () => '<td data-date="2026-02-01" data-level="3" data-count="8"></td>',
+        text: async () =>
+          '<td data-date="2026-02-01" id="day-0-0" data-level="3"></td><tool-tip for="day-0-0">8 contributions on February 1st.</tool-tip>',
       });
     vi.stubGlobal('fetch', fetchMock);
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { STORAGE } from '@/lib/storage';
 import { render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -7,7 +7,6 @@ import { WallpaperProvider } from '../state/WallpaperContext';
 import { ThemeProvider } from '../state/ThemeContext';
 import type { WallpaperOption } from '../types';
 import { makeWallpaperOption } from '@test/factories';
-import { stubMatchMedia } from '@test/helpers';
 
 function renderWallpaper(wallpapers: WallpaperOption[]) {
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -19,25 +18,15 @@ function renderWallpaper(wallpapers: WallpaperOption[]) {
 }
 
 describe('DesktopWallpaper', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    // ThemeProvider (wrapping WallpaperProvider) calls matchMedia, absent in jsdom.
-    stubMatchMedia();
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
   });
 
   it('renders a decorative background container', () => {
     const { container } = renderWallpaper([]);
 
     const background = container.firstElementChild as HTMLElement;
-    expect(background).toBeTruthy();
     expect(background.getAttribute('aria-hidden')).toBe('true');
-    expect(background.className).toContain('absolute');
-    expect(background.className).toContain('inset-0');
   });
 
   it('applies the resolved desktop background color when no wallpaper is active', () => {
@@ -65,17 +54,12 @@ describe('DesktopWallpaper', () => {
     class FakeImage {
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
-      private _src = '';
-      set src(value: string) {
-        this._src = value;
+      set src(_value: string) {
         // Fire load on the next microtask so React effects have committed.
         queueMicrotask(() => this.onload?.());
       }
-      get src() {
-        return this._src;
-      }
     }
-    vi.stubGlobal('Image', FakeImage as unknown as typeof Image);
+    vi.stubGlobal('Image', FakeImage);
 
     localStorage.setItem(STORAGE.wallpaper, 'wp-1');
     const { container } = renderWallpaper([wallpaper]);
@@ -87,19 +71,8 @@ describe('DesktopWallpaper', () => {
     });
 
     expect(img.getAttribute('src')).toBe('/wallpapers/wp-1.jpg');
-    // Decorative image: empty alt, async decoding.
     expect(img.getAttribute('alt')).toBe('');
     expect(img.getAttribute('decoding')).toBe('async');
-  });
-
-  it('does not render an image when a wallpaper id is stored but unavailable', () => {
-    // Stored id is not in the provided wallpaper list -> resolves to no wallpaper.
-    localStorage.setItem(STORAGE.wallpaper, 'missing');
-    const { container } = renderWallpaper([makeWallpaperOption({ id: 'wp-1' })]);
-
-    expect(container.querySelector('[data-desktop-wallpaper]')).toBeNull();
-    const background = container.firstElementChild as HTMLElement;
-    expect(background.style.backgroundColor).toBe('var(--color-background)');
   });
 
   it('uses a concrete color value when a desktop color preference is stored', () => {

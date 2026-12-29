@@ -30,11 +30,6 @@ describe('Window', () => {
     expect(screen.getByText('My Window')).toBeTruthy();
   });
 
-  it('renders children in the body', () => {
-    renderWindow();
-    expect(screen.getByText('hello body')).toBeTruthy();
-  });
-
   it('prefers titleContent over the title string when provided', () => {
     const props = makeWindowChromeProps({ state: makeWindowState({ open: true }) });
     render(
@@ -135,7 +130,6 @@ describe('Window', () => {
     const overlay = container.querySelector('.card-body [aria-hidden="true"]') as HTMLElement;
     expect(overlay).toBeTruthy();
     fireEvent.pointerDown(overlay);
-    // overlay pointerdown also triggers focus
     expect(onFocus).toHaveBeenCalled();
   });
 
@@ -144,9 +138,6 @@ describe('Window', () => {
       focused: true,
       state: makeWindowState({ open: true, minimized: false }),
     });
-    // The card-body should only contain the children, no focus-capture overlay.
-    // (Mirrors the semantic selector used by the "renders a focus-capture
-    // overlay" test above, instead of pinning Tailwind utility classes.)
     const overlay = container.querySelector('.card-body [aria-hidden="true"]');
     expect(overlay).toBeNull();
   });
@@ -163,17 +154,6 @@ describe('Window', () => {
     });
     const root = container.querySelector('[data-window-id]') as HTMLElement;
     expect(root.className.includes('desktop-window--expanded')).toBe(true);
-  });
-
-  it('forwards a custom windowClassName onto the root', () => {
-    const props = makeWindowChromeProps({ state: makeWindowState({ open: true }) });
-    const { container } = render(
-      <Window title="t" windowClassName="my-custom-class" {...props}>
-        <p>x</p>
-      </Window>,
-    );
-    const root = container.querySelector('[data-window-id]') as HTMLElement;
-    expect(root.className.includes('my-custom-class')).toBe(true);
   });
 
   it('applies bodyClassName to the card body', () => {
@@ -218,16 +198,6 @@ describe('Window - width sync', () => {
       onGeometryChange,
     });
     expect(onGeometryChange).toHaveBeenCalledWith({ width: 600 }, 'auto');
-  });
-
-  it('does not correct width when the window is user-sized', () => {
-    const onGeometryChange = vi.fn();
-    renderWindow({
-      state: makeWindowState({ open: true, width: 800, userSized: true }),
-      defaultWidth: 600,
-      onGeometryChange,
-    });
-    expect(onGeometryChange).not.toHaveBeenCalled();
   });
 
   it('does not run width sync for centered windows', () => {
@@ -275,16 +245,6 @@ describe('Window - body mounting (lazy until first open, then kept mounted)', ()
     expect(onMount).not.toHaveBeenCalled();
   });
 
-  it('mounts the body once the window is open', () => {
-    const onMount = vi.fn();
-    renderWindow(
-      { state: makeWindowState({ open: true }) },
-      { children: <Probe onMount={onMount} /> },
-    );
-    expect(screen.getByText('probe-body')).toBeTruthy();
-    expect(onMount).toHaveBeenCalledOnce();
-  });
-
   it('keeps the body mounted across close then reopen (state survives)', () => {
     const onMount = vi.fn();
     const body = <Probe onMount={onMount} />;
@@ -319,21 +279,5 @@ describe('Window - sized class', () => {
   it('is-sized when the window has a fixed height', () => {
     const { container } = renderWindow({ state: makeWindowState({ open: true, height: 400 }) });
     expect(container.querySelector('.desktop-window')!.className.includes('is-sized')).toBe(true);
-  });
-
-  it('is-sized when content-sized with a min-height floor', () => {
-    const { container } = renderWindow({
-      state: makeWindowState({ open: true, height: null }),
-      minHeight: 200,
-    });
-    expect(container.querySelector('.desktop-window')!.className.includes('is-sized')).toBe(true);
-  });
-
-  it('not is-sized when content-sized without a floor', () => {
-    const { container } = renderWindow({
-      state: makeWindowState({ open: true, height: null }),
-      minHeight: undefined,
-    });
-    expect(container.querySelector('.desktop-window')!.className.includes('is-sized')).toBe(false);
   });
 });

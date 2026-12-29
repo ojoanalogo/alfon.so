@@ -1,7 +1,5 @@
 import { readStorageItem, removeStorageItem, STORAGE_KEYS, writeStorageItem } from './storage';
 
-export const WINDOW_TRANSPARENCY_CHANGE = 'window-transparency-change';
-
 /**
  * Slider level, 0–100. CSS scales it so 100 is 30% real transparency
  * (`--window-glass` in global.css). The default 80 is 24%, the original look.
@@ -10,7 +8,7 @@ export const DEFAULT_WINDOW_TRANSPARENCY = 80;
 export const MIN_WINDOW_TRANSPARENCY = 0;
 export const MAX_WINDOW_TRANSPARENCY = 100;
 
-export function clampWindowTransparency(value: number): number {
+function clampWindowTransparency(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_WINDOW_TRANSPARENCY;
   return Math.min(MAX_WINDOW_TRANSPARENCY, Math.max(MIN_WINDOW_TRANSPARENCY, Math.round(value)));
 }
@@ -23,24 +21,12 @@ export function getWindowTransparency(): number {
   return clampWindowTransparency(Number(stored));
 }
 
-export function applyWindowTransparencyToDocument(
-  level: number,
-  root: HTMLElement = document.documentElement,
-) {
-  const next = clampWindowTransparency(level);
-  if (next === DEFAULT_WINDOW_TRANSPARENCY) {
-    root.style.removeProperty('--window-transparency');
+export function applyWindowTransparencyToDocument(level: number) {
+  if (level === DEFAULT_WINDOW_TRANSPARENCY) {
+    document.documentElement.style.removeProperty('--window-transparency');
   } else {
-    root.style.setProperty('--window-transparency', String(next));
+    document.documentElement.style.setProperty('--window-transparency', String(level));
   }
-}
-
-function dispatchWindowTransparencyChange() {
-  window.dispatchEvent(
-    new CustomEvent(WINDOW_TRANSPARENCY_CHANGE, {
-      detail: { level: getWindowTransparency() },
-    }),
-  );
 }
 
 export function setWindowTransparency(level: number) {
@@ -52,18 +38,8 @@ export function setWindowTransparency(level: number) {
   }
 
   applyWindowTransparencyToDocument(next);
-  dispatchWindowTransparencyChange();
 }
 
 export function syncWindowTransparencyFromStorage() {
   applyWindowTransparencyToDocument(getWindowTransparency());
-  dispatchWindowTransparencyChange();
-}
-
-export function attachWindowTransparencyListener(onChange: () => void) {
-  if (typeof window === 'undefined') return () => {};
-
-  const handler = () => onChange();
-  window.addEventListener(WINDOW_TRANSPARENCY_CHANGE, handler);
-  return () => window.removeEventListener(WINDOW_TRANSPARENCY_CHANGE, handler);
 }

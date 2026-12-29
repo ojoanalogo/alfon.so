@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DESKTOP_ICON_URLS } from './desktopIcons';
 import { ICON_PACKS, resolveIconPackId } from './iconPacks';
 
 describe('iconPacks', () => {
@@ -13,14 +12,6 @@ describe('iconPacks', () => {
       'forest',
       'violet',
     ]);
-  });
-
-  it('gives every pack a url for each desktop icon key', () => {
-    for (const pack of ICON_PACKS) {
-      for (const key of Object.keys(DESKTOP_ICON_URLS)) {
-        expect(pack.urls[key]).toBeTruthy();
-      }
-    }
   });
 
   it('keeps generated packs distinct from the classic pixels', () => {

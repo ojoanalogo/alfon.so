@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import GameShell, { GameOverOverlay } from '../GameShell';
-import { readGamePalette, overlayRgba } from '../gamePalette';
+import { drawGameOver, readGamePalette } from '../gamePalette';
 import { useGameHighScore } from '../useGameHighScore';
 import { useAxisControls } from '../useAxisControls';
+import { useGameCanvas } from '../useGameCanvas';
 import { useGameControls } from '../useGameControls';
 import { useGameLoop } from '../useGameLoop';
 import {
@@ -59,15 +60,7 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   ctx.fillText(`puntos: ${game.score}`, 8, 16);
 
   if (game.gameOver) {
-    ctx.fillStyle = overlayRgba();
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = palette.text;
-    ctx.font = 'bold 14px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('game over', WIDTH / 2, HEIGHT / 2 - 8);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText('espacio para reiniciar', WIDTH / 2, HEIGHT / 2 + 12);
-    ctx.textAlign = 'left';
+    drawGameOver(ctx, palette, 'game over');
   }
 }
 
@@ -76,22 +69,13 @@ interface AsteroidsGameProps {
 }
 
 export default function AsteroidsGame({ active }: AsteroidsGameProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [game, setGame] = useState(initialState);
+  const canvasRef = useGameCanvas(drawFrame, game);
   const rotateRef = useRef(0);
   const thrustRef = useRef(false);
   const fireRef = useRef(false);
-  const { best, reportScore } = useGameHighScore('asteroids');
+  const best = useGameHighScore('asteroids', game.score, game.gameOver);
   useAxisControls(active, rotateRef);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) drawFrame(canvas, game);
-  }, [game]);
-
-  useEffect(() => {
-    if (game.gameOver) reportScore(game.score);
-  }, [game.gameOver, game.score, reportScore]);
 
   const restart = useCallback(() => {
     rotateRef.current = 0;
@@ -128,13 +112,13 @@ export default function AsteroidsGame({ active }: AsteroidsGameProps) {
   useGameControls(active, handleKeyDown);
 
   const tick = useCallback(() => {
-    setGame((prev) =>
-      stepGame(prev, {
-        rotate: rotateRef.current,
-        thrust: thrustRef.current,
-        fire: fireRef.current,
-      }),
-    );
+    // Read before clearing: React may run the updater after this function returns.
+    const input = {
+      rotate: rotateRef.current,
+      thrust: thrustRef.current,
+      fire: fireRef.current,
+    };
+    setGame((prev) => stepGame(prev, input));
     thrustRef.current = false;
     fireRef.current = false;
   }, []);

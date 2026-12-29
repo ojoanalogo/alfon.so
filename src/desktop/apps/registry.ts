@@ -50,21 +50,9 @@ export const CORE_APPS = [
   browserApp,
 ] as const satisfies readonly AppDefinition[];
 
-/** @deprecated Use CORE_APPS — games merge in at runtime via useDesktopApps. */
-export const APPS = CORE_APPS;
-
 export type AppId = (typeof CORE_APPS)[number]['id'];
-
-/** Static registry lookup (tests and tooling). Runtime UI uses `AppContext.findApp`. */
-export function findApp(id: string): AppDefinition | undefined {
-  return CORE_APPS.find((app) => app.id === id);
-}
 
 export { loadGameApps } from './games/loadGameApps';
 export { GAME_IDS } from './games/gameLauncher';
 
-// ---------------------------------------------------------------------------
-// Dynamic per-post apps
-// ---------------------------------------------------------------------------
-
-export { createPostApps, findPostBySlug } from './post/postApp';
+export { createPostApps } from './post/postApp';

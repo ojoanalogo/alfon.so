@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { SOCIAL_LINKS } from '@/config';
 import { makeBlogPost } from '@test/factories';
-import { desktopAppLabel, desktopAppLabels, desktopVisibleApps } from '../appIcons';
-import { APPS } from '../registry';
+import { desktopAppLabel, desktopVisibleApps } from '../appIcons';
+import { CORE_APPS } from '../registry';
 import { saveNotes } from '../notes/storage';
 import type { Note } from '../notes/types';
 import {
@@ -79,10 +79,6 @@ describe('runTerminalCommand', () => {
   });
 
   describe('notes sync', () => {
-    beforeEach(() => {
-      localStorage.clear();
-    });
-
     it('lists saved notes under notes/ in ls', () => {
       const notes: Note[] = [
         {
@@ -108,11 +104,7 @@ describe('runTerminalCommand', () => {
       ];
       saveNotes(notes);
       const result = runTerminalCommand('cat notes/ideas.md', ctx());
-      const b = blocks(result);
-      const out = b.find((block) => block.kind === 'output');
-      expect(
-        out && out.kind === 'output' && out.lines.some((l) => l.includes('hacer minesweeper')),
-      ).toBe(true);
+      expect(outputLines(result).some((l) => l.includes('hacer minesweeper'))).toBe(true);
       expect(result && 'action' in result && result.action).toEqual({
         type: 'openNote',
         noteId: 'note-1',
@@ -123,6 +115,7 @@ describe('runTerminalCommand', () => {
   it('cat acerca reads a known desktop file', () => {
     const lines = outputLines(runTerminalCommand('cat acerca', ctx()));
     expect(lines.some((l) => l.includes('alfonso reyes'))).toBe(true);
+    expect(lines).toContain('bienvenido a mi pequeño rincón en internet.');
     expect(lines.some((l) => l.includes('hola@alfon.so'))).toBe(true);
   });
 
@@ -181,12 +174,12 @@ describe('runTerminalCommand', () => {
       .map((s) => s.trim())
       .filter(Boolean)
       .map((s) => s.replace(/\/$/, ''));
-    expect(namesInLs).toEqual(desktopAppLabels(APPS, { posts }));
+    expect(namesInLs).toEqual(desktopVisibleApps(CORE_APPS, { posts }).map(desktopAppLabel));
   });
 
   it('cat reaches every visible desktop app via its ls label', () => {
     const posts = [makeBlogPost()];
-    const visible = desktopVisibleApps(APPS, { posts });
+    const visible = desktopVisibleApps(CORE_APPS, { posts });
     for (const app of visible) {
       const label = desktopAppLabel(app);
       const lines = outputLines(runTerminalCommand(`cat ${label}`, ctx({ posts })));

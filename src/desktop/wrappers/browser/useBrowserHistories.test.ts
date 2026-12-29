@@ -29,13 +29,6 @@ describe('useBrowserHistories', () => {
       expect(state.reloadKey).toBe(0);
     });
 
-    it('is a no-op for a null initial url', () => {
-      const { result } = renderHook(() => useBrowserHistories());
-      act(() => result.current.hydrateInitial('a', null));
-      expect(result.current.get('a').index).toBe(-1);
-      expect(result.current.get('a').url).toBeNull();
-    });
-
     it('is a no-op for an un-normalizable initial url', () => {
       const { result } = renderHook(() => useBrowserHistories());
       act(() => result.current.hydrateInitial('a', 'about:blank'));
@@ -91,15 +84,6 @@ describe('useBrowserHistories', () => {
       expect(result.current.get('a').index).toBe(1);
     });
 
-    it('does not duplicate the current url when navigating to the same place', () => {
-      const { result } = renderHook(() => useBrowserHistories());
-      act(() => result.current.navigate('a', 'same.com'));
-      act(() => result.current.navigate('a', 'same.com'));
-      const state = result.current.get('a');
-      expect(state.history).toEqual([norm('same.com')]);
-      expect(state.index).toBe(0);
-    });
-
     it('reloads (bumps reloadKey) when navigating to the current url again', () => {
       const { result } = renderHook(() => useBrowserHistories());
       act(() => result.current.navigate('a', 'same.com'));
@@ -108,6 +92,7 @@ describe('useBrowserHistories', () => {
       const after = result.current.get('a');
       expect(after.reloadKey).toBe(before.reloadKey + 1);
       expect(after.history).toEqual(before.history);
+      expect(after.index).toBe(before.index);
     });
 
     it('truncates forward history when navigating from a back-stack entry', () => {

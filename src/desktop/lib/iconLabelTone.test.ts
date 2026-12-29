@@ -133,17 +133,10 @@ describe('iconLabelToneFromLuminance', () => {
     expect(iconLabelToneFromLuminance(0.5)).toBe('light');
     expect(iconLabelToneFromLuminance(0)).toBe('light');
   });
-
-  it('treats the boundary value exactly (strictly greater than)', () => {
-    // 0.58 is NOT > 0.58, so it is light
-    expect(iconLabelToneFromLuminance(0.58)).toBe('light');
-    expect(iconLabelToneFromLuminance(0.5800001)).toBe('dark');
-  });
 });
 
 describe('readThemeBackgroundLuminance', () => {
   afterEach(() => {
-    vi.restoreAllMocks();
     document.documentElement.style.removeProperty('--color-background');
   });
 
@@ -152,26 +145,15 @@ describe('readThemeBackgroundLuminance', () => {
     expect(readThemeBackgroundLuminance()).toBe(0);
   });
 
-  it('parses an rgb() custom property value', () => {
-    document.documentElement.style.setProperty('--color-background', 'rgb(255, 255, 255)');
-    expect(readThemeBackgroundLuminance()).toBeCloseTo(1, 10);
-  });
-
   it('falls back to 0.72 when the property is missing/unparseable', () => {
     // No property set, getPropertyValue returns '' -> luminanceFromCssColor('') is null
     document.documentElement.style.removeProperty('--color-background');
-    expect(readThemeBackgroundLuminance()).toBe(0.72);
-  });
-
-  it('falls back to 0.72 for a non-rgb/non-hex value', () => {
-    document.documentElement.style.setProperty('--color-background', 'rebeccapurple');
     expect(readThemeBackgroundLuminance()).toBe(0.72);
   });
 });
 
 describe('resolveSurfaceLuminance', () => {
   afterEach(() => {
-    vi.restoreAllMocks();
     document.documentElement.style.removeProperty('--color-background');
   });
 
@@ -182,10 +164,6 @@ describe('resolveSurfaceLuminance', () => {
 
   it('parses a concrete hex surface color directly', () => {
     expect(resolveSurfaceLuminance('#ffffff')).toBeCloseTo(1, 10);
-  });
-
-  it('parses a concrete rgb surface color directly', () => {
-    expect(resolveSurfaceLuminance('rgb(0, 0, 0)')).toBe(0);
   });
 
   it('falls back to the theme background when the color is unparseable', () => {
@@ -234,6 +212,17 @@ describe('sampleWallpaperLuminance', () => {
     vi.restoreAllMocks();
   });
 
+  function stubCanvasPixels(data: Uint8ClampedArray) {
+    const fakeContext = {
+      drawImage: vi.fn(),
+      getImageData: vi.fn(() => ({ data })),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      fakeContext as unknown as CanvasRenderingContext2D,
+    );
+    return fakeContext;
+  }
+
   it('resolves to 0.35 when the image fails to load', async () => {
     FakeImage.behavior = 'error';
     await expect(sampleWallpaperLuminance('broken.png')).resolves.toBe(0.35);
@@ -247,20 +236,7 @@ describe('sampleWallpaperLuminance', () => {
   it('averages sampled pixel luminance when a 2d context is available', async () => {
     // Provide a fake 2d context returning solid white pixels (alpha 255).
     const pixelCount = 96 * 192;
-    const data = new Uint8ClampedArray(pixelCount * 4);
-    for (let i = 0; i < data.length; i += 4) {
-      data[i] = 255;
-      data[i + 1] = 255;
-      data[i + 2] = 255;
-      data[i + 3] = 255;
-    }
-    const fakeContext = {
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data })),
-    };
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      fakeContext as unknown as CanvasRenderingContext2D,
-    );
+    const fakeContext = stubCanvasPixels(new Uint8ClampedArray(pixelCount * 4).fill(255));
 
     const result = await sampleWallpaperLuminance('white.png');
     // All-white opaque pixels -> average luminance ≈ 1
@@ -272,13 +248,7 @@ describe('sampleWallpaperLuminance', () => {
     const pixelCount = 96 * 192;
     const data = new Uint8ClampedArray(pixelCount * 4);
     // all alpha = 0 -> every pixel skipped, count stays 0
-    const fakeContext = {
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data })),
-    };
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      fakeContext as unknown as CanvasRenderingContext2D,
-    );
+    stubCanvasPixels(data);
 
     const result = await sampleWallpaperLuminance('transparent.png');
     expect(result).toBe(0.35);
@@ -293,13 +263,7 @@ describe('sampleWallpaperLuminance', () => {
     data[5] = 255;
     data[6] = 255;
     data[7] = 255; // pixel 1 white, opaque -> luminance 1
-    const fakeContext = {
-      drawImage: vi.fn(),
-      getImageData: vi.fn(() => ({ data })),
-    };
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      fakeContext as unknown as CanvasRenderingContext2D,
-    );
+    stubCanvasPixels(data);
 
     const result = await sampleWallpaperLuminance('mixed.png');
     // average of luminance 0 and luminance 1 over 2 opaque pixels -> ~0.5

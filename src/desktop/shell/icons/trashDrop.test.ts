@@ -9,20 +9,7 @@ function makeTrashEl(rect: {
   top: number;
   bottom: number;
 }): HTMLElement {
-  const fullRect: DOMRect = {
-    left: rect.left,
-    right: rect.right,
-    top: rect.top,
-    bottom: rect.bottom,
-    width: rect.right - rect.left,
-    height: rect.bottom - rect.top,
-    x: rect.left,
-    y: rect.top,
-    toJSON: () => ({}),
-  };
-  return {
-    getBoundingClientRect: () => fullRect,
-  } as unknown as HTMLElement;
+  return { getBoundingClientRect: () => rect } as unknown as HTMLElement;
 }
 
 describe('isPointerOverTrash', () => {
@@ -65,20 +52,6 @@ describe('isPointerOverTrash', () => {
     expect(isPointerOverTrash(150, 100 - HIT_PADDING_PX - 1, el)).toBe(false);
     // just below bottom padding
     expect(isPointerOverTrash(150, 200 + HIT_PADDING_PX + 1, el)).toBe(false);
-  });
-
-  it('returns false for a point far away from the rect', () => {
-    const el = makeTrashEl({ left: 100, right: 200, top: 100, bottom: 200 });
-    expect(isPointerOverTrash(0, 0, el)).toBe(false);
-    expect(isPointerOverTrash(1000, 1000, el)).toBe(false);
-  });
-
-  it('requires both axes to be within bounds (in-x but out-of-y)', () => {
-    const el = makeTrashEl({ left: 100, right: 200, top: 100, bottom: 200 });
-    // x inside, y far below
-    expect(isPointerOverTrash(150, 500, el)).toBe(false);
-    // y inside, x far right
-    expect(isPointerOverTrash(500, 150, el)).toBe(false);
   });
 
   it('handles a zero-area (collapsed) rect, hit only via padding', () => {

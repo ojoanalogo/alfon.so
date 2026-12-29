@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNoteOpenBridge } from '../../state/useAppContext';
+import { useEffect, useState } from 'react';
+import type { NoteOpenBridge } from '@desktop/wrappers';
 import NotesSidebar from './NotesSidebar';
 import NotesEditor, { type NoteViewMode } from './NotesEditor';
 import { useNotes } from './useNotes';
 
-export default function NotesApp() {
-  const { consumePendingNoteOpen, subscribePendingNoteOpen } = useNoteOpenBridge();
+export default function NotesApp({ noteOpenBridge }: { noteOpenBridge: NoteOpenBridge }) {
+  const { consumePendingNoteOpen, subscribePendingNoteOpen } = noteOpenBridge;
   const { notes, createNote, updateNote, deleteNote } = useNotes();
   const [initialPending] = useState(() => consumePendingNoteOpen());
   const [activeId, setActiveId] = useState<string | null>(initialPending?.noteId ?? null);
-  const [mode, setMode] = useState<NoteViewMode>(initialPending?.mode ?? 'preview');
+  const [mode, setMode] = useState<NoteViewMode>(initialPending ? 'edit' : 'preview');
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -17,20 +17,19 @@ export default function NotesApp() {
       const pending = consumePendingNoteOpen();
       if (!pending) return;
       setActiveId(pending.noteId);
-      setMode(pending.mode);
+      setMode('edit');
       setQuery('');
     });
   }, [consumePendingNoteOpen, subscribePendingNoteOpen]);
 
-  const filteredNotes = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return notes;
-    return notes.filter(
-      (note) => note.title.toLowerCase().includes(q) || note.content.toLowerCase().includes(q),
-    );
-  }, [notes, query]);
+  const q = query.trim().toLowerCase();
+  const filteredNotes = q
+    ? notes.filter(
+        (note) => note.title.toLowerCase().includes(q) || note.content.toLowerCase().includes(q),
+      )
+    : notes;
 
-  const activeNote = activeId ? notes.find((note) => note.id === activeId) : undefined;
+  const activeNote = notes.find((note) => note.id === activeId);
 
   function handleSelect(id: string) {
     setActiveId(id);
@@ -46,11 +45,11 @@ export default function NotesApp() {
 
   function handleDelete(id: string) {
     deleteNote(id);
-    setActiveId((current) => (current === id ? null : current));
+    setActiveId(null);
   }
 
   return (
-    <div className="notes-app flex min-h-0 min-w-0 flex-1">
+    <div className="flex min-h-0 min-w-0 flex-1">
       <NotesSidebar
         notes={filteredNotes}
         activeId={activeId}

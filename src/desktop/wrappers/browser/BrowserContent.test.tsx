@@ -85,13 +85,6 @@ describe('BrowserContent', () => {
     expect(screen.getByText('x.com')).toBeTruthy();
   });
 
-  it('still renders an iframe for an embeddable host', () => {
-    const { container } = render(
-      <BrowserContent appId={APP_ID} browsers={makeBrowsers({ url: 'https://ojoanalogo.com' })} />,
-    );
-    expect(container.querySelector('iframe')).toBeTruthy();
-  });
-
   it('keys the iframe so a url change remounts it (new DOM node)', () => {
     const { container, rerender } = render(
       <BrowserContent

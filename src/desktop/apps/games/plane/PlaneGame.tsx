@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import GameShell, { GameOverOverlay } from '../GameShell';
-import { readGamePalette, overlayRgba } from '../gamePalette';
-import { useGameHighScore } from '../useGameHighScore';
-import { useAxisControls } from '../useAxisControls';
-import { useGameControls } from '../useGameControls';
-import { useGameLoop } from '../useGameLoop';
+import { drawGameOver, readGamePalette } from '../gamePalette';
+import { useAxisGame } from '../useAxisGame';
 import {
   HEIGHT,
   PLANE_H,
@@ -21,10 +17,6 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   if (!ctx) return;
   const palette = readGamePalette();
 
-  ctx.fillStyle = palette.accentAlt;
-  ctx.globalAlpha = 0.25;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.globalAlpha = 1;
   ctx.fillStyle = palette.canvas;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -57,15 +49,7 @@ function drawFrame(canvas: HTMLCanvasElement, game: GameState) {
   ctx.fillText(`puntos: ${game.score}`, 8, 16);
 
   if (game.gameOver) {
-    ctx.fillStyle = overlayRgba();
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.fillStyle = palette.text;
-    ctx.font = 'bold 14px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('game over', WIDTH / 2, HEIGHT / 2 - 8);
-    ctx.font = '11px ui-monospace, monospace';
-    ctx.fillText('espacio para reiniciar', WIDTH / 2, HEIGHT / 2 + 12);
-    ctx.textAlign = 'left';
+    drawGameOver(ctx, palette, 'game over');
   }
 }
 
@@ -73,60 +57,17 @@ interface PlaneGameProps {
   active: boolean;
 }
 
+const PLANE = { id: 'plane', speed: 5, tickMs: TICK_MS, initialState, stepGame, drawFrame };
+
 export default function PlaneGame({ active }: PlaneGameProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [game, setGame] = useState(initialState);
-  const moveRef = useRef(0);
-  const { best, reportScore } = useGameHighScore('plane');
-  useAxisControls(active, moveRef);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) drawFrame(canvas, game);
-  }, [game]);
-
-  useEffect(() => {
-    if (game.gameOver) reportScore(game.score);
-  }, [game.gameOver, game.score, reportScore]);
-
-  const restart = useCallback(() => {
-    moveRef.current = 0;
-    setGame(initialState());
-  }, []);
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === ' ' || event.key === 'Enter') {
-        if (game.gameOver) restart();
-        return true;
-      }
-      if (event.key === 'ArrowLeft' || event.key === 'a') {
-        moveRef.current = -5;
-        return true;
-      }
-      if (event.key === 'ArrowRight' || event.key === 'd') {
-        moveRef.current = 5;
-        return true;
-      }
-      return false;
-    },
-    [game.gameOver, restart],
-  );
-
-  useGameControls(active, handleKeyDown);
-
-  const tick = useCallback(() => {
-    setGame((prev) => stepGame(prev, moveRef.current));
-  }, []);
-
-  useGameLoop(active, tick, TICK_MS);
+  const { canvasRef, game, best, restart, over } = useAxisGame(active, PLANE);
 
   return (
     <GameShell
       hint="← → / a d · esquiva obstáculos"
       score={`puntos: ${game.score}`}
       bestScore={best}
-      overlay={<GameOverOverlay show={game.gameOver} onRestart={restart} />}
+      overlay={<GameOverOverlay show={over} onRestart={restart} />}
     >
       <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} aria-label="Plane" />
     </GameShell>

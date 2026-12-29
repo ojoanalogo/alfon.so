@@ -1,18 +1,12 @@
 ---
 interface Props {
   command: string;
-  class?: string;
 }
 
-const { command, class: className } = Astro.props;
+const { command } = Astro.props;
 ---
 
-<div
-  class:list={[
-    'mt-3 border-t border-gray-300 pt-2 text-xs text-muted dark:border-gray-700',
-    className,
-  ]}
->
+<div class="mt-3 border-t border-gray-300 pt-2 text-xs text-muted dark:border-gray-700">
   <span class="text-secondary">$</span>
   {command}
 </div>

@@ -1,10 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { STORAGE } from '@/lib/storage';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import ThemeToggle from './ThemeToggle';
 import { ThemeProvider } from '../state/ThemeContext';
 import { setupThemeDropdowns } from '@/lib/theme';
-import { stubMatchMedia } from '@test/helpers';
 
 function renderToggle(props?: { className?: string }) {
   return render(
@@ -17,18 +16,6 @@ function renderToggle(props?: { className?: string }) {
 function getTrigger(): HTMLButtonElement {
   return screen.getByRole('button', { name: 'Cambiar tema' });
 }
-
-beforeEach(() => {
-  localStorage.clear();
-  document.documentElement.className = '';
-  delete document.documentElement.dataset.themePreference;
-  stubMatchMedia();
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
 
 describe('ThemeToggle', () => {
   it('renders a dropdown trigger with the theme tooltip dataset', () => {
@@ -44,7 +31,6 @@ describe('ThemeToggle', () => {
     const { container } = renderToggle({ className: 'my-custom-class' });
     const dropdown = container.querySelector('.theme-dropdown');
     expect(dropdown?.className.includes('my-custom-class')).toBe(true);
-    expect(dropdown?.className.includes('theme-dropdown')).toBe(true);
   });
 
   it('shows the system icon when following system (light)', () => {

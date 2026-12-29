@@ -30,18 +30,14 @@ export function ExternalLink({
 }: {
   href: string;
   label?: string;
-  className?: string;
+  className: string;
   children: ReactNode;
 }) {
   return (
     <a
       target="_blank"
       rel="noopener noreferrer"
-      className={
-        className
-          ? [className, 'hover:underline focus:outline-none'].filter(Boolean).join(' ')
-          : 'text-primary hover:text-accent hover:underline focus:outline-none'
-      }
+      className={`${className} hover:underline focus:outline-none`}
       href={href}
       aria-label={label}
     >

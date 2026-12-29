@@ -13,16 +13,14 @@ const scriptFiles = [
   'test/**/*.{js,mjs,cjs,jsx,ts,tsx}',
   'scripts/**/*.{js,mjs,cjs}',
   'e2e/**/*.{js,mjs,cjs,ts}',
-  'eslint.config.js',
-  'commitlint.config.js',
   '*.config.{js,mjs,cjs,ts}',
 ];
 const reactFiles = ['src/**/*.{jsx,tsx}', 'test/**/*.{jsx,tsx}'];
 
 export default defineConfig(
-  // Ignores — build output, Astro generated types, and env.d.ts (not hand-written).
+  // Ignores — build output and Astro generated types (not hand-written).
   {
-    ignores: ['dist/', '.astro/', 'src/env.d.ts', '.claude/'],
+    ignores: ['dist/', '.astro/', '.claude/'],
   },
 
   // JavaScript — base recommended rules; also applies to .astro frontmatter.
@@ -49,7 +47,7 @@ export default defineConfig(
     },
   },
 
-  // React — JSX/TSX islands only (recommended, jsx-runtime, hooks, r3f prop exceptions).
+  // React — JSX/TSX islands only (recommended, jsx-runtime, hooks).
   {
     files: reactFiles,
     ...react.configs.flat.recommended,

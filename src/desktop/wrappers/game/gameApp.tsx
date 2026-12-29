@@ -7,16 +7,18 @@ type GameAppInput<Id extends string> = Omit<DefineAppInput<Id>, 'body'> & {
   body: (props: { active: boolean }) => ReactNode;
 };
 
-function isGameActive(win?: WindowChromeProps): boolean {
-  return Boolean(win?.focused && win.state.open && !win.state.minimized);
+function isGameActive(win: WindowChromeProps): boolean {
+  return win.focused && win.state.open && !win.state.minimized;
 }
 
 /** Game window helper — pauses input and loops when unfocused, minimized, or closed. */
 export function gameApp<Id extends string>(input: GameAppInput<Id>) {
-  const { body, gameMeta, ...meta } = input;
+  const { body, ...meta } = input;
   return defineApp({
+    iconKey: 'games',
+    desktopIcon: false,
+    bodyClassName: 'game-window__body',
     ...meta,
-    gameMeta,
     body: (_ctx, win) => body({ active: isGameActive(win) }),
   });
 }

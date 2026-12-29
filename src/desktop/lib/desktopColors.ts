@@ -22,11 +22,8 @@ export const DESKTOP_COLORS: DesktopColorOption[] = [
   { id: 'mint', label: 'Menta', value: '#2dd4bf' },
 ];
 
-export function resolveDesktopColorValue(
-  colorId: string,
-  colors: DesktopColorOption[] = DESKTOP_COLORS,
-): string {
-  const option = colors.find((color) => color.id === colorId) ?? colors[0];
+export function resolveDesktopColorValue(colorId: string): string {
+  const option = DESKTOP_COLORS.find((color) => color.id === colorId);
   if (!option || option.value === 'default') {
     return 'var(--color-background)';
   }

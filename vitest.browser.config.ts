@@ -2,9 +2,8 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import { baseConfig } from './test/vitest.base.ts';
 
-// Separate Vitest project for real-browser tests (Playwright/Chromium). Kept out
-// of the default `pnpm test` (jsdom) so CI stays jsdom-only; run via
-// `pnpm test:browser`. Shares aliases/esbuild via baseConfig.
+// Separate Vitest project for real-browser tests (Playwright/Chromium), kept out of the default
+// jsdom run (`pnpm test`). Run via `pnpm test:browser`.
 export default mergeConfig(
   baseConfig,
   defineConfig({
@@ -14,7 +13,7 @@ export default mergeConfig(
     test: {
       include: ['test/browser/**/*.browser.test.{ts,tsx}'],
       // NOTE: `setupFiles: ['./test/setup.ts']` is intentionally omitted — the jsdom
-      // polyfills (ResizeObserver, matchMedia) are native in a real browser and the
+      // polyfill (ResizeObserver) is native in a real browser and the
       // render adapter handles its own cleanup. Do not copy the jsdom setup here.
       browser: {
         enabled: true,
@@ -23,7 +22,7 @@ export default mergeConfig(
         // Desktop viewport — the windowing logic is desktop-only below 40rem, so
         // these tests must run wide enough to exercise centered/near-center placement.
         viewport: { width: 1280, height: 800 },
-        instances: [{ browser: 'chromium', viewport: { width: 1280, height: 800 } }],
+        instances: [{ browser: 'chromium' }],
       },
     },
   }),

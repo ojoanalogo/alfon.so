@@ -9,12 +9,7 @@ interface BrowserContentProps {
 
 /** Friendly fallback for sites that refuse to load inside an iframe. */
 function FrameBlockedNotice({ url }: { url: string }) {
-  let host = url;
-  try {
-    host = new URL(url).host;
-  } catch {
-    /* keep the raw url if it somehow isn't parseable */
-  }
+  const host = new URL(url).host;
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <span className="text-3xl" aria-hidden="true">

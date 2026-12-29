@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import type { ResizeDirection, WindowGeometry, WindowState } from '../types';
@@ -21,6 +21,8 @@ export interface WindowProps {
   state: WindowState;
   title: string;
   focused: boolean;
+  /** Moved off-screen while the desktop is revealed. */
+  aside?: boolean;
   onFocus: () => void;
   onClose: () => void;
   onMinimize: () => void;
@@ -44,6 +46,7 @@ export default function Window({
   state,
   title,
   focused,
+  aside = false,
   onFocus,
   onClose,
   onMinimize,
@@ -76,14 +79,7 @@ export default function Window({
     canAnimateMaximize,
   );
 
-  const reportUser = useCallback(
-    (geometry: Partial<WindowGeometry>) => onGeometryChange(geometry, 'user'),
-    [onGeometryChange],
-  );
-  const reportAuto = useCallback(
-    (geometry: Partial<WindowGeometry>) => onGeometryChange(geometry, 'auto'),
-    [onGeometryChange],
-  );
+  const reportAuto = (geometry: Partial<WindowGeometry>) => onGeometryChange(geometry, 'auto');
 
   const layoutWidth = useWindowWidthSync({
     state,
@@ -119,14 +115,12 @@ export default function Window({
     mvWidth.set(layoutWidth);
   }, [posX, posY, layoutWidth, displayMaximized, mvLeft, mvTop, mvWidth]);
 
-  const gestureState = useMemo(() => ({ ...state, width: layoutWidth }), [state, layoutWidth]);
-
   const { startMove, startResize } = useWindowGestures({
-    state: gestureState,
+    state: { ...state, width: layoutWidth },
     minWidth,
     rootRef,
     onFocus,
-    onGeometryChange: reportUser,
+    onGeometryChange: (geometry) => onGeometryChange(geometry, 'user'),
   });
 
   const variants = useWindowVariants(rootRef, state.id, Boolean(prefersReduced));
@@ -147,6 +141,7 @@ export default function Window({
     windowClassName,
     open: state.open,
     minimized: state.minimized,
+    aside,
   });
 
   return (
@@ -163,7 +158,7 @@ export default function Window({
       onPointerDown={() => onFocus()}
     >
       <div className={CARD_CLASS}>
-        <div className="window-titlebar flex h-[1.875rem] max-h-[1.875rem] min-h-[1.875rem] items-center overflow-hidden rounded-t-[inherit] border-b border-[color:var(--color-hairline-strong)] shadow-[inset_0_-1px_0_rgb(255_255_255/0.45)] dark:border-b-[rgb(113_113_122/0.55)] dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]">
+        <div className="flex h-[1.875rem] max-h-[1.875rem] min-h-[1.875rem] items-center overflow-hidden rounded-t-[inherit] border-b border-[color:var(--color-hairline-strong)] shadow-[inset_0_-1px_0_rgb(255_255_255/0.45)] dark:border-b-[rgb(113_113_122/0.55)] dark:shadow-[inset_0_-1px_0_rgb(255_255_255/0.06)]">
           <WindowControls
             onClose={onClose}
             onMinimize={onMinimize}
@@ -183,10 +178,7 @@ export default function Window({
             <div
               className="absolute inset-0 z-[2] cursor-default"
               aria-hidden="true"
-              onPointerDown={(event) => {
-                event.preventDefault();
-                onFocus();
-              }}
+              onPointerDown={(event) => event.preventDefault()}
             />
           )}
         </div>

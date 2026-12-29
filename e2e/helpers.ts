@@ -70,7 +70,6 @@ export function stylePos(page: Page, id: string) {
   }, id);
 }
 
-/** Resolved z-index of a window (for stacking assertions). */
 export function zIndexOf(page: Page, id: string) {
   return page.evaluate((wid) => {
     const el = document.querySelector(`[data-window-id="${wid}"]`);

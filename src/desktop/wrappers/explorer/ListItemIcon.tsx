@@ -27,5 +27,5 @@ export default function ListItemIcon({
       />
     );
   }
-  return <>{item.graphic ?? null}</>;
+  return item.graphic;
 }

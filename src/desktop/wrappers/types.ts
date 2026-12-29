@@ -5,9 +5,14 @@ import type { AppGeometry, BlogPostSummary } from '../types';
 import type { WindowProps } from '../window/Window';
 import type { BrowserHistories } from './browser/useBrowserHistories';
 
-export type { AppGeometry };
+export interface PendingNoteOpen {
+  noteId: string;
+}
 
-export type NoteViewMode = 'preview' | 'edit';
+export interface NoteOpenBridge {
+  consumePendingNoteOpen: () => PendingNoteOpen | null;
+  subscribePendingNoteOpen: (listener: () => void) => () => void;
+}
 
 export interface TrashItem {
   id: string;
@@ -23,10 +28,7 @@ export interface TrashController {
   onEmpty: () => void;
 }
 
-/**
- * Read-only runtime environment passed to every app's render/body.
- * (Previously named WindowAppContext in apps/types.ts.)
- */
+/** Read-only runtime environment passed to every app's render/body. */
 export interface AppContext {
   posts: BlogPostSummary[];
   onOpenPost: (slug: string) => void;
@@ -35,7 +37,9 @@ export interface AppContext {
   /** Open a URL in the main browser window. */
   onOpenLink: (url: string) => void;
   /** Open a note in the notes app (may open the window separately). */
-  onOpenNote: (noteId: string, mode?: NoteViewMode) => void;
+  onOpenNote: (noteId: string) => void;
+  /** Read side of `onOpenNote`, consumed by the notes app. */
+  noteOpenBridge: NoteOpenBridge;
   /** Per-browser-app navigation state. */
   browsers: BrowserHistories;
   trash: TrashController;
@@ -57,13 +61,6 @@ export type WindowChromeProps = Omit<
 export interface DesktopIconConfig {
   label?: string;
   tooltip?: string;
-  show?: boolean;
-}
-
-export interface SettingsSection {
-  id: string;
-  title?: string;
-  render: () => ReactNode;
 }
 
 /** Metadata for games listed in the juegos/ folder launcher. */

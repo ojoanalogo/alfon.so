@@ -9,7 +9,6 @@ import {
 } from '@/lib/windowTransparency';
 
 beforeEach(() => {
-  localStorage.clear();
   document.documentElement.style.removeProperty('--window-transparency');
 });
 

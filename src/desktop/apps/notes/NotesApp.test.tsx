@@ -1,56 +1,20 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { NoteOpenBridgeProvider, createNoteOpenBridge } from '../../state/useAppContext';
+import { describe, expect, it } from 'vitest';
+import { createNoteOpenBridge } from '../../state/useAppContext';
+import { makeNote } from '@test/factories';
 import { STORAGE } from '@/lib/storage';
 import NotesApp from './NotesApp';
 import type { Note } from './types';
 
 function renderNotesApp(bridge = createNoteOpenBridge()) {
-  return render(
-    <NoteOpenBridgeProvider bridge={bridge}>
-      <NotesApp />
-    </NoteOpenBridgeProvider>,
-  );
+  return render(<NotesApp noteOpenBridge={bridge} />);
 }
 
 function seed(notes: Note[]) {
   localStorage.setItem(STORAGE.notes, JSON.stringify(notes));
 }
 
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 'n1',
-    title: 'Seed note',
-    content: 'seed content',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    ...overrides,
-  };
-}
-
 describe('NotesApp', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  it('renders the sidebar and the editor empty state when nothing is selected', () => {
-    const { container } = renderNotesApp();
-    expect(container.querySelector('.notes-sidebar')).toBeTruthy();
-    // no active note -> editor shows the empty prompt
-    expect(
-      screen.getByText('Selecciona una nota o crea una nueva para empezar a escribir markdown.'),
-    ).toBeTruthy();
-  });
-
-  it('hydrates persisted notes into the sidebar list', () => {
-    seed([
-      makeNote({ id: 'a', title: 'Persisted A' }),
-      makeNote({ id: 'b', title: 'Persisted B' }),
-    ]);
-    renderNotesApp();
-    expect(screen.getByText('Persisted A')).toBeTruthy();
-    expect(screen.getByText('Persisted B')).toBeTruthy();
-  });
-
   it('selecting a note shows it in the editor preview', () => {
     seed([makeNote({ id: 'a', title: 'Choose me', content: '# Selected\n\ntext' })]);
     renderNotesApp();
@@ -67,7 +31,6 @@ describe('NotesApp', () => {
     // editor switches to edit mode -> textarea is present
     const textarea = container.querySelector('.notes-editor__textarea');
     expect(textarea).toBeTruthy();
-    // the new note appears in the sidebar list
     expect(container.querySelectorAll('.notes-sidebar__item')).toHaveLength(1);
   });
 
@@ -78,9 +41,7 @@ describe('NotesApp', () => {
     const title = container.querySelector('.notes-editor__title') as HTMLInputElement;
     fireEvent.change(title, { target: { value: 'Fresh idea' } });
 
-    // sidebar list reflects the new title
     expect(screen.getByText('Fresh idea')).toBeTruthy();
-    // persisted to storage
     const stored = JSON.parse(localStorage.getItem(STORAGE.notes) ?? '[]') as Note[];
     expect(stored).toHaveLength(1);
     expect(stored[0].title).toBe('Fresh idea');
@@ -135,19 +96,17 @@ describe('NotesApp', () => {
     const eliminarButtons = screen.getAllByText('Eliminar');
     fireEvent.click(eliminarButtons[eliminarButtons.length - 1]);
 
-    // note gone from sidebar + editor back to empty prompt
     expect(screen.queryByText('Delete me')).toBeNull();
     expect(
       screen.getByText('Selecciona una nota o crea una nueva para empezar a escribir markdown.'),
     ).toBeTruthy();
-    // persisted empty
     expect(JSON.parse(localStorage.getItem(STORAGE.notes) ?? '[]')).toEqual([]);
   });
 
   it('opens a pending note from the bridge in edit mode', () => {
     seed([makeNote({ id: 'a', title: 'From terminal', content: 'opened via cat' })]);
     const bridge = createNoteOpenBridge();
-    bridge.onOpenNote('a', 'edit');
+    bridge.onOpenNote('a');
     const { container } = renderNotesApp(bridge);
 
     expect(container.querySelector('.notes-editor__textarea')).toBeTruthy();
@@ -163,7 +122,6 @@ describe('NotesApp', () => {
     expect(screen.getByText('Sin notas aún.')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Nueva nota'));
-    // query reset to empty
     expect(search.value).toBe('');
     // both the new note and the previously-filtered one are now visible
     expect(container.querySelectorAll('.notes-sidebar__item')).toHaveLength(2);

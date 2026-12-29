@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
 export default function FullscreenToggle({ className }: { className?: string }) {
@@ -11,14 +11,14 @@ export default function FullscreenToggle({ className }: { className?: string }) 
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
-  const toggle = useCallback(() => {
+  function toggle() {
     // Fullscreen requests can be denied (browser policy) → swallow rejections.
     if (document.fullscreenElement) {
       void document.exitFullscreen()?.catch(() => {});
       return;
     }
     void document.documentElement.requestFullscreen()?.catch(() => {});
-  }, []);
+  }
 
   const label = isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
 

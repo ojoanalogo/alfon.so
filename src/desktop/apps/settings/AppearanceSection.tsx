@@ -1,16 +1,36 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { WALLPAPER_ERAS } from '@/config/wallpapers';
 import ThemeSegmentedControl from './ThemeSegmentedControl';
+import { DESKTOP_COLORS } from '@desktop/lib/desktopColors';
+import { DESKTOP_PATTERNS } from '@desktop/lib/desktopPatterns';
 import { iconPackPreviewUrls } from '@desktop/lib/iconPacks';
 import { useIconPack } from '@desktop/state/IconPackContext';
 import { useWallpaper } from '@desktop/state/WallpaperContext';
 import { useWindowTransparency } from '@desktop/state/WindowTransparencyContext';
 import { MAX_WINDOW_TRANSPARENCY, MIN_WINDOW_TRANSPARENCY } from '@/lib/windowTransparency';
 import { STATE_CLASS } from '@desktop/lib/stateClasses';
+import type { DesktopPatternOption } from '@desktop/types';
 import { SETTINGS_GROUP, SettingsRow } from './ui';
 
 const SWATCH_INNER =
   'h-full w-full overflow-hidden rounded-[inherit] border border-[rgb(0_0_0/0.12)] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)]';
+const TILE_SELECTED =
+  'border-[color:var(--color-highlight-border)] shadow-[0_0_0_1px_var(--color-highlight-border)]';
+const TILE_IDLE = 'border-transparent hover:border-[color:var(--color-hairline-strong)]';
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-[0.375rem]" aria-labelledby={id}>
+      <h4
+        id={id}
+        className="m-0 px-[0.125rem] text-[0.625rem] font-semibold tracking-[0.04em] text-muted uppercase"
+      >
+        {title}
+      </h4>
+      {children}
+    </section>
+  );
+}
 
 function ColorSwatch({
   colorId,
@@ -61,13 +81,7 @@ function PatternSwatch({
   selected,
   onSelect,
 }: {
-  pattern: {
-    id: string;
-    label: string;
-    backgroundImage: string;
-    backgroundSize: string;
-    opacity: number;
-  };
+  pattern: DesktopPatternOption;
   fillColor: string;
   selected: boolean;
   onSelect: () => void;
@@ -77,12 +91,8 @@ function PatternSwatch({
       type="button"
       className={[
         'block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[0.375rem] border-2 p-0',
-        selected
-          ? 'border-[color:var(--color-highlight-border)] shadow-[0_0_0_1px_var(--color-highlight-border)]'
-          : 'border-transparent hover:border-[color:var(--color-hairline-strong)]',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+        selected ? TILE_SELECTED : TILE_IDLE,
+      ].join(' ')}
       aria-pressed={selected}
       aria-label={pattern.label}
       title={pattern.label}
@@ -106,20 +116,16 @@ function PatternSwatch({
 export default function AppearanceSection() {
   const {
     wallpapers,
-    desktopPatterns,
     wallpaperId,
     patternId,
     backgroundColorId,
     setWallpaper,
     setPattern,
     setBackgroundColor,
-    desktopColors,
     desktopBackgroundColor,
   } = useWallpaper();
   const { level: windowTransparency, setLevel: setWindowTransparency } = useWindowTransparency();
   const { packId, packs, setPackId } = useIconPack();
-
-  const patternPreviewFill = desktopBackgroundColor;
 
   // Era chips, oldest first; only eras that have wallpapers. `null` = all.
   const eras = WALLPAPER_ERAS.filter((era) => wallpapers.some((w) => w.era === era));
@@ -151,9 +157,6 @@ export default function AppearanceSection() {
               step={1}
               value={windowTransparency}
               aria-label="Transparencia de ventanas"
-              aria-valuemin={MIN_WINDOW_TRANSPARENCY}
-              aria-valuemax={MAX_WINDOW_TRANSPARENCY}
-              aria-valuenow={windowTransparency}
               className="h-1 w-24 cursor-pointer accent-zinc-800 dark:accent-zinc-200"
               onChange={(event) => setWindowTransparency(Number(event.target.value))}
             />
@@ -164,13 +167,7 @@ export default function AppearanceSection() {
         </SettingsRow>
       </div>
 
-      <section className="flex flex-col gap-[0.375rem]" aria-labelledby="settings-icons-heading">
-        <h4
-          id="settings-icons-heading"
-          className="m-0 px-[0.125rem] text-[0.625rem] font-semibold tracking-[0.04em] text-muted uppercase"
-        >
-          Iconos
-        </h4>
+      <Section id="settings-icons-heading" title="Iconos">
         <div className={`${SETTINGS_GROUP} p-[0.375rem]`}>
           {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
           <ul
@@ -185,12 +182,8 @@ export default function AppearanceSection() {
                     type="button"
                     className={[
                       'flex w-full cursor-pointer flex-col items-center gap-1 rounded-[0.375rem] border-2 px-1 py-2',
-                      selected
-                        ? 'border-[color:var(--color-highlight-border)] shadow-[0_0_0_1px_var(--color-highlight-border)]'
-                        : 'border-transparent hover:border-[color:var(--color-hairline-strong)]',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
+                      selected ? TILE_SELECTED : TILE_IDLE,
+                    ].join(' ')}
                     aria-pressed={selected}
                     aria-label={pack.label}
                     title={pack.label}
@@ -215,22 +208,13 @@ export default function AppearanceSection() {
             })}
           </ul>
         </div>
-      </section>
+      </Section>
 
-      <section
-        className="flex flex-col gap-[0.375rem]"
-        aria-labelledby="settings-fill-color-heading"
-      >
-        <h4
-          id="settings-fill-color-heading"
-          className="m-0 px-[0.125rem] text-[0.625rem] font-semibold tracking-[0.04em] text-muted uppercase"
-        >
-          Color de relleno
-        </h4>
+      <Section id="settings-fill-color-heading" title="Color de relleno">
         <div className={SETTINGS_GROUP}>
           {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
           <ul className="m-0 flex list-none flex-wrap gap-[0.625rem] p-3" role="list">
-            {desktopColors.map((color) => (
+            {DESKTOP_COLORS.map((color) => (
               <li key={color.id}>
                 <ColorSwatch
                   colorId={color.id}
@@ -243,28 +227,22 @@ export default function AppearanceSection() {
             ))}
           </ul>
         </div>
-      </section>
+      </Section>
 
-      <section className="flex flex-col gap-[0.375rem]" aria-labelledby="settings-patterns-heading">
-        <h4
-          id="settings-patterns-heading"
-          className="m-0 px-[0.125rem] text-[0.625rem] font-semibold tracking-[0.04em] text-muted uppercase"
-        >
-          Patrones
-        </h4>
+      <Section id="settings-patterns-heading" title="Patrones">
         <div className={`${SETTINGS_GROUP} p-[0.375rem]`}>
           {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
           <ul
             className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))] gap-2 p-0"
             role="list"
           >
-            {desktopPatterns.map((pattern) => {
+            {DESKTOP_PATTERNS.map((pattern) => {
               const selected = pattern.id === patternId;
               return (
                 <li key={pattern.id}>
                   <PatternSwatch
                     pattern={pattern}
-                    fillColor={patternPreviewFill}
+                    fillColor={desktopBackgroundColor}
                     selected={selected}
                     onSelect={() => setPattern(selected ? null : pattern.id)}
                   />
@@ -273,18 +251,9 @@ export default function AppearanceSection() {
             })}
           </ul>
         </div>
-      </section>
+      </Section>
 
-      <section
-        className="flex flex-col gap-[0.375rem]"
-        aria-labelledby="settings-wallpapers-heading"
-      >
-        <h4
-          id="settings-wallpapers-heading"
-          className="m-0 px-[0.125rem] text-[0.625rem] font-semibold tracking-[0.04em] text-muted uppercase"
-        >
-          Imágenes
-        </h4>
+      <Section id="settings-wallpapers-heading" title="Imágenes">
         {wallpapers.length === 0 ? (
           <p className="m-0 text-[0.6875rem] text-muted">
             No hay fondos en <code>assets/wallpapers</code>.
@@ -327,12 +296,8 @@ export default function AppearanceSection() {
                       type="button"
                       className={[
                         'block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[0.375rem] border-2 bg-[rgb(113_113_122/0.12)] p-0',
-                        selected
-                          ? 'border-[color:var(--color-highlight-border)] shadow-[0_0_0_1px_var(--color-highlight-border)]'
-                          : 'border-transparent hover:border-[color:var(--color-hairline-strong)]',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
+                        selected ? TILE_SELECTED : TILE_IDLE,
+                      ].join(' ')}
                       aria-pressed={selected}
                       aria-label={wallpaper.label}
                       title={wallpaper.label}
@@ -354,7 +319,7 @@ export default function AppearanceSection() {
             </ul>
           </div>
         )}
-      </section>
+      </Section>
     </div>
   );
 }

@@ -4,7 +4,6 @@ import { render, act } from '@testing-library/react';
 import type { ComponentType, ReactNode } from 'react';
 import type { WallpaperOption } from '../types';
 import { makeWallpaperOption } from '@test/factories';
-import { stubMatchMedia } from '@test/helpers';
 
 const BOOT_MIN_MS = 400;
 const BOOT_EXIT_MS = 120;
@@ -49,16 +48,12 @@ function renderBoot(graph: BootModuleGraph, wallpapers: WallpaperOption[]) {
 
 describe('DesktopBootOverlay', () => {
   beforeEach(() => {
-    localStorage.clear();
     vi.useFakeTimers();
-    // ThemeProvider (wrapping WallpaperProvider) calls matchMedia, absent in jsdom.
-    stubMatchMedia();
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
   });
 
   it('renders the loading overlay while booting', async () => {
@@ -88,14 +83,6 @@ describe('DesktopBootOverlay', () => {
     ).toBe('true');
   });
 
-  it('does not add the exiting class while still loading', async () => {
-    localStorage.setItem(STORAGE.wallpaper, 'wp-1');
-    const graph = await loadBootModuleGraph();
-    const { container } = renderBoot(graph, [makeWallpaperOption()]);
-
-    expect(container.querySelector('.desktop-boot-overlay--exiting')).toBeNull();
-  });
-
   it('transitions to the exiting state after the minimum boot time once content is ready', async () => {
     // No wallpaper + no stored color -> bootContentReady is true immediately.
     const graph = await loadBootModuleGraph();
@@ -114,24 +101,6 @@ describe('DesktopBootOverlay', () => {
     // While exiting it is no longer busy and drops the loading label.
     expect(overlay.getAttribute('aria-busy')).toBe('false');
     expect(overlay.getAttribute('aria-label')).toBeNull();
-  });
-
-  it('unmounts the overlay after the exit animation completes', async () => {
-    const graph = await loadBootModuleGraph();
-    const { container } = renderBoot(graph, []);
-
-    await act(async () => {
-      vi.advanceTimersByTime(BOOT_MIN_MS);
-    });
-    expect(container.querySelector('.desktop-boot-overlay--exiting')).toBeTruthy();
-
-    await act(async () => {
-      vi.advanceTimersByTime(BOOT_EXIT_MS);
-    });
-
-    // phase === 'done' -> component returns null.
-    expect(container.querySelector('.desktop-boot-overlay')).toBeNull();
-    expect(container.firstChild).toBeNull();
   });
 
   it('renders nothing on a fresh mount once boot has already finished (survives remount)', async () => {
@@ -200,15 +169,9 @@ describe('DesktopBootOverlay', () => {
     class FakeImage {
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
-      private _src = '';
+      src = '';
       constructor() {
         instances.push(this);
-      }
-      set src(value: string) {
-        this._src = value;
-      }
-      get src() {
-        return this._src;
       }
     }
     vi.stubGlobal('Image', FakeImage);

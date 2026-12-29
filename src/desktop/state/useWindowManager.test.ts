@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { makeWindowDef, makeWindowState } from '@test/factories';
 import { setViewport } from '@test/helpers';
@@ -28,13 +28,6 @@ function renderManager(d: WindowDef[] = defs()) {
 
 beforeEach(() => {
   setViewport(VW, VH);
-  document.body.className = '';
-  document.body.innerHTML = '';
-});
-
-afterEach(() => {
-  document.body.className = '';
-  document.body.innerHTML = '';
 });
 
 describe('useWindowManager - initial state', () => {
@@ -47,7 +40,6 @@ describe('useWindowManager - initial state', () => {
 
     rerender({ list: defs([{ id: 'snake', defaultWidth: 360, defaultHeight: 420 }]) });
 
-    expect(result.current.windows.snake).toBeTruthy();
     expect(result.current.windows.snake.open).toBe(false);
     expect(result.current.windows.a.open).toBe(true);
 
@@ -110,10 +102,8 @@ describe('useWindowManager - open', () => {
 
   it('bumps zIndex above the previous top when opening', () => {
     const { result } = renderManager();
-    const before = result.current.windows.a.zIndex;
     act(() => result.current.open('a'));
     // topZ starts at max(initialZ) = 20, first bump -> 21
-    expect(result.current.windows.a.zIndex).toBeGreaterThan(before);
     expect(result.current.windows.a.zIndex).toBe(21);
   });
 
@@ -130,7 +120,6 @@ describe('useWindowManager - open', () => {
   it('preserves custom geometry when restoring a minimized window', () => {
     const { result } = renderManager();
     act(() => result.current.open('a'));
-    // User resizes/moves the window (sets userSized via the gesture class).
     act(() => result.current.setUserGeometry('a', { x: 250, y: 180, width: 720 }));
     expect(result.current.windows.a.userSized).toBe(true);
 
@@ -153,27 +142,17 @@ describe('useWindowManager - open', () => {
     expect(result.current.focusedId).toBe('missing');
   });
 
-  it('applies default open geometry (clears userSized) when opening from closed on desktop', () => {
+  it('brings a window dragged off-screen back into view when reopened in a narrow browser', () => {
+    // A small browser font keeps the desktop visible below 640px.
+    setViewport(600, 800);
     const { result } = renderManager();
-    // Mark as user-sized first by opening, gesturing, and resizing.
     act(() => result.current.open('a'));
-    act(() => result.current.setUserGeometry('a', { width: 700 }));
-    expect(result.current.windows.a.userSized).toBe(true);
-
+    act(() => result.current.setUserGeometry('a', { x: 552, y: 752 }));
     act(() => result.current.close('a'));
     act(() => result.current.open('a'));
-    // Re-opening from closed resets userSized to false.
-    expect(result.current.windows.a.userSized).toBe(false);
-  });
-
-  it('skips desktop geometry seeding on mobile viewport', () => {
-    // At 390px (mobile) the wasClosed branch that calls applyDefaultGeometry is
-    // skipped; the window opens but userSized is not set (nothing seeded it).
-    setViewport(390, 800);
-    const { result } = renderManager();
-    act(() => result.current.open('a'));
-    expect(result.current.windows.a.open).toBe(true);
-    expect(result.current.windows.a.userSized).toBeFalsy();
+    const { x, y, width } = result.current.windows.a;
+    expect(x + width).toBeLessThanOrEqual(600);
+    expect(y).toBeLessThan(400);
   });
 });
 
@@ -254,7 +233,7 @@ describe('useWindowManager - toggleMaximize', () => {
   });
 });
 
-describe('useWindowManager - focus / unfocus', () => {
+describe('useWindowManager - focus', () => {
   it('focus bumps zIndex and sets focusedId', () => {
     const { result } = renderManager();
     const beforeZ = result.current.windows.a.zIndex;
@@ -274,25 +253,47 @@ describe('useWindowManager - focus / unfocus', () => {
     expect(result.current.windows.a.zIndex).toBeGreaterThan(zB);
   });
 
-  it('unfocus clears focusedId', () => {
-    const { result } = renderManager();
-    act(() => result.current.focus('a'));
-    expect(result.current.focusedId).toBe('a');
-    act(() => result.current.unfocus());
-    expect(result.current.focusedId).toBeNull();
-  });
-
   it('is a no-op when refocusing the already-top focused window', () => {
     const { result } = renderManager();
     act(() => result.current.focus('a'));
     const snapshot = result.current.windows.a;
-    const zBeforeSecondFocus = result.current.windows.a.zIndex;
     // Re-focusing the window that is already focused and top-most must not bump
     // z or write state (every pointer-down on the focused window calls focus).
     act(() => result.current.focus('a'));
     expect(result.current.windows.a).toBe(snapshot);
     expect(result.current.focusedId).toBe('a');
-    expect(result.current.windows.a.zIndex).toBe(zBeforeSecondFocus);
+  });
+});
+
+describe('useWindowManager - toggleDesktop', () => {
+  it('reveals the desktop, then restores the windows and refocuses the top one', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('b'));
+    act(() => result.current.open('a'));
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(true);
+    expect(result.current.focusedId).toBeNull();
+
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(false);
+    expect(result.current.focusedId).toBe('a');
+  });
+
+  it('does nothing when every open window is minimized', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('a'));
+    act(() => result.current.minimize('a'));
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(false);
+  });
+
+  it('brings the windows back when one is opened', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('a'));
+    act(() => result.current.toggleDesktop());
+    act(() => result.current.open('b'));
+    expect(result.current.desktopShown).toBe(false);
+    expect(result.current.focusedId).toBe('b');
   });
 });
 
@@ -364,37 +365,6 @@ describe('useWindowManager - setUserGeometry (user move/resize)', () => {
   });
 });
 
-describe('useWindowManager - correctLayouts (batch auto)', () => {
-  it('applies multiple patches in one update', () => {
-    const { result } = renderManager();
-    act(() => result.current.correctLayouts({ a: { x: 10, y: 20 }, b: { x: 30, y: 40 } }));
-    expect(result.current.windows.a.x).toBe(10);
-    expect(result.current.windows.a.y).toBe(20);
-    expect(result.current.windows.b.x).toBe(30);
-    expect(result.current.windows.b.y).toBe(40);
-  });
-
-  it('clamps each patch independently', () => {
-    const { result } = renderManager();
-    act(() => result.current.correctLayouts({ a: { width: 10 }, b: { height: 5 } }));
-    expect(result.current.windows.a.width).toBe(MIN_WIDTH);
-    expect(result.current.windows.b.height).toBe(MIN_HEIGHT);
-  });
-
-  it('skips unknown ids and no-op patches without changing state identity', () => {
-    const { result } = renderManager();
-    const before = result.current.windows;
-    act(() =>
-      result.current.correctLayouts({
-        missing: { x: 1 },
-        a: { x: before.a.x, y: before.a.y },
-      }),
-    );
-    expect(result.current.windows).toBe(before);
-    expect(result.current.windows.missing).toBeUndefined();
-  });
-});
-
 describe('useWindowManager - relayoutToViewport', () => {
   it('recomputes geometry for closed windows from a new viewport', () => {
     const { result } = renderManager();
@@ -410,6 +380,7 @@ describe('useWindowManager - relayoutToViewport', () => {
   it('leaves open windows untouched', () => {
     const { result } = renderManager();
     act(() => result.current.open('a'));
+    act(() => result.current.open('b'));
     const openSnapshot = { ...result.current.windows.a };
     act(() => result.current.relayoutToViewport(1600, 900));
     expect(result.current.windows.a.x).toBe(openSnapshot.x);
@@ -417,25 +388,8 @@ describe('useWindowManager - relayoutToViewport', () => {
     expect(result.current.windows.a.width).toBe(openSnapshot.width);
   });
 
-  it('keeps open windows stable across a relayout to a different viewport', () => {
-    // (Same-viewport identity is not guaranteed because near-center placement
-    // can recompute; we assert the meaningful invariant: open windows are
-    // never moved by relayout.)
-    const { result } = renderManager();
-    act(() => result.current.open('a'));
-    act(() => result.current.open('b'));
-    const a = { ...result.current.windows.a };
-    const b = { ...result.current.windows.b };
-    act(() => result.current.relayoutToViewport(VW, VH));
-    expect(result.current.windows.a.x).toBe(a.x);
-    expect(result.current.windows.a.y).toBe(a.y);
-    expect(result.current.windows.b.x).toBe(b.x);
-    expect(result.current.windows.b.y).toBe(b.y);
-  });
-
   it('leaves centered windows for useWindowCenterLayout to place (no DOM measurement)', () => {
-    // The manager no longer measures the DOM; it only repositions closed windows
-    // from app defaults. Open centered windows are owned by useWindowCenterLayout.
+    // Open centered windows are owned by useWindowCenterLayout.
     const centered = makeWindowDef({ id: 'c', center: true, defaultWidth: 500 });
     const { result } = renderManager([centered]);
     act(() => result.current.open('c'));

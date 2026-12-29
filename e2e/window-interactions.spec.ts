@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { gotoDesktop, openApp, winBox, stylePos, zIndexOf } from './helpers';
+import { gotoDesktop, openApp, waitWindowStable, winBox, stylePos, zIndexOf } from './helpers';
 
 // Real-browser windowing behaviors that jsdom can't exercise: z-order stacking,
 // the maximize/restore animation (and the motion-value maximize gating), the
@@ -54,7 +54,6 @@ test('minimize hides the window to the taskbar; restoring keeps its position', a
     .poll(() => page.locator('[data-window-id="terminal"]').getAttribute('inert'))
     .not.toBeNull();
 
-  // Restore via the taskbar tab.
   await page.locator('[data-taskbar-window="terminal"]').click();
   await expect
     .poll(() => page.locator('[data-window-id="terminal"]').getAttribute('inert'))
@@ -80,4 +79,33 @@ test('dragging the south-east resize handle grows the window', async ({ page }) 
   const after = await winBox(page, 'terminal');
   expect(after.width).toBeGreaterThan(before.width + 40);
   expect(after.height).toBeGreaterThan(before.height + 30);
+});
+
+test('clicking the desktop moves windows off-screen; clicking again restores them', async ({
+  page,
+}) => {
+  await openApp(page, 'terminal');
+  const ids = ['about', 'terminal'];
+  const before = await Promise.all(ids.map((id) => winBox(page, id)));
+  const clickDesktop = () => page.mouse.click(1420, 700);
+  const isOffScreen = async (id: string) => {
+    const box = await winBox(page, id);
+    return box.x + box.width <= 1 || box.y + box.height <= 1 || box.x >= 1439 || box.y >= 899;
+  };
+
+  await clickDesktop();
+  for (const id of ids) await expect.poll(() => isOffScreen(id)).toBe(true);
+
+  // Closing a menu with a click on the desktop must not bring the windows back.
+  await page.mouse.click(1420, 700, { button: 'right' });
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.mouse.click(1300, 100);
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(page.locator('[data-window-id="terminal"]')).toHaveAttribute('inert');
+
+  await clickDesktop();
+  for (const [index, id] of ids.entries()) {
+    await waitWindowStable(page, id);
+    expect(await winBox(page, id)).toEqual(before[index]);
+  }
 });

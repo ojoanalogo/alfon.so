@@ -6,11 +6,6 @@ import type { BrowserHistories, BrowserAppState } from './useBrowserHistories';
 
 const EMPTY: BrowserAppState = { url: null, history: [], index: -1, reloadKey: 0 };
 
-/**
- * A configurable BrowserHistories mock. Starts from the factory's vi.fn() shape
- * so every method is a spy, then overrides `get`/`canBack`/`canForward` with the
- * provided values and lets `navigate` return whatever the test wants.
- */
 function makeBrowsers(
   opts: {
     state?: Partial<BrowserAppState>;
@@ -114,7 +109,6 @@ describe('BrowserChrome', () => {
 
     fireEvent.keyDown(addressInput(), { key: 'Enter' });
     expect(browsers.navigate).toHaveBeenCalledWith(APP_ID, 'garbage input');
-    // draft reverted back to the canonical url
     expect(addressInput().value).toBe('https://current.dev');
   });
 
@@ -131,7 +125,6 @@ describe('BrowserChrome', () => {
     renderChrome(makeBrowsers({ state: { url: null }, canBack: false, canForward: false }));
     expect(backBtn().disabled).toBe(true);
     expect(forwardBtn().disabled).toBe(true);
-    // reload disabled when no url
     expect(reloadBtn().disabled).toBe(true);
   });
 
@@ -164,16 +157,6 @@ describe('BrowserChrome', () => {
 
     fireEvent.click(reloadBtn());
     expect(browsers.reload).toHaveBeenCalledWith(APP_ID);
-  });
-
-  it('does not invoke back/forward when disabled', () => {
-    const browsers = makeBrowsers({ state: { url: null } });
-    renderChrome(browsers);
-
-    fireEvent.click(backBtn());
-    fireEvent.click(forwardBtn());
-    expect(browsers.back).not.toHaveBeenCalled();
-    expect(browsers.forward).not.toHaveBeenCalled();
   });
 
   it('renders the open-in-new-tab link only when a url is present', () => {

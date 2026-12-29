@@ -1,16 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { makeNote } from '@test/factories';
 import { findNoteByFileName, noteFileName } from './paths';
-import type { Note } from './types';
-
-function makeNote(overrides: Partial<Note> = {}): Note {
-  return {
-    id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
-    title: 'Mi nota',
-    content: 'hola',
-    updatedAt: '2026-06-02T00:00:00.000Z',
-    ...overrides,
-  };
-}
 
 describe('noteFileName', () => {
   it('slugifies the title and adds .md', () => {

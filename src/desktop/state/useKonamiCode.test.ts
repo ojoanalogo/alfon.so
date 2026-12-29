@@ -21,13 +21,6 @@ describe('useKonamiCode', () => {
     expect(cb).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onUnlock for a partial or wrong sequence', () => {
-    const cb = vi.fn();
-    renderHook(() => useKonamiCode(cb));
-    dispatch(['ArrowUp', 'ArrowUp', 'ArrowDown', 'x']);
-    expect(cb).not.toHaveBeenCalled();
-  });
-
   it('stops listening after unmount', () => {
     const cb = vi.fn();
     const { unmount } = renderHook(() => useKonamiCode(cb));

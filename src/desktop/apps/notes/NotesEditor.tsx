@@ -38,13 +38,13 @@ export default function NotesEditor({
   const content = note?.content ?? '';
   const previewHtml = useMemo(() => {
     if (!content.trim()) return '';
-    return marked.parse(content, { async: false }) as string;
+    return marked.parse(content, { async: false });
   }, [content]);
 
   if (!note) {
     return (
       <EmptyState
-        className="notes-editor notes-editor--empty min-h-0 flex-1"
+        className="notes-editor min-h-0 flex-1"
         icon={<StickyNote aria-hidden="true" />}
         description="Selecciona una nota o crea una nueva para empezar a escribir markdown."
         action={
@@ -64,12 +64,12 @@ export default function NotesEditor({
   const editing = mode === 'edit';
 
   return (
-    <div className="notes-editor flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="notes-editor__toolbar flex items-center gap-2 border-b border-gray-300/50 px-3 py-2 dark:border-gray-700/50">
         {editing ? (
           <button
             type="button"
-            className={`${WINDOW_ACTION_BTN} inline-flex items-center gap-1.5 text-primary`}
+            className={`${WINDOW_ACTION_BTN} inline-flex items-center gap-1.5`}
             onClick={() => onModeChange('preview')}
           >
             <Check className={ICON} aria-hidden="true" />
@@ -134,7 +134,6 @@ export default function NotesEditor({
         <Dialog
           title="Eliminar nota"
           confirmLabel="Eliminar"
-          destructive
           onConfirm={() => onDelete(note.id)}
           onClose={() => setConfirmDelete(false)}
         >

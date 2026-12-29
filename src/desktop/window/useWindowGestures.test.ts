@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useWindowGestures } from './useWindowGestures';
 import { MIN_HEIGHT, TASKBAR_HEIGHT } from '../lib/layoutConstants';
 import { makeWindowState } from '@test/factories';
-import type { WindowState } from '../types';
+import type { ResizeDirection, WindowState } from '../types';
 
 const MIN_WIDTH = 400;
 
@@ -90,12 +90,14 @@ function setup(options: SetupOptions = {}) {
     }),
   );
 
-  return { hook, onFocus, onGeometryChange, rootRef };
+  return { hook, onFocus, onGeometryChange };
 }
 
-beforeEach(() => {
-  document.body.classList.remove('is-window-gesturing');
-});
+function startResize(hook: ReturnType<typeof setup>['hook'], direction: ResizeDirection) {
+  act(() => {
+    hook.result.current.startResize(fakePointerEvent(), direction);
+  });
+}
 
 describe('useWindowGestures - startMove gating', () => {
   it('does nothing for non-left button', () => {
@@ -283,12 +285,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 100, y: 50, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'e',
-      );
-    });
+    startResize(hook, 'e');
     dispatchMove(1, 120, 0); // dx=120
     expect(onGeometryChange).toHaveBeenLastCalledWith({
       x: 100,
@@ -303,12 +300,7 @@ describe('useWindowGestures - resize math per direction', () => {
       state: { x: 0, y: 0, width: 600, height: 400 },
       minWidth: 400,
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'e',
-      );
-    });
+    startResize(hook, 'e');
     dispatchMove(1, -5000, 0); // shrink way past min
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.width).toBe(400);
@@ -318,12 +310,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 100, y: 0, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'w',
-      );
-    });
+    startResize(hook, 'w');
     dispatchMove(1, 50, 0); // dx=50 -> proposed width 550
     // x = origin.x + (origin.width - proposed) = 100 + (600 - 550) = 150
     expect(onGeometryChange).toHaveBeenLastCalledWith({
@@ -339,12 +326,7 @@ describe('useWindowGestures - resize math per direction', () => {
       state: { x: 100, y: 0, width: 600, height: 400 },
       minWidth: 400,
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'w',
-      );
-    });
+    startResize(hook, 'w');
     dispatchMove(1, 5000, 0); // huge positive dx -> proposed clamps to 400
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.width).toBe(400);
@@ -356,12 +338,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 0, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
+    startResize(hook, 's');
     dispatchMove(1, 0, 90); // dy=90 -> 490
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(490);
@@ -372,12 +349,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 0, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
+    startResize(hook, 's');
     dispatchMove(1, 0, -5000);
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(MIN_HEIGHT);
@@ -387,12 +359,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 200, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'n',
-      );
-    });
+    startResize(hook, 'n');
     dispatchMove(1, 0, 60); // dy=60 -> proposed height = 400 - 60 = 340
     // y = origin.y + (startHeight - proposed) = 200 + (400 - 340) = 260
     const last = onGeometryChange.mock.calls.at(-1)![0];
@@ -404,12 +371,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 100, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'n',
-      );
-    });
+    startResize(hook, 'n');
     dispatchMove(1, 0, 5000); // huge dy -> proposed clamps to MIN_HEIGHT
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(MIN_HEIGHT);
@@ -421,12 +383,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 100, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'n',
-      );
-    });
+    startResize(hook, 'n');
     // bottom = 100 + 400 = 500. dy=-300 -> proposed 700 would put top at -200.
     dispatchMove(1, 0, -300);
     const last = onGeometryChange.mock.calls.at(-1)![0];
@@ -438,12 +395,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 200, y: 80, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'nw',
-      );
-    });
+    startResize(hook, 'nw');
     // bottom = 80 + 400 = 480. dy=-200 -> top would be -120 -> clamped to 0, height 480.
     // west: dx=40 -> proposed width = 560, x = 200 + (600 - 560) = 240.
     dispatchMove(1, 40, -200);
@@ -458,12 +410,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 0, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'se',
-      );
-    });
+    startResize(hook, 'se');
     dispatchMove(1, 30, 40);
     expect(onGeometryChange).toHaveBeenLastCalledWith({
       x: 0,
@@ -477,12 +424,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 100, y: 200, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'nw',
-      );
-    });
+    startResize(hook, 'nw');
     dispatchMove(1, 50, 60);
     // w: proposed width = 550, x = 100 + (600-550) = 150
     // n: proposed height = 340, y = 200 + (400-340) = 260
@@ -498,12 +440,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 200, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'ne',
-      );
-    });
+    startResize(hook, 'ne');
     dispatchMove(1, 40, 60); // dx=40, dy=60
     // e: width = max(400, 600 + 40) = 640, x unchanged = 0
     // n: proposed = max(MIN_HEIGHT, 400 - 60) = 340, y = 200 + (400 - 340) = 260
@@ -519,12 +456,7 @@ describe('useWindowGestures - resize math per direction', () => {
     const { hook, onGeometryChange } = setup({
       state: { x: 100, y: 0, width: 600, height: 400 },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'sw',
-      );
-    });
+    startResize(hook, 'sw');
     dispatchMove(1, 40, 60); // dx=40, dy=60
     // w: proposed = max(400, 600 - 40) = 560, x = 100 + (600 - 560) = 140
     // s: height = max(MIN_HEIGHT, 400 + 60) = 460, y unchanged = 0
@@ -542,12 +474,7 @@ describe('useWindowGestures - content-sized height (origin.height == null)', () 
     const { hook, onGeometryChange } = setup({
       state: { x: 0, y: 0, width: 600, height: null },
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'e',
-      );
-    });
+    startResize(hook, 'e');
     dispatchMove(1, 40, 0);
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect('height' in last).toBe(false);
@@ -559,12 +486,7 @@ describe('useWindowGestures - content-sized height (origin.height == null)', () 
       state: { x: 0, y: 0, width: 600, height: null },
       rectHeight: 300, // measuredHeight falls back to the laid-out box
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
+    startResize(hook, 's');
     dispatchMove(1, 0, 50); // startHeight=300 -> 350
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(350);
@@ -572,22 +494,6 @@ describe('useWindowGestures - content-sized height (origin.height == null)', () 
 });
 
 describe('useWindowGestures - measured dimensions feed the gesture origin', () => {
-  it('south resize uses the measured rect height when state.height is null', () => {
-    const { hook, onGeometryChange } = setup({
-      state: { x: 0, y: 0, width: 600, height: null },
-      rectHeight: 250,
-    });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
-    dispatchMove(1, 0, 100); // 250 + 100
-    const last = onGeometryChange.mock.calls.at(-1)![0];
-    expect(last.height).toBe(350);
-  });
-
   it('falls back to MIN_HEIGHT when content-sized and the ref is detached', () => {
     const onFocus = vi.fn();
     const onGeometryChange = vi.fn();
@@ -604,12 +510,7 @@ describe('useWindowGestures - measured dimensions feed the gesture origin', () =
         onGeometryChange,
       }),
     );
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
+    startResize(hook, 's');
     dispatchMove(1, 0, 50); // startHeight = MIN_HEIGHT (140) -> 190
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(MIN_HEIGHT + 50);
@@ -620,12 +521,7 @@ describe('useWindowGestures - measured dimensions feed the gesture origin', () =
       state: { x: 0, y: 0, width: 600, height: null },
       rectHeight: 0,
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        's',
-      );
-    });
+    startResize(hook, 's');
     dispatchMove(1, 0, 50); // startHeight = 0 -> max(140, 50) = 140
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.height).toBe(MIN_HEIGHT);
@@ -636,12 +532,7 @@ describe('useWindowGestures - measured dimensions feed the gesture origin', () =
       state: { x: 100, y: 0, width: 600, height: 400 },
       rectWidth: 642.6, // rounds to 643
     });
-    act(() => {
-      hook.result.current.startResize(
-        fakePointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'w',
-      );
-    });
+    startResize(hook, 'w');
     dispatchMove(1, 0, 0); // dx=0 -> proposed = origin.width = 643, x unchanged
     const last = onGeometryChange.mock.calls.at(-1)![0];
     expect(last.width).toBe(643);

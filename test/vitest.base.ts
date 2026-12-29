@@ -17,7 +17,6 @@ export const baseConfig = defineConfig({
   oxc: {
     jsx: {
       runtime: 'automatic',
-      importSource: 'react',
     },
   },
   resolve: {

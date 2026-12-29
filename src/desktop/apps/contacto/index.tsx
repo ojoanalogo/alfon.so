@@ -1,6 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { defineApp } from '@desktop/wrappers';
-import AppLoading from '../AppLoading';
 
 const ContactContent = lazy(() => import('./ContactContent'));
 
@@ -12,9 +11,5 @@ export default defineApp({
   desktopIcon: { label: 'contacto', tooltip: 'Contacto' },
   taskbarTooltip: 'Contacto',
   bodyClassName: 'mail-window__body',
-  body: () => (
-    <Suspense fallback={<AppLoading />}>
-      <ContactContent />
-    </Suspense>
-  ),
+  body: () => <ContactContent />,
 });

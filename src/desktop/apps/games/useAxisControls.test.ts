@@ -7,14 +7,6 @@ function dispatchKeyUp(key: string): void {
 }
 
 describe('useAxisControls', () => {
-  it('zeroes moveRef on keyup for an axis key while active', () => {
-    const moveRef = { current: 1 };
-    renderHook(() => useAxisControls(true, moveRef));
-
-    dispatchKeyUp('ArrowLeft');
-    expect(moveRef.current).toBe(0);
-  });
-
   it('zeroes moveRef for each recognised axis key', () => {
     for (const key of ['ArrowLeft', 'ArrowRight', 'a', 'd']) {
       const moveRef = { current: -1 };

@@ -20,10 +20,8 @@ const packIcons = import.meta.glob<string>('../../assets/icons/packs/*/*.png', {
 function urlsForPack(packId: string): DesktopIconUrls {
   const urls: DesktopIconUrls = { ...DESKTOP_ICON_URLS };
   for (const key of Object.keys(DESKTOP_ICON_URLS) as IconKey[]) {
-    const match = Object.entries(packIcons).find(([filePath]) =>
-      filePath.endsWith(`/packs/${packId}/${key}.png`),
-    );
-    if (match) urls[key] = match[1];
+    const url = packIcons[`../../assets/icons/packs/${packId}/${key}.png`];
+    if (url) urls[key] = url;
   }
   return urls;
 }
@@ -48,7 +46,7 @@ export const DEFAULT_ICON_PACK_ID: IconPackId = 'classic';
 const PREVIEW_KEYS = ['projects', 'terminal', 'notes', 'contacto'] as const;
 
 export function iconPackPreviewUrls(pack: IconPack): string[] {
-  return PREVIEW_KEYS.map((key) => pack.urls[key]).filter((url): url is string => Boolean(url));
+  return PREVIEW_KEYS.map((key) => pack.urls[key]);
 }
 
 export function resolveIconPackId(stored: string | null): IconPackId {

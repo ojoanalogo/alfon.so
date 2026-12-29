@@ -5,8 +5,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 // Control the resolved icon-label tone deterministically so the wrapper class
 // can be asserted without standing up the full WallpaperProvider luminance flow.
 const toneMock = vi.fn<() => 'light' | 'dark'>(() => 'dark');
-vi.mock('../../lib/useResolvedIconLabelTone', () => ({
-  useResolvedIconLabelTone: () => toneMock(),
+vi.mock('../../state/WallpaperContext', () => ({
+  useWallpaper: () => ({ iconLabelTone: toneMock() }),
 }));
 
 import Papelera from './Papelera';
@@ -20,7 +20,6 @@ function setup(overrides: Partial<Parameters<typeof Papelera>[0]> = {}) {
   const trashRef = createRef<HTMLButtonElement>();
   const suppressNextClickRef = { current: false };
   const props = {
-    trashedCount: 0,
     iconUrls: ICON_URLS,
     onOpen,
     trashRef,
@@ -46,18 +45,8 @@ describe('Papelera', () => {
     expect(screen.getByText('Papelera')).toBeTruthy();
   });
 
-  it('always shows the trash icon regardless of trashed count', () => {
-    const empty = setup({ trashedCount: 0 });
-    expect(empty.container.querySelector('img')?.getAttribute('src')).toBe('/icons/trash.png');
-    empty.unmount();
-
-    const full = setup({ trashedCount: 5 });
-    expect(full.container.querySelector('img')?.getAttribute('src')).toBe('/icons/trash.png');
-  });
-
   it('resolves icon urls through the provided iconUrls map', () => {
     const { container } = setup({
-      trashedCount: 1,
       iconUrls: { trash: '/custom-trash.png' },
     });
     const img = container.querySelector('img');

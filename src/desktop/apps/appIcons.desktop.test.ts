@@ -1,24 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { AppDefinition } from '@desktop/wrappers';
-import type { AppGeometry } from '@desktop/types';
-import {
-  appsToIconDefinitions,
-  desktopAppLabel,
-  desktopAppLabels,
-  desktopVisibleApps,
-} from './appIcons';
-import { APPS } from './registry';
-
-function makeApp(overrides: Partial<AppDefinition> = {}): AppDefinition {
-  const geometry: AppGeometry = { defaultWidth: 600 };
-  return {
-    id: 'test',
-    title: 'test',
-    geometry,
-    render: () => null,
-    ...overrides,
-  };
-}
+import { makeApp } from '@test/factories';
+import { appsToIconDefinitions, desktopAppLabel, desktopVisibleApps } from './appIcons';
+import { CORE_APPS } from './registry';
 
 describe('desktopVisibleApps', () => {
   it('excludes apps with desktopIcon: false', () => {
@@ -52,17 +35,16 @@ describe('desktopVisibleApps', () => {
       makeApp({ id: 'about', desktopIcon: { label: 'about' } }),
       makeApp({ id: 'blog', desktopIcon: { label: 'blog' } }),
     ];
-    expect(desktopAppLabels(apps)).toEqual(['about', 'blog', 'terminal']);
+    expect(desktopVisibleApps(apps).map(desktopAppLabel)).toEqual(['about', 'blog', 'terminal']);
   });
 });
 
 describe('desktop parity with icon definitions', () => {
   it('desktopIconApps order matches appsToIconDefinitions ids', () => {
     const posts = [{ title: 'Post', slug: 'p', publishDate: '', html: '' }];
-    const visible = desktopVisibleApps(APPS, { posts });
+    const visible = desktopVisibleApps(CORE_APPS, { posts });
     const defs = appsToIconDefinitions(visible);
     expect(defs.map((d) => d.id)).toEqual(visible.map((a) => a.id));
-    expect(desktopAppLabels(APPS, { posts })).toEqual(visible.map(desktopAppLabel));
   });
 });
 
@@ -79,7 +61,6 @@ describe('desktopAppLabel', () => {
         makeApp({
           id: 'browser',
           title: () => 'dynamic',
-          desktopIcon: { label: 'browser' },
         }),
       ),
     ).toBe('browser');

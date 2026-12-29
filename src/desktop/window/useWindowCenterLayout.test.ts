@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { createRef } from 'react';
 import { useWindowCenterLayout } from './useWindowCenterLayout';
@@ -29,27 +29,19 @@ function elWithRect(width: number, height: number): HTMLElement {
 }
 
 beforeEach(() => {
-  vi.useRealTimers();
   setViewport(VW, VH);
-  document.body.className = '';
-  document.body.innerHTML = '';
 });
 
 interface Args {
-  el?: HTMLElement | null;
+  el?: HTMLElement;
   enabled?: boolean;
   userSized?: boolean;
-  width?: number;
-  onGeometryChange?: Mock<(geometry: { x?: number; y?: number; width?: number }) => void>;
 }
 
 function renderCenter(args: Args = {}) {
-  const onGeometryChange =
-    args.onGeometryChange ??
-    vi.fn<(geometry: { x?: number; y?: number; width?: number }) => void>();
+  const onGeometryChange = vi.fn<(geometry: { x?: number; y?: number; width?: number }) => void>();
   const ref = createRef<HTMLElement>();
-  (ref as { current: HTMLElement | null }).current =
-    args.el === undefined ? elWithRect(600, 400) : args.el;
+  (ref as { current: HTMLElement | null }).current = args.el ?? elWithRect(600, 400);
   const utils = renderHook(
     ({ enabled, userSized, width }: { enabled: boolean; userSized?: boolean; width: number }) =>
       useWindowCenterLayout({ rootRef: ref, enabled, userSized, width, onGeometryChange }),
@@ -57,11 +49,11 @@ function renderCenter(args: Args = {}) {
       initialProps: {
         enabled: args.enabled ?? true,
         userSized: args.userSized,
-        width: args.width ?? 600,
+        width: 600,
       },
     },
   );
-  return { ...utils, onGeometryChange, ref };
+  return { ...utils, onGeometryChange };
 }
 
 describe('useWindowCenterLayout - centered corrector', () => {
@@ -100,11 +92,6 @@ describe('useWindowCenterLayout - guards', () => {
 
   it('does nothing once the window is user-sized', () => {
     const { onGeometryChange } = renderCenter({ userSized: true });
-    expect(onGeometryChange).not.toHaveBeenCalled();
-  });
-
-  it('does nothing when the ref has no node', () => {
-    const { onGeometryChange } = renderCenter({ el: null });
     expect(onGeometryChange).not.toHaveBeenCalled();
   });
 

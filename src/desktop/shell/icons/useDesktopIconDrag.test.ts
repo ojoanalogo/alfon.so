@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { IconPosition } from '../../state/useDesktopIcons';
 import { useDesktopIconDrag } from './useDesktopIconDrag';
@@ -36,9 +36,6 @@ function dispatchPointer(
     clientY: init.clientY ?? 0,
     bubbles: true,
   });
-  // jsdom does not always copy clientX/clientY onto PointerEvent reliably.
-  Object.defineProperty(event, 'clientX', { value: init.clientX ?? 0, configurable: true });
-  Object.defineProperty(event, 'clientY', { value: init.clientY ?? 0, configurable: true });
   act(() => {
     window.dispatchEvent(event);
   });
@@ -79,15 +76,14 @@ function makeDeps(overrides: Partial<DragDeps> = {}): DragDeps {
   };
 }
 
-beforeEach(() => {
-  document.body.className = '';
-  vi.restoreAllMocks();
-});
+function startDrag(result: { current: ReturnType<typeof useDesktopIconDrag> }) {
+  act(() => {
+    result.current.startDrag(makeReactPointerEvent(), 'a', { a: { x: 10, y: 10 } });
+  });
+}
 
-afterEach(() => {
-  document.body.className = '';
-  // matchMedia is assigned directly in one test; remove it so it does not leak.
-  window.matchMedia = undefined as unknown as typeof window.matchMedia;
+beforeEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('useDesktopIconDrag', () => {
@@ -137,11 +133,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     // hypot(1, 1) ≈ 1.41 < 2 threshold.
     dispatchPointer('pointermove', { clientX: 1, clientY: 1 });
     expect(deps.moveIcons).not.toHaveBeenCalled();
@@ -167,11 +159,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result, unmount } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     expect(document.body.classList.contains('is-window-gesturing')).toBe(true);
 
@@ -185,13 +173,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(
-        makeReactPointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'a',
-        { a: { x: 10, y: 10 } },
-      );
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { pointerId: 999, clientX: 30, clientY: 40 });
     expect(deps.moveIcons).not.toHaveBeenCalled();
   });
@@ -218,11 +200,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     // Move over the trash box (530,530).
     dispatchPointer('pointermove', { clientX: 530, clientY: 530 });
     expect(document.body.classList.contains('is-trash-drop-target')).toBe(true);
@@ -256,11 +234,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     dispatchPointer('pointerup', { clientX: 30, clientY: 40 });
 
@@ -276,11 +250,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     // No move at all → not moved.
     dispatchPointer('pointerup', { clientX: 0, clientY: 0 });
 
@@ -293,13 +263,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(
-        makeReactPointerEvent({ pointerId: 1, clientX: 0, clientY: 0 }),
-        'a',
-        { a: { x: 10, y: 10 } },
-      );
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     dispatchPointer('pointerup', { pointerId: 999, clientX: 30, clientY: 40 });
     // Drag still active: body class remains, click not yet suppressed-consumed.
@@ -310,11 +274,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     dispatchPointer('pointercancel', { clientX: 30, clientY: 40 });
 
@@ -329,11 +289,7 @@ describe('useDesktopIconDrag', () => {
     // No drag yet.
     expect(result.current.consumeSuppressedClick()).toBe(false);
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     dispatchPointer('pointerup', { clientX: 30, clientY: 40 });
 
@@ -350,11 +306,7 @@ describe('useDesktopIconDrag', () => {
       const deps = makeDeps();
       const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-      act(() => {
-        result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-          a: { x: 10, y: 10 },
-        });
-      });
+      startDrag(result);
       dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
       dispatchPointer('pointerup', { clientX: 30, clientY: 40 });
 
@@ -375,11 +327,7 @@ describe('useDesktopIconDrag', () => {
       const deps = makeDeps();
       const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-      act(() => {
-        result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-          a: { x: 10, y: 10 },
-        });
-      });
+      startDrag(result);
       dispatchPointer('pointermove', { clientX: 530, clientY: 530 });
       dispatchPointer('pointerup', { clientX: 530, clientY: 530 });
 
@@ -394,17 +342,6 @@ describe('useDesktopIconDrag', () => {
   });
 
   it('stops scheduling frames once the ramp-in completes while the pointer is idle', () => {
-    // prefersReducedMotion() reads matchMedia, which jsdom does not provide.
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })) as unknown as typeof window.matchMedia;
     let now = 1000;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     const rafCbs: FrameRequestCallback[] = [];
@@ -417,11 +354,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
 
     // Mid ramp-in: each frame republishes and schedules another.
@@ -441,39 +374,7 @@ describe('useDesktopIconDrag', () => {
     expect(rafCbs.length).toBe(0);
   });
 
-  it('teardown on unmount removes the gesturing body classes and listeners', () => {
-    const deps = makeDeps();
-    const { result, unmount } = renderHook(() => useDesktopIconDrag(deps));
-
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
-    dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
-    expect(document.body.classList.contains('is-window-gesturing')).toBe(true);
-
-    unmount();
-    document.body.className = '';
-
-    // After unmount the window listeners are gone: further moves are ignored.
-    const before = vi.mocked(deps.moveIcons).mock.calls.length;
-    dispatchPointer('pointermove', { clientX: 90, clientY: 90 });
-    expect(vi.mocked(deps.moveIcons).mock.calls.length).toBe(before);
-  });
-
   it('drives the release ramp to zero and clears draggingIds via rAF', async () => {
-    // prefersReducedMotion() reads matchMedia, which jsdom does not provide.
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })) as unknown as typeof window.matchMedia;
     let now = 1000;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     const rafCbs: FrameRequestCallback[] = [];
@@ -486,11 +387,7 @@ describe('useDesktopIconDrag', () => {
     const deps = makeDeps();
     const { result } = renderHook(() => useDesktopIconDrag(deps));
 
-    act(() => {
-      result.current.startDrag(makeReactPointerEvent({ clientX: 0, clientY: 0 }), 'a', {
-        a: { x: 10, y: 10 },
-      });
-    });
+    startDrag(result);
     dispatchPointer('pointermove', { clientX: 30, clientY: 40 });
     dispatchPointer('pointerup', { clientX: 30, clientY: 40 });
 

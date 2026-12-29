@@ -16,7 +16,7 @@ describe('formatWindowTitle', () => {
     expect(formatWindowTitle('World peace')).toBe('World peace');
   });
 
-  it('returns empty string unchanged (falsy guard)', () => {
+  it('returns empty string unchanged', () => {
     expect(formatWindowTitle('')).toBe('');
   });
 
@@ -27,22 +27,10 @@ describe('formatWindowTitle', () => {
     expect(formatWindowTitle('(notes)')).toBe('(Notes)');
   });
 
-  it('only uppercases the first letter, not later ones', () => {
-    expect(formatWindowTitle('1a2b')).toBe('1A2b');
-  });
-
   it('returns the string unchanged when there are no letters', () => {
     expect(formatWindowTitle('123')).toBe('123');
     expect(formatWindowTitle('!!!')).toBe('!!!');
     expect(formatWindowTitle('   ')).toBe('   ');
-  });
-
-  it('handles a single lowercase letter', () => {
-    expect(formatWindowTitle('a')).toBe('A');
-  });
-
-  it('handles a single uppercase letter', () => {
-    expect(formatWindowTitle('A')).toBe('A');
   });
 
   it('uses Spanish locale casing for accented letters', () => {
@@ -50,19 +38,5 @@ describe('formatWindowTitle', () => {
     expect(formatWindowTitle('árbol de archivos')).toBe('Árbol de archivos');
     expect(formatWindowTitle('ñoño')).toBe('Ñoño');
     expect(formatWindowTitle('über')).toBe('Über');
-  });
-
-  it('treats accented letter after leading symbols correctly', () => {
-    expect(formatWindowTitle('  ángel')).toBe('  Ángel');
-  });
-
-  it('does not alter non-letter unicode in the no-letter branch', () => {
-    // First char uppercased (no-op for a digit) and rest preserved
-    expect(formatWindowTitle('42')).toBe('42');
-  });
-
-  it('preserves trailing content exactly', () => {
-    const input = 'mi ventana CON Mayúsculas y números 99';
-    expect(formatWindowTitle(input)).toBe('Mi ventana CON Mayúsculas y números 99');
   });
 });

@@ -8,7 +8,6 @@
     align-items: center;
     justify-content: center;
     background: var(--color-background);
-    opacity: 1;
     pointer-events: all;
     transition:
       opacity 120ms ease-out,
@@ -73,14 +72,12 @@
   }
 
   .desktop-boot-overlay__loading {
-    margin: 0;
     font-size: 0.6875rem;
     letter-spacing: 0.06em;
     color: var(--color-secondary);
   }
 
   .desktop-boot-overlay__site {
-    margin: 0;
     font-size: 0.8125rem;
     color: var(--color-primary);
   }

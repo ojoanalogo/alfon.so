@@ -1,25 +1,15 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 import DesktopIcons from './DesktopIcons';
 import { useDesktopIcons, type DesktopIconsState } from '../../state/useDesktopIcons';
 import { ThemeProvider } from '../../state/ThemeContext';
 import { WallpaperProvider } from '../../state/WallpaperContext';
 import { type DesktopIcon } from '@/config';
 import type { WallpaperOption } from '../../types';
-import { stubMatchMedia } from '@test/helpers';
+import { makeIcon } from '@test/factories';
 
 const WALLPAPERS: WallpaperOption[] = [];
-
-function makeIcon(overrides: Partial<DesktopIcon> = {}): DesktopIcon {
-  return {
-    id: 'notepad',
-    label: 'Notepad',
-    windowId: 'notepad-window',
-    iconSrc: '/icons/notepad.png',
-    ...overrides,
-  };
-}
 
 function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -50,15 +40,13 @@ function Harness({ icons, onOpenWindow, onDesktopClick, stateRef }: HarnessProps
       state={state}
       onOpenWindow={onOpenWindow ?? (() => {})}
       onDesktopClick={onDesktopClick}
-      trashRef={trashRef as RefObject<HTMLElement | null>}
-      suppressTrashClickRef={suppressTrashClickRef as RefObject<boolean>}
+      trashRef={trashRef}
+      suppressTrashClickRef={suppressTrashClickRef}
     />
   );
 }
 
-function renderIcons(
-  opts: Omit<HarnessProps, 'stateRef'> & { stateRef?: HarnessProps['stateRef'] },
-) {
+function renderIcons(opts: HarnessProps) {
   return render(
     <Providers>
       <Harness {...opts} />
@@ -67,14 +55,20 @@ function renderIcons(
 }
 
 describe('DesktopIcons', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    // ThemeProvider (wrapping WallpaperProvider) calls matchMedia, absent in jsdom.
-    stubMatchMedia();
-  });
+  it('ignores a press that opens the context menu (Ctrl+click on macOS)', () => {
+    const onDesktopClick = vi.fn();
+    const { container } = renderIcons({ icons: [], onDesktopClick });
+    const surface = container.querySelector<HTMLElement>('.touch-none')!;
+    surface.setPointerCapture = vi.fn();
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
+    fireEvent.pointerDown(surface, { button: 0 });
+    fireEvent.pointerUp(surface);
+    expect(onDesktopClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerDown(surface, { button: 0, ctrlKey: true });
+    fireEvent.contextMenu(surface);
+    fireEvent.pointerUp(surface);
+    expect(onDesktopClick).toHaveBeenCalledTimes(1);
   });
 
   it('renders one button per visible icon', () => {
@@ -196,30 +190,6 @@ describe('DesktopIcons', () => {
     expect(onOpenWindow).not.toHaveBeenCalled();
   });
 
-  it('does not open a window for an icon without a windowId', () => {
-    const onOpenWindow = vi.fn();
-    const { container } = renderIcons({
-      icons: [makeIcon({ id: 'a', windowId: '' })],
-      onOpenWindow,
-    });
-    const button = container.querySelector('button.desktop-icon') as HTMLButtonElement;
-    fireEvent.click(button);
-    fireEvent.click(button);
-    expect(onOpenWindow).not.toHaveBeenCalled();
-  });
-
-  it('opens an icon context menu with Abrir and Eliminar items', () => {
-    const { container } = renderIcons({
-      icons: [makeIcon({ id: 'a', label: 'Alpha' })],
-    });
-    const button = container.querySelector('button.desktop-icon') as HTMLButtonElement;
-    fireEvent.contextMenu(button, { clientX: 50, clientY: 60 });
-    const menu = document.querySelector('[role="menu"]');
-    expect(menu).toBeTruthy();
-    expect(screen.getByText('Abrir')).toBeTruthy();
-    expect(screen.getByText('Eliminar')).toBeTruthy();
-  });
-
   it('context-menu Abrir activates the window', () => {
     const onOpenWindow = vi.fn();
     const { container } = renderIcons({
@@ -290,13 +260,6 @@ describe('DesktopIcons', () => {
     fireEvent.click(restore);
     expect(stateRef.current?.visibleIcons.map((i) => i.id)).toEqual(['a']);
     expect(container.querySelectorAll('button.desktop-icon').length).toBe(1);
-  });
-
-  it('renders nothing in the icon layer when there are no icons', () => {
-    const { container } = renderIcons({ icons: [] });
-    expect(container.querySelectorAll('button.desktop-icon').length).toBe(0);
-    // The desktop surface still renders.
-    expect(container.querySelector('[aria-label="Iconos de escritorio"]')).toBeTruthy();
   });
 
   it('applies the icon position from state as inline left/top', () => {

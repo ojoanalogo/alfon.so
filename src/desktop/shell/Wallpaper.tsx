@@ -17,7 +17,6 @@ export default function DesktopWallpaper() {
             backgroundSize: activePattern.backgroundSize,
             opacity: activePattern.opacity,
           }}
-          data-desktop-pattern
         />
       )}
       {activeWallpaper && status === 'ready' && (

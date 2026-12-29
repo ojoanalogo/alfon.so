@@ -8,16 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { readStorageItem, writeStorageItem, STORAGE_KEYS } from '@/lib/storage';
-import {
-  DESKTOP_COLORS,
-  resolveDesktopColorValue,
-  type DesktopColorOption,
-} from '../lib/desktopColors';
-import {
-  DESKTOP_PATTERNS,
-  DEFAULT_DESKTOP_PATTERN_ID,
-  resolvePatternId,
-} from '../lib/desktopPatterns';
+import { DESKTOP_COLORS, resolveDesktopColorValue } from '../lib/desktopColors';
+import { DESKTOP_PATTERNS, DEFAULT_DESKTOP_PATTERN_ID } from '../lib/desktopPatterns';
 import { useTheme } from './ThemeContext';
 import {
   iconLabelToneFromLuminance,
@@ -26,14 +18,11 @@ import {
   type IconLabelTone,
 } from '../lib/iconLabelTone';
 import type { DesktopPatternOption, WallpaperOption } from '../types';
-import { resolveWallpaperId } from '@/config/wallpapers';
 
-export type WallpaperStatus = 'loading' | 'ready' | 'error';
+type WallpaperStatus = 'loading' | 'ready' | 'error';
 
 interface WallpaperContextValue {
   wallpapers: WallpaperOption[];
-  desktopColors: DesktopColorOption[];
-  desktopPatterns: DesktopPatternOption[];
   wallpaperId: string | null;
   patternId: string | null;
   backgroundColorId: string;
@@ -50,29 +39,8 @@ interface WallpaperContextValue {
 
 const WallpaperContext = createContext<WallpaperContextValue | null>(null);
 
-type WallpaperPreference = 'unset' | 'color' | string;
-
-function readWallpaperPreference(): WallpaperPreference {
-  const stored = readStorageItem(STORAGE_KEYS.wallpaper);
-  if (stored === null) return 'unset';
-  if (stored === '') return 'color';
-  return stored;
-}
-
-function readStoredBackgroundColorId(): string | null {
-  return readStorageItem(STORAGE_KEYS.desktopColor);
-}
-
-function readStoredPatternId(): string | null {
-  return readStorageItem(STORAGE_KEYS.desktopPattern);
-}
-
 function persistWallpaperId(id: string | null) {
-  if (id) {
-    writeStorageItem(STORAGE_KEYS.wallpaper, id);
-  } else {
-    writeStorageItem(STORAGE_KEYS.wallpaper, '');
-  }
+  writeStorageItem(STORAGE_KEYS.wallpaper, id ?? '');
 }
 
 function persistBackgroundColorId(id: string) {
@@ -80,50 +48,39 @@ function persistBackgroundColorId(id: string) {
 }
 
 function persistPatternId(id: string | null) {
-  if (id) {
-    writeStorageItem(STORAGE_KEYS.desktopPattern, id);
-  } else {
-    writeStorageItem(STORAGE_KEYS.desktopPattern, '');
-  }
+  writeStorageItem(STORAGE_KEYS.desktopPattern, id ?? '');
 }
 
 function resolveStoredPreferences(wallpapers: WallpaperOption[]) {
   const availableWallpaperIds = new Set(wallpapers.map((wallpaper) => wallpaper.id));
-  const availablePatternIds = new Set(DESKTOP_PATTERNS.map((pattern) => pattern.id));
-  const wallpaperPreference = readWallpaperPreference();
-
-  let nextWallpaperId: string | null;
-  if (wallpaperPreference === 'unset' || wallpaperPreference === 'color') {
-    nextWallpaperId = null;
-  } else {
-    nextWallpaperId = resolveWallpaperId(wallpaperPreference, availableWallpaperIds);
-    if (nextWallpaperId !== wallpaperPreference) {
-      persistWallpaperId(nextWallpaperId);
-    }
+  const storedWallpaper = readStorageItem(STORAGE_KEYS.wallpaper);
+  const nextWallpaperId =
+    storedWallpaper && availableWallpaperIds.has(storedWallpaper) ? storedWallpaper : null;
+  if (storedWallpaper && !nextWallpaperId) {
+    persistWallpaperId(null);
   }
 
-  const storedPattern = readStoredPatternId();
-  let nextPatternId = resolvePatternId(
-    storedPattern === '' ? null : storedPattern,
-    availablePatternIds,
-  );
-  if (storedPattern && storedPattern !== '' && nextPatternId === null) {
+  const storedPattern = readStorageItem(STORAGE_KEYS.desktopPattern);
+  let nextPatternId = DESKTOP_PATTERNS.some((pattern) => pattern.id === storedPattern)
+    ? storedPattern
+    : null;
+  if (storedPattern && !nextPatternId) {
     persistPatternId(null);
   }
 
   if (nextWallpaperId) {
     nextPatternId = null;
-    if (storedPattern && storedPattern !== '') {
+    if (storedPattern) {
       persistPatternId(null);
     }
   } else if (!nextPatternId) {
     nextPatternId = DEFAULT_DESKTOP_PATTERN_ID;
-    if (storedPattern === null || storedPattern === '') {
+    if (!storedPattern) {
       persistPatternId(DEFAULT_DESKTOP_PATTERN_ID);
     }
   }
 
-  const storedColor = readStoredBackgroundColorId();
+  const storedColor = readStorageItem(STORAGE_KEYS.desktopColor);
   const nextColorId =
     storedColor && DESKTOP_COLORS.some((color) => color.id === storedColor)
       ? storedColor
@@ -146,15 +103,7 @@ export function WallpaperProvider({
   wallpapers: WallpaperOption[];
   children: ReactNode;
 }) {
-  const [initialPreferences] = useState(() =>
-    typeof window === 'undefined'
-      ? {
-          wallpaperId: null as string | null,
-          patternId: null as string | null,
-          backgroundColorId: 'default',
-        }
-      : resolveStoredPreferences(wallpapers),
-  );
+  const [initialPreferences] = useState(() => resolveStoredPreferences(wallpapers));
   const [wallpaperId, setWallpaperId] = useState<string | null>(initialPreferences.wallpaperId);
   const [patternId, setPatternId] = useState<string | null>(initialPreferences.patternId);
   const [backgroundColorId, setBackgroundColorId] = useState(initialPreferences.backgroundColorId);
@@ -165,32 +114,19 @@ export function WallpaperProvider({
   const [iconLabelTone, setIconLabelTone] = useState<IconLabelTone>('dark');
   const { theme } = useTheme();
 
-  const hydrated = typeof window !== 'undefined';
+  const activeWallpaper = wallpapers.find((wallpaper) => wallpaper.id === wallpaperId) ?? null;
+  const activePattern = wallpaperId
+    ? null
+    : (DESKTOP_PATTERNS.find((pattern) => pattern.id === patternId) ?? null);
+  const desktopBackgroundColor = resolveDesktopColorValue(backgroundColorId);
 
-  const activeWallpaper = useMemo(() => {
-    if (!wallpaperId) return null;
-    return wallpapers.find((wallpaper) => wallpaper.id === wallpaperId) ?? null;
-  }, [wallpaperId, wallpapers]);
-
-  const activePattern = useMemo(() => {
-    if (!patternId || wallpaperId) return null;
-    return DESKTOP_PATTERNS.find((pattern) => pattern.id === patternId) ?? null;
-  }, [patternId, wallpaperId]);
-
-  const desktopBackgroundColor = useMemo(
-    () => resolveDesktopColorValue(backgroundColorId),
-    [backgroundColorId],
-  );
-
-  const status = useMemo((): WallpaperStatus => {
-    if (!hydrated) return 'loading';
-    if (!activeWallpaper) return 'ready';
-    if (loadedWallpaper?.id !== activeWallpaper.id) return 'loading';
-    return loadedWallpaper.status;
-  }, [hydrated, activeWallpaper, loadedWallpaper]);
+  let status: WallpaperStatus = 'ready';
+  if (activeWallpaper) {
+    status = loadedWallpaper?.id === activeWallpaper.id ? loadedWallpaper.status : 'loading';
+  }
 
   useEffect(() => {
-    if (!hydrated || !activeWallpaper) return;
+    if (!activeWallpaper) return;
     if (loadedWallpaper?.id === activeWallpaper.id) return;
 
     let cancelled = false;
@@ -211,11 +147,9 @@ export function WallpaperProvider({
     return () => {
       cancelled = true;
     };
-  }, [activeWallpaper, hydrated, loadedWallpaper?.id]);
+  }, [activeWallpaper, loadedWallpaper?.id]);
 
   useEffect(() => {
-    if (!hydrated) return;
-
     let cancelled = false;
 
     async function resolveIconLabelTone() {
@@ -228,9 +162,7 @@ export function WallpaperProvider({
       }
 
       const luminance = resolveSurfaceLuminance(desktopBackgroundColor);
-      if (!cancelled) {
-        setIconLabelTone(iconLabelToneFromLuminance(luminance));
-      }
+      setIconLabelTone(iconLabelToneFromLuminance(luminance));
     }
 
     void resolveIconLabelTone();
@@ -238,7 +170,7 @@ export function WallpaperProvider({
     return () => {
       cancelled = true;
     };
-  }, [activeWallpaper, desktopBackgroundColor, hydrated, status, theme, activePattern]);
+  }, [activeWallpaper, desktopBackgroundColor, status, theme, activePattern]);
 
   const setWallpaper = useCallback(
     (id: string | null) => {
@@ -264,11 +196,9 @@ export function WallpaperProvider({
     if (!DESKTOP_PATTERNS.some((pattern) => pattern.id === nextId)) return;
     setPatternId(nextId);
     persistPatternId(nextId);
-    if (nextId) {
-      setWallpaperId(null);
-      persistWallpaperId(null);
-      setLoadedWallpaper(null);
-    }
+    setWallpaperId(null);
+    persistWallpaperId(null);
+    setLoadedWallpaper(null);
   }, []);
 
   const setBackgroundColor = useCallback((id: string) => {
@@ -280,13 +210,11 @@ export function WallpaperProvider({
     setLoadedWallpaper(null);
   }, []);
 
-  const bootContentReady = hydrated && !(wallpaperId !== null && status === 'loading');
+  const bootContentReady = status !== 'loading';
 
   const value = useMemo(
     () => ({
       wallpapers,
-      desktopColors: DESKTOP_COLORS,
-      desktopPatterns: DESKTOP_PATTERNS,
       wallpaperId,
       patternId,
       backgroundColorId,

@@ -19,7 +19,7 @@ export const LANDSCAPE_PHONE_WIDTH_FRACTION = 0.65;
 /** Max default window height as a fraction of work area on phone landscape. */
 export const LANDSCAPE_PHONE_HEIGHT_FRACTION = 0.85;
 
-export interface SafeAreaInsets {
+interface SafeAreaInsets {
   top: number;
   right: number;
   bottom: number;
@@ -40,22 +40,13 @@ export function readSafeAreaInsets(): SafeAreaInsets {
   };
 }
 
-/** Taskbar content height plus bottom inset (safe area or landscape pad). */
-export function readTaskbarBottomPad(): number {
-  if (typeof document === 'undefined') return 0;
-  const style = getComputedStyle(document.documentElement);
-  return parseFloat(style.getPropertyValue('--taskbar-bottom-pad')) || 0;
-}
-
-/** Taskbar row height for the viewport (px). Mirrors `--taskbar-height` in global.css. */
+/** Taskbar row height for the viewport (px). The desktop value mirrors `--taskbar-height`. */
 export function taskbarHeight(viewportWidth?: number): number {
   return isMobileViewport(viewportWidth) ? TASKBAR_HEIGHT_MOBILE : TASKBAR_HEIGHT;
 }
 
-export function taskbarReservedHeight(bottomInset?: number, viewportWidth?: number): number {
-  const safe = bottomInset ?? readSafeAreaInsets().bottom;
-  const pad = Math.max(safe, readTaskbarBottomPad());
-  return taskbarHeight(viewportWidth) + pad;
+export function taskbarReservedHeight(bottomInset: number, viewportWidth?: number): number {
+  return taskbarHeight(viewportWidth) + bottomInset;
 }
 
 export function minWidthForDef(def: WindowDef): number {
@@ -71,16 +62,7 @@ export function isMobileViewport(width?: number): boolean {
   return window.innerWidth < MOBILE_BREAKPOINT_PX;
 }
 
-/** True for narrow portrait viewports that need full-bleed window layout. */
-export function isCompactLayoutViewport(width?: number, _height?: number): boolean {
-  if (width != null) return width < MOBILE_BREAKPOINT_PX;
-  if (typeof window === 'undefined') return false;
-  return window.innerWidth < MOBILE_BREAKPOINT_PX;
-}
-
 /** Wide but short viewports (phone landscape) — desktop chrome, smaller windows. */
-export function isLandscapePhoneViewport(width?: number, height?: number): boolean {
-  const w = width ?? (typeof window !== 'undefined' ? window.innerWidth : 0);
-  const h = height ?? (typeof window !== 'undefined' ? window.innerHeight : 0);
-  return w >= MOBILE_BREAKPOINT_PX && h < COMPACT_HEIGHT_PX;
+export function isLandscapePhoneViewport(width: number, height: number): boolean {
+  return width >= MOBILE_BREAKPOINT_PX && height < COMPACT_HEIGHT_PX;
 }

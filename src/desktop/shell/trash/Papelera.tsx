@@ -1,9 +1,8 @@
 import type { RefObject } from 'react';
-import { useResolvedIconLabelTone } from '../../lib/useResolvedIconLabelTone';
+import { useWallpaper } from '../../state/WallpaperContext';
 import { resolveIconUrl } from '@desktop/lib/desktopIcons';
 
 interface PapeleraProps {
-  trashedCount: number;
   iconUrls: Record<string, string>;
   onOpen: () => void;
   trashRef: RefObject<HTMLButtonElement | null>;
@@ -16,13 +15,13 @@ export default function Papelera({
   trashRef,
   suppressNextClickRef,
 }: PapeleraProps) {
-  const iconLabelTone = useResolvedIconLabelTone();
+  const { iconLabelTone } = useWallpaper();
   const iconSrc = resolveIconUrl(iconUrls, 'trash');
 
   return (
     <div
       className={[
-        'pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(3.25rem+max(var(--taskbar-bottom-pad),var(--safe-area-bottom)))] z-[1] max-sm:right-[max(0.5rem,env(safe-area-inset-right,0px))] max-sm:bottom-[calc(3rem+max(var(--taskbar-bottom-pad),var(--safe-area-bottom)))]',
+        'pointer-events-none fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(3.25rem+var(--safe-area-bottom))] z-[1]',
         `papelera--labels-${iconLabelTone}`,
       ].join(' ')}
     >
