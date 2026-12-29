@@ -80,7 +80,7 @@ describe('ContextMenu', () => {
   });
 
   it('renders a separator before an item when separatorBefore is set and index > 0', () => {
-    const { container } = render(
+    const { baseElement } = render(
       <ContextMenu
         x={0}
         y={0}
@@ -88,12 +88,12 @@ describe('ContextMenu', () => {
         onClose={vi.fn()}
       />,
     );
-    const separators = container.querySelectorAll('span[aria-hidden="true"]');
+    const separators = baseElement.querySelectorAll('span[aria-hidden="true"]');
     expect(separators).toHaveLength(1);
   });
 
   it('does not render a separator on the first item even with separatorBefore', () => {
-    const { container } = render(
+    const { baseElement } = render(
       <ContextMenu
         x={0}
         y={0}
@@ -101,7 +101,7 @@ describe('ContextMenu', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(container.querySelector('span[aria-hidden="true"]')).toBeNull();
+    expect(baseElement.querySelector('span[aria-hidden="true"]')).toBeNull();
   });
 
   it('Escape closes the menu', () => {
@@ -187,10 +187,10 @@ describe('ContextMenu', () => {
   it('clamps a small position to the viewport margin (left/top floor)', () => {
     // In jsdom the menu measures as 0x0, so any negative requested position
     // is floored to VIEWPORT_MARGIN (8px).
-    const { container } = render(
+    const { baseElement } = render(
       <ContextMenu x={-100} y={-100} items={[makeItem()]} onClose={vi.fn()} />,
     );
-    const menu = container.querySelector('[role="menu"]') as HTMLElement;
+    const menu = baseElement.querySelector('[role="menu"]') as HTMLElement;
     expect(menu.style.left).toBe('8px');
     expect(menu.style.top).toBe('8px');
   });
@@ -198,10 +198,10 @@ describe('ContextMenu', () => {
   it('clamps a far position back inside the viewport (right/bottom ceiling)', () => {
     // window.innerWidth defaults to 1024, innerHeight to 768 in jsdom.
     // With a 0x0 rect, maxX = innerWidth - 0 - 8, so x is clamped to that.
-    const { container } = render(
+    const { baseElement } = render(
       <ContextMenu x={99999} y={99999} items={[makeItem()]} onClose={vi.fn()} />,
     );
-    const menu = container.querySelector('[role="menu"]') as HTMLElement;
+    const menu = baseElement.querySelector('[role="menu"]') as HTMLElement;
     const left = Number.parseInt(menu.style.left, 10);
     const top = Number.parseInt(menu.style.top, 10);
     expect(left).toBe(window.innerWidth - 8);
@@ -209,10 +209,10 @@ describe('ContextMenu', () => {
   });
 
   it('keeps an in-bounds position unchanged after clamping', () => {
-    const { container } = render(
+    const { baseElement } = render(
       <ContextMenu x={120} y={64} items={[makeItem()]} onClose={vi.fn()} />,
     );
-    const menu = container.querySelector('[role="menu"]') as HTMLElement;
+    const menu = baseElement.querySelector('[role="menu"]') as HTMLElement;
     expect(menu.style.left).toBe('120px');
     expect(menu.style.top).toBe('64px');
   });

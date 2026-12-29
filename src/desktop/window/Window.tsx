@@ -11,6 +11,7 @@ import { useMaximizeAnimation } from './useMaximizeAnimation';
 import { useWindowWidthSync } from './useWindowWidthSync';
 import { useWindowVariants } from './useWindowVariants';
 import { resolveWindowChrome } from './windowChrome';
+import { WindowOnScreenContext } from './windowOnScreenContext';
 import { BORDER_DEFAULT } from '@/styles/tokens';
 
 const RESIZE_DIRECTIONS: ResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
@@ -173,7 +174,11 @@ export default function Window({
         </div>
 
         <div className={['card-body', bodyClassName].filter(Boolean).join(' ')}>
-          {wasOpened ? children : null}
+          {wasOpened ? (
+            <WindowOnScreenContext.Provider value={interactive}>
+              {children}
+            </WindowOnScreenContext.Provider>
+          ) : null}
           {!focused && interactive && (
             <div
               className="absolute inset-0 z-[2] cursor-default"

@@ -26,20 +26,15 @@ export function measureGenieTarget(
 }
 
 /**
- * Offset that pushes a window just past the screen edge, away from the center.
+ * Sideways offset that pushes a window just past the nearest side of the screen.
  * Uses the layout box, not the painted one, so a click mid-animation still
  * measures from the window's resting place.
  */
-export function measureAsideTarget(el: HTMLElement | null): { dx: number; dy: number } {
-  if (!el) return { dx: 0, dy: 0 };
-  const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = el;
-  const dirX = left + width / 2 - window.innerWidth / 2;
-  // A window exactly in the center has no direction of its own: send it up.
-  const dirY = top + height / 2 - window.innerHeight / 2 || (dirX === 0 ? -1 : 0);
-  const toEdgeX = dirX > 0 ? window.innerWidth - left : left + width;
-  const toEdgeY = dirY > 0 ? window.innerHeight - top : top + height;
-  const scale = Math.min(toEdgeX / Math.abs(dirX), toEdgeY / Math.abs(dirY));
-  return { dx: dirX * scale, dy: dirY * scale };
+export function measureAsideOffset(el: HTMLElement | null): number {
+  if (!el) return 0;
+  const { offsetLeft: left, offsetWidth: width } = el;
+  const goesRight = left + width / 2 >= window.innerWidth / 2;
+  return goesRight ? window.innerWidth - left : -(left + width);
 }
 
 /**
@@ -86,24 +81,21 @@ export function useWindowVariants(
             : { duration: 0.42, ease: [0.4, 0.05, 0.25, 1] },
         };
       },
-      aside: () => {
-        const target = measureAsideTarget(rootRef.current);
-        return {
-          // Stays opaque while it slides, then hides so a browser resize can't expose it.
-          opacity: 0,
-          scaleX: 1,
-          scaleY: 1,
-          x: target.dx,
-          y: target.dy,
-          transition: prefersReduced
-            ? { duration: 0 }
-            : {
-                duration: 0.42,
-                ease: [0.4, 0.05, 0.25, 1],
-                opacity: { delay: 0.36, duration: 0.06 },
-              },
-        };
-      },
+      aside: () => ({
+        // Stays opaque while it slides, then hides so a browser resize can't expose it.
+        opacity: 0,
+        scaleX: 1,
+        scaleY: 1,
+        x: measureAsideOffset(rootRef.current),
+        y: 0,
+        transition: prefersReduced
+          ? { duration: 0 }
+          : {
+              duration: 0.42,
+              ease: [0.4, 0.05, 0.25, 1],
+              opacity: { delay: 0.36, duration: 0.06 },
+            },
+      }),
     }),
     [rootRef, windowId, prefersReduced],
   );

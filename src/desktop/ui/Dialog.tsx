@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { clampBoxToWorkArea } from '../lib/geometry';
+import { WindowOnScreenContext } from '../window/windowOnScreenContext';
 import { DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
 
 const DIALOG_BTN =
@@ -27,14 +28,17 @@ interface DialogProps {
  * A draggable dialog window that floats above the desktop windows. Generic and
  * app-agnostic — any app passes a title, body, and confirm/cancel actions. Drag it
  * by the titlebar; Escape cancels. Unlike a backdrop modal it can be moved aside.
+ * It hides along with the window that opened it.
  */
 export default function Dialog({ title, children, onClose, confirmLabel, onConfirm }: DialogProps) {
+  const onScreen = useContext(WindowOnScreenContext);
   const dialogRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   // `null` until first drag — render centered via CSS, then switch to pixel coords.
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    if (!onScreen) return;
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.stopPropagation();
@@ -43,7 +47,7 @@ export default function Dialog({ title, children, onClose, confirmLabel, onConfi
     }
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [onClose]);
+  }, [onClose, onScreen]);
 
   // Focus the first actionable control on mount, and return focus to whatever was
   // focused before (the triggering control) when the dialog closes.
@@ -125,6 +129,7 @@ export default function Dialog({ title, children, onClose, confirmLabel, onConfi
       ref={dialogRef}
       className={`${positionClass} z-[300] w-[min(22rem,calc(100vw-1rem))] ${DESKTOP_OVERLAY_SURFACE} shadow-[inset_0_1px_0_var(--color-overlay-highlight),3px_4px_0_rgb(0_0_0/0.15)]`}
       style={pos ? { left: `${pos.x}px`, top: `${pos.y}px` } : undefined}
+      hidden={!onScreen}
       role="dialog"
       aria-modal="false"
       aria-labelledby="desktop-dialog-title"

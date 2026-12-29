@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { useEffect } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import Window from './Window';
+import Dialog from '../ui/Dialog';
 import { makeWindowChromeProps, makeWindowState } from '@test/factories';
 
 function Probe({ onMount }: { onMount: () => void }) {
@@ -272,6 +273,29 @@ describe('Window - body mounting (lazy until first open, then kept mounted)', ()
     // Mounted exactly once — not torn down on close, not remounted on reopen.
     expect(onMount).toHaveBeenCalledOnce();
     expect(screen.getByText('probe-body')).toBeTruthy();
+  });
+});
+
+describe('Window - dialogs', () => {
+  it('hides an open dialog while the window is aside and shows it again after', () => {
+    const onClose = vi.fn();
+    const view = (aside: boolean) => (
+      <Window title="Notas" {...makeWindowChromeProps()} aside={aside}>
+        <Dialog title="Eliminar" confirmLabel="Eliminar" onConfirm={vi.fn()} onClose={onClose}>
+          body
+        </Dialog>
+      </Window>
+    );
+    const { rerender } = render(view(false));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    rerender(view(true));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(view(false));
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 });
 

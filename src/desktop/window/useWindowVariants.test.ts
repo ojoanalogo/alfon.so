@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { createRef } from 'react';
-import { measureGenieTarget, useWindowVariants } from './useWindowVariants';
+import { measureAsideOffset, measureGenieTarget, useWindowVariants } from './useWindowVariants';
 
 type TransitionVariant = { transition: { duration?: number; type?: string } };
 const asTransition = (v: unknown) => v as TransitionVariant;
@@ -39,6 +39,28 @@ describe('measureGenieTarget', () => {
     expect(dy).toBe(760 + 30 / 2 - winBottomY);
 
     tab.remove();
+  });
+});
+
+describe('measureAsideOffset', () => {
+  function makeWindow(offsetLeft: number, offsetWidth: number): HTMLElement {
+    const el = document.createElement('div');
+    Object.defineProperties(el, {
+      offsetLeft: { value: offsetLeft },
+      offsetWidth: { value: offsetWidth },
+    });
+    return el;
+  }
+
+  it('sends a window past the side it is closest to', () => {
+    expect(measureAsideOffset(makeWindow(50, 300))).toBe(-350);
+    const left = window.innerWidth - 400;
+    expect(measureAsideOffset(makeWindow(left, 300))).toBe(400);
+  });
+
+  it('sends a centered window to the right', () => {
+    const left = (window.innerWidth - 300) / 2;
+    expect(measureAsideOffset(makeWindow(left, 300))).toBe(window.innerWidth - left);
   });
 });
 
