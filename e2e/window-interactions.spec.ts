@@ -81,20 +81,23 @@ test('dragging the south-east resize handle grows the window', async ({ page }) 
   expect(after.height).toBeGreaterThan(before.height + 30);
 });
 
-test('clicking the desktop moves windows off-screen; clicking again restores them', async ({
+test('clicking the desktop slides windows out sideways; clicking again restores them', async ({
   page,
 }) => {
   await openApp(page, 'terminal');
   const ids = ['about', 'terminal'];
   const before = await Promise.all(ids.map((id) => winBox(page, id)));
   const clickDesktop = () => page.mouse.click(1420, 700);
-  const isOffScreen = async (id: string) => {
+  // macOS slides windows out sideways, never up or down.
+  const isAside = async (id: string, y: number) => {
     const box = await winBox(page, id);
-    return box.x + box.width <= 1 || box.y + box.height <= 1 || box.x >= 1439 || box.y >= 899;
+    return (box.x + box.width <= 1 || box.x >= 1439) && Math.abs(box.y - y) <= 1;
   };
 
   await clickDesktop();
-  for (const id of ids) await expect.poll(() => isOffScreen(id)).toBe(true);
+  for (const [index, id] of ids.entries()) {
+    await expect.poll(() => isAside(id, before[index].y)).toBe(true);
+  }
 
   // Closing a menu with a click on the desktop must not bring the windows back.
   await page.mouse.click(1420, 700, { button: 'right' });
