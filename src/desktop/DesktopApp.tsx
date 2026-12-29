@@ -10,11 +10,13 @@ import { GithubContributionsProvider } from './apps/about/contributionsContext';
 import DesktopShell from './DesktopShell';
 import type { BlogPostSummary, WallpaperOption } from './types';
 
-interface DesktopAppProps {
+export interface DesktopAppProps {
   posts: BlogPostSummary[];
   wallpapers: WallpaperOption[];
   desktopIconUrls: DesktopIconUrls;
   githubContributions: GithubContributions | null;
+  /** The page is the 404: open its window instead of the default ones. */
+  notFound?: boolean;
 }
 
 export default function DesktopApp({
@@ -22,9 +24,10 @@ export default function DesktopApp({
   wallpapers,
   desktopIconUrls,
   githubContributions,
+  notFound,
 }: DesktopAppProps) {
   const viewport = useViewportSize();
-  const { apps, defs } = useDesktopApps(posts);
+  const { apps, defs } = useDesktopApps(posts, notFound);
   return (
     <ThemeProvider>
       <WindowTransparencyProvider>

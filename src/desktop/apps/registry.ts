@@ -55,4 +55,5 @@ export type AppId = (typeof CORE_APPS)[number]['id'];
 export { loadGameApps } from './games/loadGameApps';
 export { GAME_IDS } from './games/gameLauncher';
 
+export { default as notFoundApp } from './not-found';
 export { createPostApps } from './post/postApp';
