@@ -22,12 +22,13 @@ function Providers({ children }: { children: React.ReactNode }) {
 interface HarnessProps {
   icons: DesktopIcon[];
   onOpenWindow?: (windowId: string) => void;
+  onDesktopClick?: () => void;
   /** Captures the live state object so tests can assert on it. */
   stateRef?: { current: DesktopIconsState | null };
 }
 
 /** Drives DesktopIcons with the real useDesktopIcons hook. */
-function Harness({ icons, onOpenWindow, stateRef }: HarnessProps) {
+function Harness({ icons, onOpenWindow, onDesktopClick, stateRef }: HarnessProps) {
   const state = useDesktopIcons(icons);
   useEffect(() => {
     if (stateRef) stateRef.current = state;
@@ -38,6 +39,7 @@ function Harness({ icons, onOpenWindow, stateRef }: HarnessProps) {
     <DesktopIcons
       state={state}
       onOpenWindow={onOpenWindow ?? (() => {})}
+      onDesktopClick={onDesktopClick}
       trashRef={trashRef}
       suppressTrashClickRef={suppressTrashClickRef}
     />
@@ -53,6 +55,22 @@ function renderIcons(opts: HarnessProps) {
 }
 
 describe('DesktopIcons', () => {
+  it('ignores a press that opens the context menu (Ctrl+click on macOS)', () => {
+    const onDesktopClick = vi.fn();
+    const { container } = renderIcons({ icons: [], onDesktopClick });
+    const surface = container.querySelector<HTMLElement>('.touch-none')!;
+    surface.setPointerCapture = vi.fn();
+
+    fireEvent.pointerDown(surface, { button: 0 });
+    fireEvent.pointerUp(surface);
+    expect(onDesktopClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.pointerDown(surface, { button: 0, ctrlKey: true });
+    fireEvent.contextMenu(surface);
+    fireEvent.pointerUp(surface);
+    expect(onDesktopClick).toHaveBeenCalledTimes(1);
+  });
+
   it('renders one button per visible icon', () => {
     const icons = [
       makeIcon({ id: 'a', label: 'Alpha', windowId: 'win-a' }),

@@ -60,7 +60,7 @@ export default function DesktopIcons({
     suppressTrashClickRef,
   });
 
-  const { marquee, surfaceHandlers } = useMarqueeSelection({
+  const { marquee, surfaceHandlers, cancelPress } = useMarqueeSelection({
     iconRefs,
     setSelection,
     clearSelection,
@@ -127,6 +127,8 @@ export default function DesktopIcons({
 
   function handleSurfaceContextMenu(event: React.MouseEvent) {
     event.preventDefault();
+    // Ctrl+click on macOS and touch long-press open the menu mid-press.
+    cancelPress();
     setMenu({
       x: event.clientX,
       y: event.clientY,

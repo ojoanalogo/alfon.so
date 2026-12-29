@@ -50,6 +50,8 @@ export function useMarqueeSelection({
 }: UseMarqueeSelectionOptions): {
   marquee: MarqueeRect | null;
   surfaceHandlers: MarqueeSurfaceHandlers;
+  /** Drop the current press, e.g. when it opens the context menu. */
+  cancelPress: () => void;
 } {
   const [marquee, setMarquee] = useState<MarqueeRect | null>(null);
   const marqueeDrag = useRef<MarqueeDrag | null>(null);
@@ -105,12 +107,17 @@ export function useMarqueeSelection({
       clearSelection();
       if (event.type === 'pointerup' && !drag.dismissedMenu) onDesktopClick?.();
     }
+    cancelPress();
+  }
+
+  function cancelPress() {
     marqueeDrag.current = null;
     setMarquee(null);
   }
 
   return {
     marquee,
+    cancelPress,
     surfaceHandlers: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
