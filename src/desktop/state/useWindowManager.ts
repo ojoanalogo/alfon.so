@@ -105,7 +105,10 @@ export interface WindowManager {
   minimize: (id: string) => void;
   toggleMaximize: (id: string) => void;
   focus: (id: string) => void;
-  unfocus: () => void;
+  /** Open windows are moved off-screen to reveal the desktop. */
+  desktopShown: boolean;
+  /** Reveal the desktop, or bring the windows back if it is already revealed. */
+  toggleDesktop: () => void;
   /** Apply a user-driven move/resize; marks the window user-placed. */
   setUserGeometry: (id: string, geometry: Partial<WindowGeometry>) => void;
   /** Apply an automatic placement/correction; never marks the window user-placed. */
@@ -138,6 +141,8 @@ export function useWindowManager(
     return firstOpen ? firstOpen.id : null;
   });
 
+  const [desktopShown, setDesktopShown] = useState(false);
+
   // Recompute layout from the real viewport once on mount (props can be the SSR
   // fallback, and the responsive layout pass may not have committed yet).
   const syncedToWindowViewport = useRef(false);
@@ -168,6 +173,7 @@ export function useWindowManager(
   windowsRef.current = windows;
 
   function bringToFront(id: string) {
+    setDesktopShown(false);
     const target = windowsRef.current[id];
     // Already the focused, top-most window — pointer-downs on it are common, so
     // skip the z bump + state write that would otherwise force a no-op re-render.
@@ -288,7 +294,13 @@ export function useWindowManager(
     [defs],
   );
 
-  function unfocus() {
+  function toggleDesktop() {
+    const visible = Object.values(windows).filter((win) => win.open && !win.minimized);
+    if (desktopShown && visible.length > 0) {
+      bringToFront(visible.reduce((top, win) => (win.zIndex > top.zIndex ? win : top)).id);
+      return;
+    }
+    setDesktopShown(visible.length > 0);
     setFocusedId(null);
   }
 
@@ -301,7 +313,8 @@ export function useWindowManager(
     minimize,
     toggleMaximize,
     focus: bringToFront,
-    unfocus,
+    desktopShown,
+    toggleDesktop,
     setUserGeometry,
     correctLayout,
     relayoutToViewport,

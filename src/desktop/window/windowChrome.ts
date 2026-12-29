@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { resolveWindowHeightStyle } from '../lib/viewport';
 import { STATE_CLASS } from '../lib/stateClasses';
 
-type WindowStatus = 'open' | 'closed' | 'minimized';
+type WindowStatus = 'open' | 'closed' | 'minimized' | 'aside';
 
 interface WindowChromeInput {
   /** Maximized for display purposes (lags `maximized` during the animation). */
@@ -21,13 +21,14 @@ interface WindowChromeInput {
   windowClassName?: string;
   open: boolean;
   minimized: boolean;
+  aside: boolean;
 }
 
 interface WindowChrome {
   style: CSSProperties;
   className: string;
   status: WindowStatus;
-  /** Window is open and not minimized — pointer events + tab focus allowed. */
+  /** Window is open and on screen — pointer events + tab focus allowed. */
   interactive: boolean;
 }
 
@@ -48,6 +49,7 @@ export function resolveWindowChrome({
   windowClassName,
   open,
   minimized,
+  aside,
 }: WindowChromeInput): WindowChrome {
   // Content-sized windows with a min-height floor still need the card to stretch
   // to that floor, otherwise the box (and its bottom resize handle) sits below
@@ -86,7 +88,13 @@ export function resolveWindowChrome({
     .filter(Boolean)
     .join(' ');
 
-  const status: WindowStatus = !open ? 'closed' : minimized ? 'minimized' : 'open';
+  const status: WindowStatus = !open
+    ? 'closed'
+    : minimized
+      ? 'minimized'
+      : aside
+        ? 'aside'
+        : 'open';
 
-  return { style, className, status, interactive: open && !minimized };
+  return { style, className, status, interactive: status === 'open' };
 }

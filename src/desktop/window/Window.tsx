@@ -21,6 +21,8 @@ export interface WindowProps {
   state: WindowState;
   title: string;
   focused: boolean;
+  /** Moved off-screen while the desktop is revealed. */
+  aside?: boolean;
   onFocus: () => void;
   onClose: () => void;
   onMinimize: () => void;
@@ -44,6 +46,7 @@ export default function Window({
   state,
   title,
   focused,
+  aside = false,
   onFocus,
   onClose,
   onMinimize,
@@ -138,6 +141,7 @@ export default function Window({
     windowClassName,
     open: state.open,
     minimized: state.minimized,
+    aside,
   });
 
   return (

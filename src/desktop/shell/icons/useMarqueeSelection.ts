@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { dismissingEvents } from '../useDismiss';
 
 const DRAG_THRESHOLD = 4;
 
@@ -16,6 +17,8 @@ interface MarqueeDrag {
   surfaceLeft: number;
   surfaceTop: number;
   moved: boolean;
+  /** The press closed an open menu, so it is not a desktop click. */
+  dismissedMenu: boolean;
 }
 
 interface UseMarqueeSelectionOptions {
@@ -61,6 +64,7 @@ export function useMarqueeSelection({
       surfaceLeft: rect.left,
       surfaceTop: rect.top,
       moved: false,
+      dismissedMenu: dismissingEvents.has(event.nativeEvent),
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -99,7 +103,7 @@ export function useMarqueeSelection({
     if (!drag || drag.pointerId !== event.pointerId) return;
     if (!drag.moved) {
       clearSelection();
-      onDesktopClick?.();
+      if (event.type === 'pointerup' && !drag.dismissedMenu) onDesktopClick?.();
     }
     marqueeDrag.current = null;
     setMarquee(null);

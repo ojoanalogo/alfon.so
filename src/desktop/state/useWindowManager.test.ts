@@ -233,7 +233,7 @@ describe('useWindowManager - toggleMaximize', () => {
   });
 });
 
-describe('useWindowManager - focus / unfocus', () => {
+describe('useWindowManager - focus', () => {
   it('focus bumps zIndex and sets focusedId', () => {
     const { result } = renderManager();
     const beforeZ = result.current.windows.a.zIndex;
@@ -253,14 +253,6 @@ describe('useWindowManager - focus / unfocus', () => {
     expect(result.current.windows.a.zIndex).toBeGreaterThan(zB);
   });
 
-  it('unfocus clears focusedId', () => {
-    const { result } = renderManager();
-    act(() => result.current.focus('a'));
-    expect(result.current.focusedId).toBe('a');
-    act(() => result.current.unfocus());
-    expect(result.current.focusedId).toBeNull();
-  });
-
   it('is a no-op when refocusing the already-top focused window', () => {
     const { result } = renderManager();
     act(() => result.current.focus('a'));
@@ -270,6 +262,38 @@ describe('useWindowManager - focus / unfocus', () => {
     act(() => result.current.focus('a'));
     expect(result.current.windows.a).toBe(snapshot);
     expect(result.current.focusedId).toBe('a');
+  });
+});
+
+describe('useWindowManager - toggleDesktop', () => {
+  it('reveals the desktop, then restores the windows and refocuses the top one', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('b'));
+    act(() => result.current.open('a'));
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(true);
+    expect(result.current.focusedId).toBeNull();
+
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(false);
+    expect(result.current.focusedId).toBe('a');
+  });
+
+  it('does nothing when every open window is minimized', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('a'));
+    act(() => result.current.minimize('a'));
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(false);
+  });
+
+  it('brings the windows back when one is opened', () => {
+    const { result } = renderManager();
+    act(() => result.current.open('a'));
+    act(() => result.current.toggleDesktop());
+    act(() => result.current.open('b'));
+    expect(result.current.desktopShown).toBe(false);
+    expect(result.current.focusedId).toBe('b');
   });
 });
 

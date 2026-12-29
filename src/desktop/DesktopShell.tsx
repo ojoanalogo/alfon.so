@@ -30,7 +30,6 @@ interface DesktopShellProps {
 export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShellProps) {
   const { urls: desktopIconUrls } = useIconPack();
   const wm = useWindowManager(defs, viewport.width, viewport.height);
-  const { unfocus } = wm;
   const browsers = useBrowserHistories();
 
   const { openWindow } = useResponsiveLayout(wm, viewport);
@@ -91,7 +90,7 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
       <DesktopIcons
         state={icons}
         onOpenWindow={openWindow}
-        onDesktopClick={unfocus}
+        onDesktopClick={wm.toggleDesktop}
         trashRef={trashRef}
         suppressTrashClickRef={suppressTrashClickRef}
       />
@@ -104,6 +103,7 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
           const win: WindowChromeProps = {
             state,
             focused: wm.focusedId === app.id,
+            aside: wm.desktopShown,
             minWidth: minWidthForDef(def),
             defaultWidth: def.defaultWidth,
             defaultHeight: def.defaultHeight,
