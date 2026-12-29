@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EDGE_MARGIN } from '@desktop/lib/layoutConstants';
 import { useDismiss } from './useDismiss';
 import { DESKTOP_OVERLAY_SHADOW, DESKTOP_OVERLAY_SURFACE } from '@/styles/tokens';
@@ -83,7 +84,9 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps) 
     }
   }
 
-  return (
+  // Render through the body: the taskbar's backdrop blur would otherwise make
+  // `position: fixed` relative to the taskbar and push its menu off-screen.
+  return createPortal(
     <div
       ref={menuRef}
       className={`fixed z-[1000] min-w-[9rem] p-1 ${DESKTOP_OVERLAY_SURFACE} ${DESKTOP_OVERLAY_SHADOW}`}
@@ -113,6 +116,7 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps) 
           </button>
         </div>
       ))}
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -112,3 +112,14 @@ test('clicking the desktop slides windows out sideways; clicking again restores 
     expect(await winBox(page, id)).toEqual(before[index]);
   }
 });
+
+test('the taskbar tab menu opens on screen and minimizes the window', async ({ page }) => {
+  await openApp(page, 'terminal');
+  await page.locator('[data-taskbar-window="terminal"]').click({ button: 'right' });
+
+  const minimize = page.getByRole('menuitem', { name: 'Minimizar' });
+  await expect(minimize).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('menuitem', { name: 'Cerrar' })).toBeInViewport({ ratio: 1 });
+  await minimize.click();
+  await expect(page.locator('[data-window-id="terminal"]')).toHaveAttribute('inert');
+});
