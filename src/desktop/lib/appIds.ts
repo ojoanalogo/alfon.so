@@ -7,6 +7,7 @@
 const POST_WINDOW_PREFIX = 'post:';
 export const BROWSER_APP_ID = 'browser';
 export const TRASH_APP_ID = 'trash';
+export const NOT_FOUND_APP_ID = 'not-found';
 
 export function postWindowId(slug: string): string {
   return `${POST_WINDOW_PREFIX}${slug}`;

@@ -1,9 +1,15 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 const EXIT_CLASS =
   'flex min-h-11 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-[color:var(--color-hairline)] px-2 text-primary hover:border-[color:var(--color-highlight-border)] hover:bg-[var(--color-highlight-bg)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]';
 
 const noopSubscribe = () => () => {};
+
+/** Remembers the first path read: the desktop resets the URL once the visitor moves on. */
+function createPathReader() {
+  let path: string | undefined;
+  return () => (path ??= window.location.pathname);
+}
 
 /** The desktop's paper icon as a broken file, on the same kind of pixel grid. */
 function BrokenFile() {
@@ -28,11 +34,8 @@ interface NotFoundContentProps {
 
 export default function NotFoundContent({ apps, onOpenApp }: NotFoundContentProps) {
   // The page is prerendered once for every missing URL, so the path is only known in the browser.
-  const path = useSyncExternalStore(
-    noopSubscribe,
-    () => window.location.pathname,
-    () => null,
-  );
+  const [readPath] = useState(createPathReader);
+  const path = useSyncExternalStore(noopSubscribe, readPath, () => null);
 
   return (
     <div className="flex flex-col items-center px-2 pt-5 pb-2 text-center font-mono text-xs">

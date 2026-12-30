@@ -21,12 +21,15 @@ test('a missing page opens the 404 window in the desktop', async ({ page }) => {
   ]) {
     await notFound.getByRole('button', { name }).click();
     await waitWindowStable(page, id);
+    // Moving on drops the missing URL, but the 404 window still names it.
+    await expect(page).toHaveURL('/');
+    await expect(notFound.getByText(MISSING, { exact: true })).toBeVisible();
     // Bring the 404 window back in front of the app it just opened.
     await page.locator('[data-taskbar-window="not-found"]').click();
   }
 
   // Home is the normal desktop again, without the 404 window.
-  await page.goto('/');
+  await page.reload();
   await waitWindowStable(page, 'about');
   await expect(notFound).toHaveCount(0);
 });

@@ -10,7 +10,8 @@ import {
 } from './snakeLogic';
 
 function makeGame(overrides: Partial<GameState> = {}): GameState {
-  return { ...initialState(), ...overrides };
+  // Fixed food: a random one can land in the snake's way.
+  return { ...initialState(), food: { x: 0, y: 0 }, ...overrides };
 }
 
 describe('snake stepGame', () => {
