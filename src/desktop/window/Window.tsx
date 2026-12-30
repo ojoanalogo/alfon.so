@@ -22,7 +22,7 @@ export interface WindowProps {
   state: WindowState;
   title: string;
   focused: boolean;
-  /** Moved off-screen while the desktop is revealed. */
+  /** Moved to the screen edge while the desktop is revealed. */
   aside?: boolean;
   onFocus: () => void;
   onClose: () => void;

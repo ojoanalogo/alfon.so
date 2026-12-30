@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { gotoDesktop, openApp, waitWindowStable, winBox, stylePos, zIndexOf } from './helpers';
+import {
+  gotoDesktop,
+  openApp,
+  titlebarBox,
+  waitWindowStable,
+  winBox,
+  stylePos,
+  zIndexOf,
+} from './helpers';
 
 // Real-browser windowing behaviors that jsdom can't exercise: z-order stacking,
 // the maximize/restore animation (and the motion-value maximize gating), the
@@ -81,26 +89,32 @@ test('dragging the south-east resize handle grows the window', async ({ page }) 
   expect(after.height).toBeGreaterThan(before.height + 30);
 });
 
-test('clicking the desktop slides windows out sideways; clicking again restores them', async ({
+test('clicking the desktop slides windows to the edges; clicking again restores them', async ({
   page,
 }) => {
   await openApp(page, 'terminal');
+  // Low enough on the screen to leave through the bottom instead of the side.
+  const bar = await titlebarBox(page, 'terminal');
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + 260, { steps: 6 });
+  await page.mouse.up();
+
   const ids = ['about', 'terminal'];
   const before = await Promise.all(ids.map((id) => winBox(page, id)));
   const clickDesktop = () => page.mouse.click(1420, 700);
-  // macOS slides windows out sideways, never up or down.
-  const isAside = async (id: string, y: number) => {
-    const box = await winBox(page, id);
-    return (box.x + box.width <= 1 || box.x >= 1439) && Math.abs(box.y - y) <= 1;
+  // Like macOS, a strip of each window stays visible at the edge it left through.
+  const edgeStrips = async () => {
+    const about = await winBox(page, 'about');
+    const terminal = await winBox(page, 'terminal');
+    return { side: Math.round(1440 - about.x), bottom: Math.round(868 - terminal.y) };
   };
 
   const frame = page.locator('[data-desktop-reveal-frame] > div');
   await expect(frame).toHaveCSS('opacity', '0');
   await clickDesktop();
   await expect(frame).toHaveCSS('opacity', '1');
-  for (const [index, id] of ids.entries()) {
-    await expect.poll(() => isAside(id, before[index].y)).toBe(true);
-  }
+  await expect.poll(edgeStrips).toEqual({ side: 10, bottom: 14 });
 
   // Closing a menu with a click on the desktop must not bring the windows back.
   await page.mouse.click(1420, 700, { button: 'right' });
