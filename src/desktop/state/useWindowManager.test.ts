@@ -295,6 +295,18 @@ describe('useWindowManager - toggleDesktop', () => {
     expect(result.current.desktopShown).toBe(false);
     expect(result.current.focusedId).toBe('b');
   });
+
+  it('brings the windows back when the viewport is resized', () => {
+    const list = defs();
+    const { result, rerender } = renderHook(({ vw }) => useWindowManager(list, vw, VH), {
+      initialProps: { vw: VW },
+    });
+    act(() => result.current.open('a'));
+    act(() => result.current.toggleDesktop());
+    expect(result.current.desktopShown).toBe(true);
+    rerender({ vw: VW - 100 });
+    expect(result.current.desktopShown).toBe(false);
+  });
 });
 
 describe('useWindowManager - correctLayout (auto placement)', () => {

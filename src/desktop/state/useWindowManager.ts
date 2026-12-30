@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { WindowDef, WindowGeometry, WindowState } from '../types';
 import { resolveWindowGeometry, effectiveMinWidth } from '../lib/viewport';
 import { MIN_WIDTH, MIN_HEIGHT } from '../lib/layoutConstants';
@@ -142,6 +142,8 @@ export function useWindowManager(
   });
 
   const [desktopShown, setDesktopShown] = useState(false);
+  // The strips at the edges are measured for one viewport size, so a resize brings the windows back.
+  useEffect(() => setDesktopShown(false), [viewportWidth, viewportHeight]);
 
   // Recompute layout from the real viewport once on mount (props can be the SSR
   // fallback, and the responsive layout pass may not have committed yet).

@@ -1,5 +1,6 @@
 import { useMemo, type RefObject } from 'react';
 import type { TargetAndTransition, Variants } from 'framer-motion';
+import { taskbarHeight } from '../lib/layoutConstants';
 
 /**
  * Measure the genie-minimize delta: from the window's bottom-center to the
@@ -25,16 +26,39 @@ export function measureGenieTarget(
   return { dx: 0, dy: window.innerHeight - winBottomY + 48 };
 }
 
+/** How much of a window stays visible under the desktop frame (px); slightly thinner than it. */
+const PEEK = { side: 10, bottom: 14 };
+
+/** Extra slide across the main direction: a base amount plus a share of the distance to the middle. */
+const drift = (fromMiddle: number) =>
+  Math.sign(fromMiddle || 1) * (40 + Math.abs(fromMiddle) * 0.4);
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
 /**
- * Sideways offset that pushes a window just past the nearest side of the screen.
+ * Offset that pushes a window away from the middle of the desktop until only a
+ * strip of it peeks out: down when it sits clearly low, otherwise to its side.
  * Uses the layout box, not the painted one, so a click mid-animation still
  * measures from the window's resting place.
  */
-export function measureAsideOffset(el: HTMLElement | null): number {
-  if (!el) return 0;
-  const { offsetLeft: left, offsetWidth: width } = el;
-  const goesRight = left + width / 2 >= window.innerWidth / 2;
-  return goesRight ? window.innerWidth - left : -(left + width);
+export function measureAsideOffset(el: HTMLElement | null): { x: number; y: number } {
+  if (!el) return { x: 0, y: 0 };
+  const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = el;
+  const areaWidth = window.innerWidth;
+  const areaHeight = window.innerHeight - taskbarHeight();
+  const dx = left + width / 2 - areaWidth / 2;
+  const dy = top + height / 2 - areaHeight / 2;
+
+  // The clamps keep at least half of the window's edge on screen.
+  if (dy / areaHeight > Math.abs(dx) / areaWidth + 0.1) {
+    const newLeft = clamp(left + drift(dx), -width / 2, areaWidth - width / 2);
+    return { x: newLeft - left, y: areaHeight - PEEK.bottom - top };
+  }
+  const newTop = clamp(top + drift(dy), -height / 2, areaHeight - height / 2);
+  return {
+    x: dx >= 0 ? areaWidth - PEEK.side - left : PEEK.side - left - width,
+    y: newTop - top,
+  };
 }
 
 /** Smooth glide without bounce, like the macOS "show desktop" gesture. */
@@ -42,7 +66,7 @@ const ASIDE_GLIDE = { duration: 0.5, ease: [0.32, 0.72, 0, 1] } as const;
 
 /**
  * Framer-motion variants for the window shell: spring-in on open, fade on close,
- * a genie suck-to-taskbar on minimize, and a glide off-screen and back when the
+ * a genie suck-to-taskbar on minimize, and a glide to the screen edge and back when the
  * desktop is revealed. The minimized and aside targets are measured lazily at animation time
  * from the live DOM box.
  */
@@ -61,8 +85,8 @@ export function useWindowVariants(
         y: 0,
         transition: prefersReduced
           ? { duration: 0 }
-          : // Displaced at full size means it comes back from the side; minimized is shrunk.
-            current.x && current.scaleX === 1
+          : // Displaced at full size means it comes back from the edge; minimized is shrunk.
+            (current.x || current.y) && current.scaleX === 1
             ? { ...ASIDE_GLIDE, opacity: { duration: 0 } }
             : { type: 'spring', stiffness: 460, damping: 34, mass: 0.85 },
       }),
@@ -88,18 +112,11 @@ export function useWindowVariants(
         };
       },
       aside: () => ({
-        // Stays opaque while it slides, then hides so a browser resize can't expose it.
-        opacity: 0,
+        opacity: 1,
         scaleX: 1,
         scaleY: 1,
-        x: measureAsideOffset(rootRef.current),
-        y: 0,
-        transition: prefersReduced
-          ? { duration: 0 }
-          : {
-              ...ASIDE_GLIDE,
-              opacity: { delay: ASIDE_GLIDE.duration, duration: 0 },
-            },
+        ...measureAsideOffset(rootRef.current),
+        transition: prefersReduced ? { duration: 0 } : ASIDE_GLIDE,
       }),
     }),
     [rootRef, windowId, prefersReduced],
