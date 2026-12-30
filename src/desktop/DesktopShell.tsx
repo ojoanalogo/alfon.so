@@ -1,14 +1,16 @@
 import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { HOME_TITLE } from '@/config';
 import { appsToIconDefinitions } from './apps/appIcons';
 import { resolveDesktopIcons } from './lib/desktopIcons';
 import { useIconPack } from './state/IconPackContext';
-import { TRASH_APP_ID } from './lib/appIds';
+import { NOT_FOUND_APP_ID, TRASH_APP_ID } from './lib/appIds';
 import { useBrowserHistories } from './wrappers/browser/useBrowserHistories';
 import { useWindowManager } from './state/useWindowManager';
 import type { AppDefinition, WindowChromeProps } from '@desktop/wrappers';
 import type { BlogPostSummary, WindowDef, WindowGeometry } from './types';
 import Wallpaper from './shell/Wallpaper';
 import BootOverlay from './shell/BootOverlay';
+import DesktopRevealFrame from './shell/DesktopRevealFrame';
 import DesktopIcons from './shell/icons/DesktopIcons';
 import Taskbar from './shell/taskbar/Taskbar';
 import Papelera from './shell/trash/Papelera';
@@ -44,6 +46,17 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
       }
     }
   }, [apps, browsers]);
+
+  // Once the visitor moves on from the 404 window this is the normal desktop, so
+  // drop the missing URL: a reload or a copied link then leads home.
+  const notFound = wm.windows[NOT_FOUND_APP_ID];
+  const leftNotFound =
+    !!notFound && (!notFound.open || (wm.focusedId !== null && wm.focusedId !== NOT_FOUND_APP_ID));
+  useEffect(() => {
+    if (!leftNotFound) return;
+    window.history.replaceState(window.history.state, '', '/');
+    document.title = HOME_TITLE;
+  }, [leftNotFound]);
 
   const desktopIcons = useMemo(
     () => resolveDesktopIcons(appsToIconDefinitions(apps), desktopIconUrls),
@@ -121,6 +134,8 @@ export default function DesktopShell({ apps, defs, posts, viewport }: DesktopShe
           return <Fragment key={app.id}>{app.render(appContext, win)}</Fragment>;
         })}
       </div>
+
+      <DesktopRevealFrame shown={wm.desktopShown} />
 
       <Taskbar
         windows={wm.windows}

@@ -94,7 +94,10 @@ test('clicking the desktop slides windows out sideways; clicking again restores 
     return (box.x + box.width <= 1 || box.x >= 1439) && Math.abs(box.y - y) <= 1;
   };
 
+  const frame = page.locator('[data-desktop-reveal-frame] > div');
+  await expect(frame).toHaveCSS('opacity', '0');
   await clickDesktop();
+  await expect(frame).toHaveCSS('opacity', '1');
   for (const [index, id] of ids.entries()) {
     await expect.poll(() => isAside(id, before[index].y)).toBe(true);
   }
@@ -111,6 +114,7 @@ test('clicking the desktop slides windows out sideways; clicking again restores 
     await waitWindowStable(page, id);
     expect(await winBox(page, id)).toEqual(before[index]);
   }
+  await expect(frame).toHaveCSS('opacity', '0');
 });
 
 test('the taskbar tab menu opens on screen and minimizes the window', async ({ page }) => {

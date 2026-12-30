@@ -1,5 +1,5 @@
 import { useMemo, type RefObject } from 'react';
-import type { Variants } from 'framer-motion';
+import type { TargetAndTransition, Variants } from 'framer-motion';
 
 /**
  * Measure the genie-minimize delta: from the window's bottom-center to the
@@ -37,10 +37,13 @@ export function measureAsideOffset(el: HTMLElement | null): number {
   return goesRight ? window.innerWidth - left : -(left + width);
 }
 
+/** Smooth glide without bounce, like the macOS "show desktop" gesture. */
+const ASIDE_GLIDE = { duration: 0.5, ease: [0.32, 0.72, 0, 1] } as const;
+
 /**
  * Framer-motion variants for the window shell: spring-in on open, fade on close,
- * a genie suck-to-taskbar on minimize, and a slide off-screen when the desktop is
- * revealed. The minimized and aside targets are measured lazily at animation time
+ * a genie suck-to-taskbar on minimize, and a glide off-screen and back when the
+ * desktop is revealed. The minimized and aside targets are measured lazily at animation time
  * from the live DOM box.
  */
 export function useWindowVariants(
@@ -50,7 +53,7 @@ export function useWindowVariants(
 ): Variants {
   return useMemo<Variants>(
     () => ({
-      open: {
+      open: (_custom: unknown, current: TargetAndTransition) => ({
         opacity: 1,
         scaleX: 1,
         scaleY: 1,
@@ -58,8 +61,11 @@ export function useWindowVariants(
         y: 0,
         transition: prefersReduced
           ? { duration: 0 }
-          : { type: 'spring', stiffness: 460, damping: 34, mass: 0.85 },
-      },
+          : // Displaced at full size means it comes back from the side; minimized is shrunk.
+            current.x && current.scaleX === 1
+            ? { ...ASIDE_GLIDE, opacity: { duration: 0 } }
+            : { type: 'spring', stiffness: 460, damping: 34, mass: 0.85 },
+      }),
       closed: {
         opacity: 0,
         scaleX: 0.9,
@@ -91,9 +97,8 @@ export function useWindowVariants(
         transition: prefersReduced
           ? { duration: 0 }
           : {
-              duration: 0.42,
-              ease: [0.4, 0.05, 0.25, 1],
-              opacity: { delay: 0.36, duration: 0.06 },
+              ...ASIDE_GLIDE,
+              opacity: { delay: ASIDE_GLIDE.duration, duration: 0 },
             },
       }),
     }),

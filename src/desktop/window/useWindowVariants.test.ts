@@ -5,6 +5,8 @@ import { measureAsideOffset, measureGenieTarget, useWindowVariants } from './use
 
 type TransitionVariant = { transition: { duration?: number; type?: string } };
 const asTransition = (v: unknown) => v as TransitionVariant;
+const callOpen = (v: unknown, current: { x?: number; scaleX?: number } = {}) =>
+  (v as (custom: unknown, current: object) => TransitionVariant)(undefined, current);
 const callMinimized = (v: unknown) => (v as () => TransitionVariant)();
 
 function makeBox(rect: Partial<DOMRect>): HTMLElement {
@@ -68,7 +70,7 @@ describe('useWindowVariants', () => {
   it('uses instant (duration 0) transitions when reduced motion is preferred', () => {
     const ref = createRef<HTMLElement>();
     const { result } = renderHook(() => useWindowVariants(ref, 'notes', true));
-    expect(asTransition(result.current.open).transition).toEqual({ duration: 0 });
+    expect(callOpen(result.current.open).transition).toEqual({ duration: 0 });
     expect(asTransition(result.current.closed).transition).toEqual({ duration: 0 });
     expect(callMinimized(result.current.minimized).transition).toEqual({ duration: 0 });
   });
@@ -76,7 +78,16 @@ describe('useWindowVariants', () => {
   it('uses spring/eased transitions when motion is allowed', () => {
     const ref = createRef<HTMLElement>();
     const { result } = renderHook(() => useWindowVariants(ref, 'notes', false));
-    expect(asTransition(result.current.open).transition.type).toBe('spring');
+    expect(callOpen(result.current.open).transition.type).toBe('spring');
     expect(callMinimized(result.current.minimized).transition.duration).toBe(0.42);
+  });
+
+  it('glides back from the side without a spring, but springs back from the taskbar', () => {
+    const ref = createRef<HTMLElement>();
+    const { result } = renderHook(() => useWindowVariants(ref, 'notes', false));
+    const fromSide = callOpen(result.current.open, { x: 800, scaleX: 1 });
+    const fromTaskbar = callOpen(result.current.open, { x: 800, scaleX: 0.12 });
+    expect(fromSide.transition.duration).toBe(0.5);
+    expect(fromTaskbar.transition.type).toBe('spring');
   });
 });
